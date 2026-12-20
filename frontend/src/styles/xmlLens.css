@@ -1,0 +1,356 @@
+/* ==========================================================================
+ * XML 报文静默语义透视镜 + 节点折叠 + 完整多行释义 HUD（容器自适应固定高度：0px 抖动、0px 遮挡）
+ * ========================================================================== */
+
+.xml-preview-box {
+  container-type: inline-size;
+}
+
+.xml-lens-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 6px 8px;
+  height: calc(32px + var(--font-size-offset, 0px));
+  min-height: calc(32px + var(--font-size-offset, 0px));
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid #202e45;
+  background: #0f1828;
+  color: #cbd5e1;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.xml-lens-toolbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.xml-lens-toolbar-title {
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  color: #dce8f8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xml-lens-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.82);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+  flex-shrink: 0;
+}
+
+.xml-lens-dot.is-pinned {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+}
+
+/* 正常文档流固定高度 HUD：宽屏 92px，窄面板(<460px) 132px，完整多行不截断，0px 遮挡工具条/代码 */
+.xml-lens-hud {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: calc(92px + var(--font-size-offset, 0px) * 2);
+  min-height: calc(92px + var(--font-size-offset, 0px) * 2);
+  max-height: calc(92px + var(--font-size-offset, 0px) * 2);
+  flex-shrink: 0;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid #202e45;
+  background: linear-gradient(135deg, #101929 0%, #142138 100%);
+  color: #dbe7f7;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+@container (max-width: 459px) {
+  .xml-lens-hud {
+    height: calc(134px + var(--font-size-offset, 0px) * 3);
+    min-height: calc(134px + var(--font-size-offset, 0px) * 3);
+    max-height: calc(134px + var(--font-size-offset, 0px) * 3);
+  }
+}
+
+.xml-lens-hud.is-live {
+  border-color: rgba(56, 189, 248, 0.62);
+  box-shadow: 0 4px 14px -6px rgba(56, 189, 248, 0.34);
+}
+
+.xml-lens-hud.is-pinned {
+  border-color: rgba(52, 211, 153, 0.72);
+  box-shadow: 0 4px 14px -6px rgba(16, 185, 129, 0.34);
+}
+
+.xml-lens-hud-idle-wrap,
+.xml-lens-hud-live-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  margin: auto 0;
+}
+
+.xml-lens-hud-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  min-width: 0;
+}
+
+.xml-lens-idle {
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  color: #9bb1cb;
+  line-height: 1.45;
+}
+
+.xml-lens-idle-sub {
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  color: #6b829e;
+  line-height: 1.4;
+}
+
+.xml-lens-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.25);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #ffffff;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.xml-lens-tag-pill small {
+  font-size: calc(10.5px + var(--font-size-offset, 0px));
+  color: #bae6fd;
+  font-weight: 500;
+}
+
+.xml-lens-path {
+  font-size: calc(10.5px + var(--font-size-offset, 0px));
+  color: #7c93ad;
+  word-break: break-all;
+  line-height: 1.35;
+}
+
+.xml-lens-val {
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  color: #6ee7b7;
+  line-height: 1.42;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.xml-lens-desc {
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  color: #b4c6dc;
+  line-height: 1.42;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.xml-lens-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.xml-lens-toggle {
+  padding: 2px 7px !important;
+  border-radius: 6px !important;
+  font-size: calc(10.5px + var(--font-size-offset, 0px)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
+  background: rgba(30, 41, 59, 0.78) !important;
+  color: #cbd5e1 !important;
+  cursor: pointer;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.xml-lens-toggle:hover {
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  color: #ffffff !important;
+  background: rgba(14, 165, 233, 0.2) !important;
+}
+
+.xml-lens-toggle.is-pin-clear {
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #a7f3d0 !important;
+}
+
+/* 增强暗夜 XML 代码视口 */
+.xml-lens-pre {
+  position: relative;
+  margin: 0;
+  padding: 12px 12px 14px;
+  border-radius: 10px;
+  background: #131c2b;
+  border: 1px solid #223047;
+  color: #dbe7f7;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  line-height: 1.65;
+  overflow: auto;
+  max-height: 440px;
+}
+
+.xml-lens-line {
+  display: flex;
+  align-items: flex-start;
+  min-height: 1.65em;
+  border-radius: 4px;
+  padding: 0 4px 0 0;
+  transition: background-color 0.12s ease;
+}
+
+.xml-lens-line:hover {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.xml-lens-gutter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 44px;
+  padding-right: 8px;
+  color: #526780;
+  font-size: calc(10.5px + var(--font-size-offset, 0px));
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.xml-fold-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #6b829e !important;
+  font-size: 10px !important;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.xml-fold-btn:hover {
+  color: #38bdf8 !important;
+}
+
+.xml-lens-code {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* 静默语法着色：克制高对比暗夜风 */
+.xml-tok-decl {
+  color: #7c93ad;
+}
+
+.xml-tok-punc {
+  color: #607691;
+}
+
+.xml-tok-tag {
+  color: #7dd3fc;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.xml-tok-tag:hover {
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.24);
+}
+
+.xml-tok-attr {
+  color: #c4b5fd;
+}
+
+.xml-tok-attr-val {
+  color: #6ee7b7;
+}
+
+.xml-tok-val {
+  color: #f1f5f9;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.xml-tok-val.is-semantic {
+  text-decoration: underline dotted rgba(56, 189, 248, 0.45);
+  text-underline-offset: 3px;
+}
+
+.xml-tok-val:hover {
+  background: rgba(16, 185, 129, 0.22);
+  color: #ffffff;
+}
+
+/* 超长签章/附件一键折叠胶囊 */
+.xml-sig-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px !important;
+  margin: 0 2px;
+  border-radius: 999px !important;
+  border: 1px solid rgba(56, 189, 248, 0.42) !important;
+  background: rgba(14, 165, 233, 0.16) !important;
+  color: #bae6fd !important;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: calc(10.5px + var(--font-size-offset, 0px)) !important;
+  line-height: 1.5;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.xml-sig-pill:hover {
+  background: rgba(14, 165, 233, 0.3) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+
+.xml-folded-summary {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.72);
+  color: #94a3b8;
+  font-size: calc(10.5px + var(--font-size-offset, 0px));
+  cursor: pointer;
+}
+
+.xml-folded-summary:hover {
+  border-color: #38bdf8;
+  color: #e2e8f0;
+}

@@ -1,0 +1,625 @@
+/* ==================== 子票基因谱系图（Bill Genealogy） ==================== */
+.bill-genealogy-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid #0f766e;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #149187, #0f766e);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bill-genealogy-trigger:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+}
+
+.bill-genealogy-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bill-mini-gene-card {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #d7e2ee;
+  border-radius: 10px;
+  background: #f6f9fd;
+}
+
+.bill-mini-gene-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bill-mini-gene-head > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.bill-mini-gene-head strong {
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  color: #1c2b3a;
+}
+
+.bill-mini-gene-head small {
+  font-size: 11px;
+  color: #5f7285;
+}
+
+.bill-mini-gene-open {
+  border: 1px solid #bfd2e6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e5aa8;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bill-mini-gene-open:hover {
+  background: #eaf3fc;
+}
+
+.dialog-card.bill-genealogy-dialog {
+  width: min(1140px, 96vw);
+  max-height: calc(100vh - 36px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: #f4f7fb;
+}
+
+.bill-genealogy-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid #dce5ef;
+}
+
+.bill-genealogy-title-wrap h2 {
+  margin: 0;
+  font-size: calc(17px + var(--font-size-offset, 0px));
+  color: #182738;
+}
+
+.bill-genealogy-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  color: #5f7285;
+}
+
+.gene-header-stat {
+  color: #344a60;
+}
+
+.bill-genealogy-body {
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gene-section-card {
+  background: #ffffff;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.gene-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.gene-section-head h3 {
+  margin: 0;
+  font-size: calc(14px + var(--font-size-offset, 0px));
+  color: #182738;
+}
+
+.gene-section-head small,
+.gene-hint-text {
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  color: #5f7285;
+}
+
+.gene-dna-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #5f7285;
+  margin-bottom: 4px;
+}
+
+.gene-dna-track {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  height: 34px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #e8eff7;
+  border: 1px solid #d3dfec;
+}
+
+.gene-dna-track.is-mini {
+  height: 20px;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 7px;
+}
+
+.gene-dna-seg {
+  position: relative;
+  min-width: 10px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  transition: transform 0.14s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gene-dna-track.is-mini .gene-dna-seg {
+  min-width: 7px;
+  border-radius: 4px;
+}
+
+.gene-dna-seg:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.gene-dna-seg.is-current {
+  border-color: #111f2e;
+  box-shadow: 0 0 0 2px rgba(17, 31, 46, 0.22);
+  z-index: 2;
+}
+
+.gene-dna-seg.is-dimmed {
+  opacity: 0.24;
+}
+
+.gene-dna-seg-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+/* Visual Category Colors */
+.gene-dna-seg.cat-circulable,
+.gene-legend-dot.cat-circulable { background: #0f766e; }
+.gene-dna-seg.cat-processing,
+.gene-legend-dot.cat-processing { background: #c27803; }
+.gene-dna-seg.cat-pledged,
+.gene-legend-dot.cat-pledged { background: #4338ca; }
+.gene-dna-seg.cat-settled,
+.gene-legend-dot.cat-settled { background: #15803d; }
+.gene-dna-seg.cat-restricted,
+.gene-legend-dot.cat-restricted { background: #b91c1c; }
+.gene-dna-seg.cat-overdue,
+.gene-legend-dot.cat-overdue { background: #c2410c; }
+.gene-dna-seg.cat-pending,
+.gene-legend-dot.cat-pending { background: #1e5aa8; }
+.gene-dna-seg.cat-terminated,
+.gene-legend-dot.cat-terminated { background: #64748b; }
+
+.gene-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.gene-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #d5e1ee;
+  border-radius: 999px;
+  background: #f8fafd;
+  color: #293c4f;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.gene-legend-chip:hover {
+  background: #eef4fb;
+}
+
+.gene-legend-chip.is-active {
+  border-color: #1e5aa8;
+  background: #e8f1fc;
+  color: #123b70;
+  font-weight: 700;
+}
+
+.gene-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.gene-active-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #c9d9eb;
+  border-left: 4px solid #1e5aa8;
+  border-radius: 10px;
+  background: #f5f9ff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gene-active-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.gene-active-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+  color: #162536;
+}
+
+.gene-active-amt {
+  color: #1e5aa8;
+  font-weight: 700;
+}
+
+.gene-active-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: #536679;
+}
+
+.gene-active-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gene-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gene-cat-pill.cat-circulable { background: #daf5f1; color: #0c5f58; }
+.gene-cat-pill.cat-processing { background: #fef3c7; color: #92400e; }
+.gene-cat-pill.cat-pledged { background: #e0e7ff; color: #3730a3; }
+.gene-cat-pill.cat-settled { background: #dcfce7; color: #166534; }
+.gene-cat-pill.cat-restricted { background: #fee2e2; color: #991b1b; }
+.gene-cat-pill.cat-overdue { background: #ffedd5; color: #9a3412; }
+.gene-cat-pill.cat-pending { background: #dbeafe; color: #1e40af; }
+.gene-cat-pill.cat-terminated { background: #e2e8f0; color: #334155; }
+
+.gene-view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #edf3f9;
+  border: 1px solid #d7e2ee;
+  gap: 3px;
+}
+
+.gene-view-switch button {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #4c6176;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gene-view-switch button.is-active {
+  background: #ffffff;
+  color: #162536;
+  box-shadow: 0 1px 3px rgba(17, 31, 46, 0.12);
+}
+
+/* Genealogy Tree Connectors */
+.gene-tree-canvas {
+  padding: 4px 2px;
+}
+
+.gene-tree-children {
+  position: relative;
+  margin-left: 22px;
+  padding-left: 18px;
+  margin-top: 10px;
+  border-left: 2px solid #cbd9e8;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gene-tree-child-wrap {
+  position: relative;
+}
+
+.gene-tree-child-wrap::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 22px;
+  width: 18px;
+  height: 2px;
+  background: #cbd9e8;
+}
+
+.gene-node-card {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #d5e1ee;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: inherit;
+}
+
+.gene-node-card.is-origin {
+  background: linear-gradient(180deg, #f3f8ff, #eaf2fc);
+  border-color: #aac5e5;
+}
+
+.gene-node-card.is-split-parent {
+  background: #f8fafd;
+  border-style: dashed;
+  border-color: #9fb8d4;
+}
+
+.gene-node-card.is-leaf-card {
+  cursor: pointer;
+  border-left-width: 4px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.gene-node-card.is-leaf-card.cat-circulable { border-left-color: #0f766e; }
+.gene-node-card.is-leaf-card.cat-processing { border-left-color: #c27803; }
+.gene-node-card.is-leaf-card.cat-pledged { border-left-color: #4338ca; }
+.gene-node-card.is-leaf-card.cat-settled { border-left-color: #15803d; }
+.gene-node-card.is-leaf-card.cat-restricted { border-left-color: #b91c1c; }
+.gene-node-card.is-leaf-card.cat-overdue { border-left-color: #c2410c; }
+.gene-node-card.is-leaf-card.cat-pending { border-left-color: #1e5aa8; }
+.gene-node-card.is-leaf-card.cat-terminated { border-left-color: #64748b; }
+
+.gene-node-card.is-leaf-card:hover {
+  background: #f8fbff;
+  box-shadow: 0 3px 10px rgba(24, 39, 56, 0.08);
+}
+
+.gene-node-card.is-leaf-card.is-active {
+  border-color: #1e5aa8;
+  background: #eef5ff;
+  box-shadow: 0 0 0 2px rgba(30, 90, 168, 0.18);
+}
+
+.gene-node-card.is-leaf-card.is-dimmed {
+  opacity: 0.35;
+}
+
+.gene-node-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.gene-node-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gene-node-badge.is-origin-badge {
+  background: #1e5aa8;
+  color: #ffffff;
+}
+
+.gene-node-badge.is-split-reason {
+  background: #e6f0fb;
+  color: #184b8c;
+}
+
+.gene-node-badge.is-remainder {
+  background: #edf2f7;
+  color: #465a6e;
+}
+
+.gene-node-badge.is-retained {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.gene-node-ratio {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: #5f7285;
+  font-weight: 600;
+}
+
+.gene-node-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+  color: #162536;
+}
+
+.gene-node-amt {
+  font-weight: 700;
+  color: #1e5aa8;
+}
+
+.gene-node-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #5f7285;
+}
+
+/* Split Timeline */
+.gene-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gene-timeline-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+  background: #fafcff;
+  cursor: pointer;
+}
+
+.gene-timeline-row:hover {
+  background: #f2f7fd;
+}
+
+.gene-timeline-row.is-active {
+  border-color: #1e5aa8;
+  background: #eef5ff;
+}
+
+.gene-timeline-step {
+  min-width: 34px;
+  height: 26px;
+  border-radius: 7px;
+  background: #1e5aa8;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.gene-timeline-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gene-timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gene-timeline-amt {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e5aa8;
+}
+
+.gene-timeline-time {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: #5f7285;
+}
+
+.gene-timeline-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #2b3f54;
+}
+
+.gene-arrow {
+  color: #1e5aa8;
+  font-weight: 700;
+}
+
+.gene-range-child {
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.gene-timeline-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #5f7285;
+}
+

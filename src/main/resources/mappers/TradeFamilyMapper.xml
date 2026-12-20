@@ -1,0 +1,606 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.TradeFamilyMapper">
+
+    <resultMap id="tradeBillMap" type="com.finance.billsim.domain.TradeBillRecord">
+        <id property="id" column="id"/>
+        <result property="tradeObjectType" column="trade_object_type"/>
+        <result property="tradeObjectId" column="trade_object_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="billType" column="bill_type"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="faceAmount" column="face_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="issueDate" column="issue_date"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="maturityDate" column="maturity_date"/>
+        <result property="discountDate" column="discount_date"/>
+        <result property="tenorDays" column="tenor_days"/>
+        <result property="secondTenorDays" column="second_tenor_days"/>
+        <result property="payInterest" column="pay_interest"/>
+        <result property="secondPayInterest" column="second_pay_interest"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="secondSettlementAmount" column="second_settlement_amount"/>
+        <result property="isDiscount" column="is_discount"/>
+        <result property="isAllopatric" column="is_allopatric"/>
+        <result property="isMeetPolicy" column="is_meet_policy"/>
+        <result property="imgInfoJson" column="img_info_json"/>
+        <result property="instrumentStatus" column="instrument_status"/>
+    </resultMap>
+
+    <insert id="insertTradeBill"
+            parameterType="com.finance.billsim.domain.TradeBillRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_trade_bill (
+            trade_object_type, trade_object_id, package_no, subrange,
+            bill_type, media_code, face_amount, standard_amount,
+            issue_date, due_date, maturity_date, discount_date,
+            tenor_days, second_tenor_days, pay_interest, second_pay_interest,
+            settlement_amount, second_settlement_amount,
+            is_discount, is_allopatric, is_meet_policy, img_info_json,
+            instrument_status
+        ) VALUES (
+            #{tradeObjectType}, #{tradeObjectId}, #{packageNo}, #{subrange},
+            #{billType}, #{mediaCode}, #{faceAmount}, #{standardAmount},
+            #{issueDate}, #{dueDate}, #{maturityDate}, #{discountDate},
+            #{tenorDays}, #{secondTenorDays}, #{payInterest}, #{secondPayInterest},
+            #{settlementAmount}, #{secondSettlementAmount},
+            #{isDiscount}, #{isAllopatric}, #{isMeetPolicy}, #{imgInfoJson},
+            #{instrumentStatus}
+        )
+    </insert>
+
+    <select id="findTradeBills" resultMap="tradeBillMap">
+        SELECT * FROM sim_trade_bill
+        WHERE trade_object_type = #{tradeObjectType}
+          AND trade_object_id = #{tradeObjectId}
+        ORDER BY id
+    </select>
+
+    <delete id="deleteTradeBills">
+        DELETE FROM sim_trade_bill
+        WHERE trade_object_type = #{tradeObjectType}
+          AND trade_object_id = #{tradeObjectId}
+    </delete>
+
+    <delete id="deleteTradeBill">
+        DELETE FROM sim_trade_bill
+        WHERE trade_object_type = #{tradeObjectType}
+          AND trade_object_id = #{tradeObjectId}
+          AND package_no = #{packageNo}
+          AND (subrange = #{subrange,jdbcType=VARCHAR}
+               OR (subrange IS NULL AND #{subrange,jdbcType=VARCHAR} IS NULL))
+    </delete>
+
+    <update id="updateTradeBillStatus">
+        UPDATE sim_trade_bill
+        SET instrument_status = #{instrumentStatus},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateTradeBillStatusByPackageOnly">
+        UPDATE sim_trade_bill
+        SET instrument_status = #{instrumentStatus},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE trade_object_type = #{tradeObjectType}
+          AND trade_object_id = #{tradeObjectId}
+          AND package_no = #{packageNo}
+    </update>
+
+    <update id="updateTradeBillStatusByPackage">
+        UPDATE sim_trade_bill
+        SET instrument_status = #{instrumentStatus},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE trade_object_type = #{tradeObjectType}
+          AND trade_object_id = #{tradeObjectId}
+          AND package_no = #{packageNo}
+          AND (subrange = #{subrange,jdbcType=VARCHAR}
+               OR (subrange IS NULL AND #{subrange,jdbcType=VARCHAR} IS NULL))
+    </update>
+
+    <resultMap id="inquiryMap" type="com.finance.billsim.domain.TradeInquiryRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="currentMessageInstanceId" column="current_message_instance_id"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="reqId" column="req_id"/>
+        <result property="reqTime" column="req_time"/>
+        <result property="quoteOperation" column="quote_operation"/>
+        <result property="modificationCount" column="modification_count"/>
+        <result property="businessType" column="business_type"/>
+        <result property="tradeDirection" column="trade_direction"/>
+        <result property="sendRange" column="send_range"/>
+        <result property="sendUsers" column="send_users"/>
+        <result property="initiatorBranch" column="initiator_branch"/>
+        <result property="productId" column="product_id"/>
+        <result property="initiatorUser" column="initiator_user"/>
+        <result property="forwardBranch" column="forward_branch"/>
+        <result property="forwardUser" column="forward_user"/>
+        <result property="billType" column="bill_type"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="sumAmount" column="sum_amount"/>
+        <result property="buyAmount" column="buy_amount"/>
+        <result property="minTenorCode" column="min_tenor_code"/>
+        <result property="maxTenorCode" column="max_tenor_code"/>
+        <result property="tradeRate" column="trade_rate"/>
+        <result property="secondTradeRate" column="second_trade_rate"/>
+        <result property="yieldRate" column="yield_rate"/>
+        <result property="selectType" column="select_type"/>
+        <result property="packSeq" column="pack_seq"/>
+        <result property="tradeCounterpartyType" column="trade_counterparty_type"/>
+        <result property="acceptType" column="accept_type"/>
+        <result property="acceptingBranchType" column="accepting_branch_type"/>
+        <result property="notes" column="notes"/>
+        <result property="inquiryStatus" column="inquiry_status"/>
+    </resultMap>
+
+    <insert id="insertInquiry"
+            parameterType="com.finance.billsim.domain.TradeInquiryRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_trade_inquiry (
+            business_case_id, application_message_instance_id, current_message_instance_id,
+            response_message_instance_id, req_id, req_time, quote_operation,
+            modification_count, business_type, trade_direction, send_range,
+            send_users, initiator_branch, product_id, initiator_user,
+            forward_branch, forward_user, bill_type, media_code, sum_amount,
+            buy_amount, min_tenor_code, max_tenor_code, trade_rate,
+            second_trade_rate, yield_rate, select_type, pack_seq,
+            trade_counterparty_type, accept_type, accepting_branch_type, notes, inquiry_status
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{currentMessageInstanceId},
+            #{responseMessageInstanceId}, #{reqId}, #{reqTime}, #{quoteOperation},
+            #{modificationCount}, #{businessType}, #{tradeDirection}, #{sendRange},
+            #{sendUsers}, #{initiatorBranch}, #{productId}, #{initiatorUser},
+            #{forwardBranch}, #{forwardUser}, #{billType}, #{mediaCode}, #{sumAmount},
+            #{buyAmount}, #{minTenorCode}, #{maxTenorCode}, #{tradeRate},
+            #{secondTradeRate}, #{yieldRate}, #{selectType}, #{packSeq},
+            #{tradeCounterpartyType}, #{acceptType}, #{acceptingBranchType}, #{notes}, #{inquiryStatus}
+        )
+    </insert>
+
+    <select id="findInquiryByReqId" resultMap="inquiryMap">
+        SELECT * FROM sim_trade_inquiry WHERE req_id = #{reqId}
+    </select>
+
+    <select id="findInquiryByApplicationMessageId" resultMap="inquiryMap">
+        SELECT * FROM sim_trade_inquiry
+        WHERE application_message_instance_id = #{applicationMessageInstanceId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRecentInquiries" resultMap="inquiryMap">
+        SELECT * FROM sim_trade_inquiry ORDER BY id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+
+    <update id="updateInquiry"
+            parameterType="com.finance.billsim.domain.TradeInquiryRecord">
+        UPDATE sim_trade_inquiry
+        SET application_message_instance_id = #{applicationMessageInstanceId},
+            current_message_instance_id = #{currentMessageInstanceId},
+            response_message_instance_id = #{responseMessageInstanceId},
+            quote_operation = #{quoteOperation},
+            modification_count = #{modificationCount},
+            send_users = #{sendUsers},
+            forward_branch = #{forwardBranch},
+            forward_user = #{forwardUser},
+            sum_amount = #{sumAmount},
+            buy_amount = #{buyAmount},
+            min_tenor_code = #{minTenorCode},
+            max_tenor_code = #{maxTenorCode},
+            trade_rate = #{tradeRate},
+            second_trade_rate = #{secondTradeRate},
+            yield_rate = #{yieldRate},
+            select_type = #{selectType},
+            pack_seq = #{packSeq},
+            trade_counterparty_type = #{tradeCounterpartyType},
+            accept_type = #{acceptType},
+            accepting_branch_type = #{acceptingBranchType},
+            notes = #{notes},
+            inquiry_status = #{inquiryStatus},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <resultMap id="clickQuoteMap" type="com.finance.billsim.domain.TradeClickQuoteRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="currentMessageInstanceId" column="current_message_instance_id"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="quoteId" column="quote_id"/>
+        <result property="quoteRelId" column="quote_rel_id"/>
+        <result property="forwardNumber" column="forward_number"/>
+        <result property="businessType" column="business_type"/>
+        <result property="tradeDirection" column="trade_direction"/>
+        <result property="anonymousFlag" column="anonymous_flag"/>
+        <result property="tradeScope" column="trade_scope"/>
+        <result property="initiatorBranch" column="initiator_branch"/>
+        <result property="initiatorUser" column="initiator_user"/>
+        <result property="productId" column="product_id"/>
+        <result property="responderBranch" column="responder_branch"/>
+        <result property="responderUser" column="responder_user"/>
+        <result property="billType" column="bill_type"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="tradeRate" column="trade_rate"/>
+        <result property="partialDeal" column="partial_deal"/>
+        <result property="quoteTime" column="quote_time"/>
+        <result property="latestSettlementTime" column="latest_settlement_time"/>
+        <result property="settlementSpeed" column="settlement_speed"/>
+        <result property="settlementDate" column="settlement_date"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearType" column="clear_type"/>
+        <result property="paymentConfirmation" column="payment_confirmation"/>
+        <result property="tenorDaysBegin" column="tenor_days_begin"/>
+        <result property="tenorDaysEnd" column="tenor_days_end"/>
+        <result property="dueDateBegin" column="due_date_begin"/>
+        <result property="dueDateEnd" column="due_date_end"/>
+        <result property="sumAmount" column="sum_amount"/>
+        <result property="filledAmount" column="filled_amount"/>
+        <result property="remainingAmount" column="remaining_amount"/>
+        <result property="minimumBillAmount" column="minimum_bill_amount"/>
+        <result property="draftNumber" column="draft_number"/>
+        <result property="payInterest" column="pay_interest"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="tenorAverageDays" column="tenor_average_days"/>
+        <result property="yieldRate" column="yield_rate"/>
+        <result property="tradeCounterpartyType" column="trade_counterparty_type"/>
+        <result property="clearMode" column="clear_mode"/>
+        <result property="acceptType" column="accept_type"/>
+        <result property="acceptCode" column="accept_code"/>
+        <result property="acceptingBranchType" column="accepting_branch_type"/>
+        <result property="acceptingBranchCode" column="accepting_branch_code"/>
+        <result property="creditEnhancerType" column="credit_enhancer_type"/>
+        <result property="creditEnhancerCode" column="credit_enhancer_code"/>
+        <result property="quoteStatus" column="quote_status"/>
+        <result property="clearingStatus" column="clearing_status"/>
+        <result property="dealId" column="deal_id"/>
+    </resultMap>
+
+    <insert id="insertClickQuote"
+            parameterType="com.finance.billsim.domain.TradeClickQuoteRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_trade_click_quote (
+            business_case_id, application_message_instance_id, current_message_instance_id,
+            response_message_instance_id, quote_id, quote_rel_id, forward_number,
+            business_type, trade_direction, anonymous_flag, trade_scope,
+            initiator_branch, initiator_user, product_id, responder_branch, responder_user,
+            bill_type, media_code, trade_rate, partial_deal, quote_time,
+            latest_settlement_time, settlement_speed, settlement_date, settlement_mode,
+            clear_type, payment_confirmation, tenor_days_begin, tenor_days_end,
+            due_date_begin, due_date_end, sum_amount, filled_amount, remaining_amount,
+            minimum_bill_amount, draft_number, pay_interest, settlement_amount,
+            tenor_average_days, yield_rate, trade_counterparty_type, clear_mode,
+            accept_type, accept_code, accepting_branch_type, accepting_branch_code,
+            credit_enhancer_type, credit_enhancer_code, quote_status,
+            clearing_status, deal_id
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{currentMessageInstanceId},
+            #{responseMessageInstanceId}, #{quoteId}, #{quoteRelId}, #{forwardNumber},
+            #{businessType}, #{tradeDirection}, #{anonymousFlag}, #{tradeScope},
+            #{initiatorBranch}, #{initiatorUser}, #{productId}, #{responderBranch}, #{responderUser},
+            #{billType}, #{mediaCode}, #{tradeRate}, #{partialDeal}, #{quoteTime},
+            #{latestSettlementTime}, #{settlementSpeed}, #{settlementDate}, #{settlementMode},
+            #{clearType}, #{paymentConfirmation}, #{tenorDaysBegin}, #{tenorDaysEnd},
+            #{dueDateBegin}, #{dueDateEnd}, #{sumAmount}, #{filledAmount}, #{remainingAmount},
+            #{minimumBillAmount}, #{draftNumber}, #{payInterest}, #{settlementAmount},
+            #{tenorAverageDays}, #{yieldRate}, #{tradeCounterpartyType}, #{clearMode},
+            #{acceptType}, #{acceptCode}, #{acceptingBranchType}, #{acceptingBranchCode},
+            #{creditEnhancerType}, #{creditEnhancerCode}, #{quoteStatus},
+            #{clearingStatus}, #{dealId}
+        )
+    </insert>
+
+    <select id="findClickQuoteByQuoteId" resultMap="clickQuoteMap">
+        SELECT * FROM sim_trade_click_quote WHERE quote_id = #{quoteId}
+    </select>
+
+    <select id="findClickQuoteByApplicationMessageId" resultMap="clickQuoteMap">
+        SELECT * FROM sim_trade_click_quote
+        WHERE application_message_instance_id = #{applicationMessageInstanceId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRecentClickQuotes" resultMap="clickQuoteMap">
+        SELECT * FROM sim_trade_click_quote ORDER BY id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+
+    <update id="updateClickQuote"
+            parameterType="com.finance.billsim.domain.TradeClickQuoteRecord">
+        UPDATE sim_trade_click_quote
+        SET current_message_instance_id = #{currentMessageInstanceId},
+            response_message_instance_id = #{responseMessageInstanceId},
+            quote_rel_id = #{quoteRelId},
+            forward_number = #{forwardNumber},
+            responder_branch = #{responderBranch},
+            responder_user = #{responderUser},
+            filled_amount = #{filledAmount},
+            remaining_amount = #{remainingAmount},
+            draft_number = #{draftNumber},
+            pay_interest = #{payInterest},
+            settlement_amount = #{settlementAmount},
+            tenor_average_days = #{tenorAverageDays},
+            yield_rate = #{yieldRate},
+            quote_status = #{quoteStatus},
+            clearing_status = #{clearingStatus},
+            deal_id = #{dealId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <resultMap id="anonymousQuoteMap"
+               type="com.finance.billsim.domain.TradeAnonymousQuoteRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="currentMessageInstanceId" column="current_message_instance_id"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="quoteId" column="quote_id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="tradeDirection" column="trade_direction"/>
+        <result property="initiatorBranch" column="initiator_branch"/>
+        <result property="initiatorUser" column="initiator_user"/>
+        <result property="productId" column="product_id"/>
+        <result property="matchedBranch" column="matched_branch"/>
+        <result property="matchedUser" column="matched_user"/>
+        <result property="billType" column="bill_type"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="tradeRate" column="trade_rate"/>
+        <result property="buyAmount" column="buy_amount"/>
+        <result property="tenorDays" column="tenor_days"/>
+        <result property="tenorCode" column="tenor_code"/>
+        <result property="firstSettlementDate" column="first_settlement_date"/>
+        <result property="secondSettlementDate" column="second_settlement_date"/>
+        <result property="settlementSpeed" column="settlement_speed"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearType" column="clear_type"/>
+        <result property="acceptType" column="accept_type"/>
+        <result property="acceptingBranchType" column="accepting_branch_type"/>
+        <result property="quoteStatus" column="quote_status"/>
+        <result property="dealStatus" column="deal_status"/>
+        <result property="dealId" column="deal_id"/>
+        <result property="submittedAmount" column="submitted_amount"/>
+        <result property="submittedNumber" column="submitted_number"/>
+        <result property="closeTime" column="close_time"/>
+    </resultMap>
+
+    <insert id="insertAnonymousQuote"
+            parameterType="com.finance.billsim.domain.TradeAnonymousQuoteRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_trade_anonymous_quote (
+            business_case_id, application_message_instance_id, current_message_instance_id,
+            response_message_instance_id, quote_id, business_type, trade_direction,
+            initiator_branch, initiator_user, product_id, matched_branch, matched_user,
+            bill_type, media_code, trade_rate, buy_amount, tenor_days, tenor_code,
+            first_settlement_date, second_settlement_date, settlement_speed,
+            settlement_mode, clear_type, accept_type, accepting_branch_type,
+            quote_status, deal_status, deal_id, submitted_amount, submitted_number, close_time
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{currentMessageInstanceId},
+            #{responseMessageInstanceId}, #{quoteId}, #{businessType}, #{tradeDirection},
+            #{initiatorBranch}, #{initiatorUser}, #{productId}, #{matchedBranch}, #{matchedUser},
+            #{billType}, #{mediaCode}, #{tradeRate}, #{buyAmount}, #{tenorDays}, #{tenorCode},
+            #{firstSettlementDate}, #{secondSettlementDate}, #{settlementSpeed},
+            #{settlementMode}, #{clearType}, #{acceptType}, #{acceptingBranchType},
+            #{quoteStatus}, #{dealStatus}, #{dealId}, #{submittedAmount}, #{submittedNumber}, #{closeTime}
+        )
+    </insert>
+
+    <select id="findAnonymousQuoteByQuoteId" resultMap="anonymousQuoteMap">
+        SELECT * FROM sim_trade_anonymous_quote WHERE quote_id = #{quoteId}
+    </select>
+
+    <select id="findAnonymousQuoteById" resultMap="anonymousQuoteMap">
+        SELECT * FROM sim_trade_anonymous_quote WHERE id = #{id}
+    </select>
+
+    <select id="findAnonymousQuoteByApplicationMessageId" resultMap="anonymousQuoteMap">
+        SELECT * FROM sim_trade_anonymous_quote
+        WHERE application_message_instance_id = #{applicationMessageInstanceId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRecentAnonymousQuotes" resultMap="anonymousQuoteMap">
+        SELECT * FROM sim_trade_anonymous_quote ORDER BY id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+
+    <update id="updateAnonymousQuote"
+            parameterType="com.finance.billsim.domain.TradeAnonymousQuoteRecord">
+        UPDATE sim_trade_anonymous_quote
+        SET current_message_instance_id = #{currentMessageInstanceId},
+            response_message_instance_id = #{responseMessageInstanceId},
+            matched_branch = #{matchedBranch},
+            matched_user = #{matchedUser},
+            trade_rate = #{tradeRate},
+            quote_status = #{quoteStatus},
+            deal_status = #{dealStatus},
+            deal_id = #{dealId},
+            submitted_amount = #{submittedAmount},
+            submitted_number = #{submittedNumber},
+            close_time = #{closeTime},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findAnonymousQuotesByDealId" resultMap="anonymousQuoteMap">
+        SELECT * FROM sim_trade_anonymous_quote
+        WHERE deal_id = #{dealId}
+        ORDER BY id ASC
+    </select>
+
+    <resultMap id="tradeDealMap" type="com.finance.billsim.domain.TradeDealRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="tradeObjectType" column="trade_object_type"/>
+        <result property="tradeObjectId" column="trade_object_id"/>
+        <result property="dealId" column="deal_id"/>
+        <result property="tradeType" column="trade_type"/>
+        <result property="businessType" column="business_type"/>
+        <result property="sellerBranch" column="seller_branch"/>
+        <result property="buyerBranch" column="buyer_branch"/>
+        <result property="sellerUser" column="seller_user"/>
+        <result property="buyerUser" column="buyer_user"/>
+        <result property="dealAmount" column="deal_amount"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="secondSettlementAmount" column="second_settlement_amount"/>
+        <result property="firstSettlementDate" column="first_settlement_date"/>
+        <result property="secondSettlementDate" column="second_settlement_date"/>
+        <result property="tradeRate" column="trade_rate"/>
+        <result property="secondTradeRate" column="second_trade_rate"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearType" column="clear_type"/>
+        <result property="secondPayInterest" column="second_pay_interest"/>
+        <result property="clearingStatus" column="clearing_status"/>
+        <result property="dealStatus" column="deal_status"/>
+        <result property="failureReason" column="failure_reason"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+    </resultMap>
+
+    <insert id="insertDeal"
+            parameterType="com.finance.billsim.domain.TradeDealRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_trade_deal (
+            business_case_id, trade_object_type, trade_object_id, deal_id,
+            trade_type, business_type, seller_branch, buyer_branch,
+            seller_user, buyer_user, deal_amount, settlement_amount,
+            second_settlement_amount, first_settlement_date, second_settlement_date,
+            trade_rate, second_trade_rate, settlement_mode, clear_type, second_pay_interest,
+            clearing_status, deal_status, failure_reason,
+            response_message_instance_id
+        ) VALUES (
+            #{businessCaseId}, #{tradeObjectType}, #{tradeObjectId}, #{dealId},
+            #{tradeType}, #{businessType}, #{sellerBranch}, #{buyerBranch},
+            #{sellerUser}, #{buyerUser}, #{dealAmount}, #{settlementAmount},
+            #{secondSettlementAmount}, #{firstSettlementDate}, #{secondSettlementDate},
+            #{tradeRate}, #{secondTradeRate}, #{settlementMode}, #{clearType}, #{secondPayInterest},
+            #{clearingStatus}, #{dealStatus}, #{failureReason},
+            #{responseMessageInstanceId}
+        )
+    </insert>
+
+    <select id="findDealByDealId" resultMap="tradeDealMap">
+        SELECT * FROM sim_trade_deal WHERE deal_id = #{dealId}
+    </select>
+
+    <select id="findDealByBusinessCaseId" resultMap="tradeDealMap">
+        SELECT * FROM sim_trade_deal
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findDealsByObject" resultMap="tradeDealMap">
+        SELECT * FROM sim_trade_deal
+        WHERE trade_object_type = #{tradeObjectType}
+          AND trade_object_id = #{tradeObjectId}
+        ORDER BY id
+    </select>
+
+    <select id="findRecentDeals" resultMap="tradeDealMap">
+        SELECT * FROM sim_trade_deal ORDER BY id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+
+    <select id="findRecentTradeBills" resultMap="tradeBillMap">
+        SELECT * FROM sim_trade_bill ORDER BY id DESC
+        FETCH FIRST 500 ROWS ONLY
+    </select>
+
+    <update id="updateDealClearing">
+        UPDATE sim_trade_deal
+        SET clearing_status = #{clearingStatus},
+            deal_status = #{dealStatus},
+            failure_reason = #{failureReason},
+            response_message_instance_id = #{responseMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findOpenInquiries" resultMap="inquiryMap">
+        SELECT * FROM sim_trade_inquiry
+        WHERE inquiry_status IN ('SENT', 'MODIFIED')
+        ORDER BY id ASC
+    </select>
+
+    <select id="findOpenInquiriesLimited" resultMap="inquiryMap">
+        SELECT * FROM sim_trade_inquiry
+        WHERE inquiry_status IN ('SENT', 'MODIFIED')
+        ORDER BY id ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findOpenClickQuotes" resultMap="clickQuoteMap">
+        SELECT * FROM sim_trade_click_quote
+        WHERE quote_status IN ('SENT', 'RECEIVED', 'PARTIALLY_FILLED')
+        ORDER BY id ASC
+    </select>
+
+    <select id="findOpenClickQuotesLimited" resultMap="clickQuoteMap">
+        SELECT * FROM sim_trade_click_quote
+        WHERE quote_status IN ('SENT', 'RECEIVED', 'PARTIALLY_FILLED')
+        ORDER BY id ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findOpenAnonymousQuotes" resultMap="anonymousQuoteMap">
+        SELECT * FROM sim_trade_anonymous_quote
+        WHERE quote_status IN ('SENT', 'MATCHED')
+          AND (deal_status IS NULL OR deal_status IN ('DS01', 'DS03'))
+        ORDER BY id ASC
+    </select>
+
+    <select id="findOpenAnonymousQuotesLimited" resultMap="anonymousQuoteMap">
+        SELECT * FROM sim_trade_anonymous_quote
+        WHERE quote_status IN ('SENT', 'MATCHED')
+          AND (deal_status IS NULL OR deal_status IN ('DS01', 'DS03'))
+        ORDER BY id ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findOpenAnonymousQuotesForMatch" resultMap="anonymousQuoteMap">
+        SELECT * FROM sim_trade_anonymous_quote
+        WHERE quote_status = 'SENT'
+          AND trade_direction = #{oppositeDirection}
+          AND bill_type = #{billType}
+          AND tenor_code = #{tenorCode}
+          AND first_settlement_date = #{firstSettlementDate}
+          AND second_settlement_date = #{secondSettlementDate}
+          AND initiator_branch &lt;&gt; #{excludeBranch}
+          <if test="acceptType != null and acceptType != ''">
+              AND (accept_type IS NULL OR accept_type = #{acceptType})
+          </if>
+          <if test="acceptingBranchType != null and acceptingBranchType != ''">
+              AND (accepting_branch_type IS NULL OR accepting_branch_type = #{acceptingBranchType})
+          </if>
+        ORDER BY id ASC
+    </select>
+
+    <select id="findDueRepoDeals" resultMap="tradeDealMap">
+        SELECT * FROM sim_trade_deal
+        WHERE deal_status = 'COMPLETED'
+          AND business_type IN ('BT02', 'BT03', 'RBT02')
+          AND second_settlement_date IS NOT NULL
+          AND second_settlement_date &lt;= #{businessDate}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findDueRepoDealsLimited" resultMap="tradeDealMap">
+        SELECT * FROM sim_trade_deal
+        WHERE deal_status = 'COMPLETED'
+          AND business_type IN ('BT02', 'BT03', 'RBT02')
+          AND second_settlement_date IS NOT NULL
+          AND second_settlement_date &lt;= #{businessDate}
+        ORDER BY id ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+</mapper>

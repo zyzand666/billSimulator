@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.DiscountLedgerMapper">
+
+    <resultMap id="ledgerMap"
+               type="com.finance.billsim.domain.DiscountLedgerRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId"
+                column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="businessCategory" column="business_category"/>
+        <result property="businessStatus" column="business_status"/>
+        <result property="discountRate" column="discount_rate"/>
+        <result property="discountInterest" column="discount_interest"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearingType" column="clearing_type"/>
+        <result property="settlementDate" column="settlement_date"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="redemptionOpenDate" column="redemption_open_date"/>
+        <result property="redemptionDueDate" column="redemption_due_date"/>
+        <result property="applicantChannelCode" column="applicant_channel_code"/>
+        <result property="applicantParticipantCode" column="applicant_participant_code"/>
+        <result property="applicantParticipantIdentifier"
+                column="applicant_participant_identifier"/>
+        <result property="investorChannelCode" column="investor_channel_code"/>
+        <result property="investorParticipantCode" column="investor_participant_code"/>
+        <result property="investorParticipantIdentifier"
+                column="investor_participant_identifier"/>
+        <result property="clearingOrderNo" column="clearing_order_no"/>
+        <result property="settlementStatus" column="settlement_status"/>
+        <result property="settlementResultCode" column="settlement_result_code"/>
+        <result property="settlementFailureCode" column="settlement_failure_code"/>
+        <result property="settlementCompletedAt" column="settlement_completed_at"/>
+        <result property="billStatus" column="bill_status"/>
+        <result property="circulationFlag" column="circulation_flag"/>
+        <result property="currentHolderParticipantCode"
+                column="current_holder_participant_code"/>
+        <result property="currentHolderParticipantIdentifier"
+                column="current_holder_participant_identifier"/>
+        <result property="messageId" column="message_id"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="summaryMap"
+               type="com.finance.billsim.domain.DiscountLedgerSummary">
+        <result property="totalCount" column="total_count"/>
+        <result property="buyoutCount" column="buyout_count"/>
+        <result property="repoCount" column="repo_count"/>
+        <result property="activeRepoCount" column="active_repo_count"/>
+        <result property="redeemedCount" column="redeemed_count"/>
+        <result property="overdueCount" column="overdue_count"/>
+        <result property="rejectedCount" column="rejected_count"/>
+        <result property="settlementSucceededCount"
+                column="settlement_succeeded_count"/>
+        <result property="settlementFailedCount" column="settlement_failed_count"/>
+        <result property="totalDiscountAmount" column="total_discount_amount"/>
+    </resultMap>
+
+    <sql id="filter">
+        <if test="dateFrom != null">
+            AND d.settlement_date &gt;= #{dateFrom}
+        </if>
+        <if test="dateTo != null">
+            AND d.settlement_date &lt;= #{dateTo}
+        </if>
+        <if test="businessCategory != null and businessCategory != ''">
+            AND d.business_category = #{businessCategory}
+        </if>
+        <if test="businessStatus != null and businessStatus != ''">
+            AND d.business_status = #{businessStatus}
+        </if>
+        <if test="packageNo != null and packageNo != ''">
+            AND d.package_no LIKE CONCAT('%', #{packageNo}, '%')
+        </if>
+        <if test="subrangeStart != null">
+            AND CASE WHEN d.subrange LIKE '%,%'
+                     THEN CAST(SUBSTRING(d.subrange, 1,
+                          POSITION(',' IN d.subrange) - 1) AS BIGINT)
+                END &gt;= #{subrangeStart}
+        </if>
+        <if test="subrangeEnd != null">
+            AND CASE WHEN d.subrange LIKE '%,%'
+                     THEN CAST(SUBSTRING(d.subrange,
+                          POSITION(',' IN d.subrange) + 1) AS BIGINT)
+                END &lt;= #{subrangeEnd}
+        </if>
+        <if test="applicantParticipantCode != null and applicantParticipantCode != ''">
+            AND d.applicant_participant_code = #{applicantParticipantCode}
+        </if>
+        <if test="investorParticipantCode != null and investorParticipantCode != ''">
+            AND d.investor_participant_code = #{investorParticipantCode}
+        </if>
+        <if test="clearingOrderNo != null and clearingOrderNo != ''">
+            AND d.clearing_order_no LIKE CONCAT('%', #{clearingOrderNo}, '%')
+        </if>
+    </sql>
+
+    <sql id="ledgerSelect">
+        SELECT d.*, b.bill_status, b.circulation_flag,
+               b.current_holder_participant_code,
+               b.current_holder_participant_identifier,
+               m.message_id, m.original_message_id
+        FROM sim_discount d
+        LEFT JOIN sim_bill b ON b.id = d.bill_id
+        LEFT JOIN sim_message m ON m.id = d.application_message_instance_id
+    </sql>
+
+    <select id="findPage" resultMap="ledgerMap">
+        <include refid="ledgerSelect"/>
+        <where>
+            <include refid="filter"/>
+        </where>
+        ORDER BY d.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_discount d
+        <where>
+            <include refid="filter"/>
+        </where>
+    </select>
+
+    <select id="summarize" resultMap="summaryMap">
+        SELECT COUNT(*) AS total_count,
+               COALESCE(SUM(CASE WHEN d.business_category = 'BC08' THEN 1 ELSE 0 END), 0)
+                   AS buyout_count,
+               COALESCE(SUM(CASE WHEN d.business_category = 'BC09' THEN 1 ELSE 0 END), 0)
+                   AS repo_count,
+               COALESCE(SUM(CASE WHEN d.business_category = 'BC09'
+                                      AND d.business_status = 'ACTIVE' THEN 1 ELSE 0 END), 0)
+                   AS active_repo_count,
+               COALESCE(SUM(CASE WHEN d.business_status = 'REDEEMED' THEN 1 ELSE 0 END), 0)
+                   AS redeemed_count,
+               COALESCE(SUM(CASE WHEN d.business_status = 'OVERDUE' THEN 1 ELSE 0 END), 0)
+                   AS overdue_count,
+               COALESCE(SUM(CASE WHEN d.business_status IN ('REJECTED', 'CANCELED')
+                                 THEN 1 ELSE 0 END), 0)
+                   AS rejected_count,
+               COALESCE(SUM(CASE WHEN d.settlement_status = 'SUCCEEDED' THEN 1 ELSE 0 END), 0)
+                   AS settlement_succeeded_count,
+               COALESCE(SUM(CASE WHEN d.settlement_status = 'FAILED' THEN 1 ELSE 0 END), 0)
+                   AS settlement_failed_count,
+               COALESCE(SUM(d.discount_amount), 0) AS total_discount_amount
+        FROM sim_discount d
+        <where>
+            <include refid="filter"/>
+        </where>
+    </select>
+
+    <select id="findById" resultMap="ledgerMap">
+        <include refid="ledgerSelect"/>
+        WHERE d.id = #{id}
+    </select>
+
+</mapper>

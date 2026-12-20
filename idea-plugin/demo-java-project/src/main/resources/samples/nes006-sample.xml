@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document>
+  <MainBody>
+    <MsgId>
+      <Id>100596000023129202612070000000001</Id>
+      <CreDtTm>2026-12-07T10:30:00</CreDtTm>
+    </MsgId>
+    <DraftBasicInf>
+      <CdNo>631329009992120261130000008010</CdNo>
+      <CdRange>000000000001,000001000000</CdRange>
+      <CdAmt Ccy="CNY">10000.00</CdAmt>
+    </DraftBasicInf>
+    <BusiInf>
+      <Dt>2026-12-07</Dt>
+      <BnedMtmrkInf>
+        <BnedMtmrk>EM01</BnedMtmrk>
+      </BnedMtmrkInf>
+    </BusiInf>
+    <SgnUpInf>
+      <SgnUpMk>SU00</SgnUpMk>
+    </SgnUpInf>
+  </MainBody>
+  <PtcptSgntr>SAMPLE_SIGNATURE</PtcptSgntr>
+</Document>

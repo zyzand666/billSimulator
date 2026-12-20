@@ -1,0 +1,11 @@
+   <Document>
+  <MainBody>
+    <MsgId>
+      <Id>BAD_MSG_ID</Id>
+    </MsgId>
+    <DraftBasicInf>
+      <CdNo>12345</CdNo>
+      <BnedMtmrk>EM99</BnedMtmrk>
+    </DraftBasicInf>
+  </MainBody>
+</Document>

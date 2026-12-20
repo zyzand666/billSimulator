@@ -1,0 +1,51 @@
+# CPP.033.001
+
+| 源文件 | D:/ai-product/billDraftSimulator/项目业务与接口约束/报文校验文件（Schema）/down/CPP.033.001.xsd |
+| --- | --- |
+| 方向 | 下行 |
+| 全局元素数 | 1 |
+| 全局简单类型数 | 11 |
+| 全局复杂类型数 | 6 |
+| 构造成员引用数 | 17 |
+
+## 根结构
+
+- `Document` | min=1 | max=1 | type=`Document`
+  - `MainBody` | min=1 | max=1 | type=`MainBody`
+    - `MsgId` | min=1 | max=1 | type=`MsgId`
+      - `Id` | min=1 | max=1 | type=`Max35NumericText`；约束：base=xs:string; minLength=1; maxLength=35; pattern=[0-9]{1,35}
+      - `CreDtTm` | min=1 | max=1 | type=`ISODateTime`；约束：base=xs:dateTime
+    - `CxlPropsr` | min=1 | max=1 | type=`CxlPropsr`
+      - `ReqId` | min=1 | max=1 | type=`MaxMin16AlphaNumericText`；约束：base=xs:string; minLength=16; maxLength=16; pattern=[a-zA-Z0-9]{1,16}
+      - `BusiType` | min=1 | max=1 | type=`DCBusiType`；约束：base=xs:string; 枚举=RE4011
+      - `BranchId` | min=1 | max=1 | type=`Max9AlphaNumericText`；约束：base=xs:string; minLength=1; maxLength=9; pattern=[a-zA-Z0-9]{1,10}
+      - `UserId` | min=0 | max=1 | type=`Max10AlphaNumericText`；约束：base=xs:string; minLength=1; maxLength=10; pattern=[a-zA-Z0-9]{1,10}
+      - `PrxySgntr` | min=0 | max=1 | type=`ProxySignatureCode`；约束：base=xs:string; 枚举=PS00 / PS01
+      - `PtcptSgntr` | min=0 | max=1 | type=`Max4000Text`；约束：base=xs:string; minLength=1; maxLength=4000
+    - `ExtInfs` | min=0 | max=1 | type=`ExtInfs`
+      - `ExtInf` | min=1 | max=unbounded | type=`ExtInf`
+        - `Name` | min=1 | max=1 | type=`Max150Text`；约束：base=xs:string; minLength=1; maxLength=150
+        - `Value` | min=1 | max=1
+  - `CdesSgntr` | min=1 | max=1 | type=`PtcptSgntr`；约束：base=xs:string; minLength=1; maxLength=2000
+
+## 全局类型与约束
+
+| 类型名 | 类型 | 约束或说明 |
+| --- | --- | --- |
+| DCBusiType | simpleType | base=xs:string; 枚举=RE4011 |
+| ISODateTime | simpleType | base=xs:dateTime |
+| Max10AlphaNumericText | simpleType | base=xs:string; minLength=1; maxLength=10; pattern=[a-zA-Z0-9]{1,10} |
+| Max150Text | simpleType | base=xs:string; minLength=1; maxLength=150 |
+| Max35NumericText | simpleType | base=xs:string; minLength=1; maxLength=35; pattern=[0-9]{1,35} |
+| Max4000Text | simpleType | base=xs:string; minLength=1; maxLength=4000 |
+| Max500Text | simpleType | base=xs:string; minLength=1; maxLength=500 |
+| Max9AlphaNumericText | simpleType | base=xs:string; minLength=1; maxLength=9; pattern=[a-zA-Z0-9]{1,10} |
+| MaxMin16AlphaNumericText | simpleType | base=xs:string; minLength=16; maxLength=16; pattern=[a-zA-Z0-9]{1,16} |
+| ProxySignatureCode | simpleType | base=xs:string; 枚举=PS00 / PS01 |
+| PtcptSgntr | simpleType | base=xs:string; minLength=1; maxLength=2000 |
+| CxlPropsr | complexType |  |
+| Document | complexType |  |
+| ExtInf | complexType |  |
+| ExtInfs | complexType |  |
+| MainBody | complexType |  |
+| MsgId | complexType |  |

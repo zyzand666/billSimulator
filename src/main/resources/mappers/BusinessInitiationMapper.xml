@@ -1,0 +1,680 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.BusinessInitiationMapper">
+
+    <resultMap id="initiationBillMap" type="com.finance.billsim.domain.BillRecord">
+        <id property="id" column="id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="billType" column="bill_type"/>
+        <result property="faceAmount" column="face_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="issueDate" column="issue_date"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="billStatus" column="bill_status"/>
+        <result property="circulationFlag" column="circulation_flag"/>
+        <result property="riskStatus" column="risk_status"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="currentHolderParticipantCode" column="current_holder_participant_code"/>
+        <result property="currentHolderParticipantIdentifier" column="current_holder_participant_identifier"/>
+        <result property="currentHolderChannelCode" column="current_holder_channel_code"/>
+        <result property="drawerParticipantCode" column="drawer_participant_code"/>
+        <result property="drawerParticipantIdentifier" column="drawer_participant_identifier"/>
+        <result property="drawerChannelCode" column="drawer_channel_code"/>
+        <result property="acceptorParticipantCode" column="acceptor_participant_code"/>
+        <result property="acceptorParticipantIdentifier" column="acceptor_participant_identifier"/>
+        <result property="acceptorChannelCode" column="acceptor_channel_code"/>
+        <result property="payeeParticipantCode" column="payee_participant_code"/>
+        <result property="payeeParticipantIdentifier" column="payee_participant_identifier"/>
+        <result property="payeeChannelCode" column="payee_channel_code"/>
+        <result property="splitFlag" column="split_flag"/>
+        <result property="frozenFlag" column="frozen_flag"/>
+        <result property="stopPaymentFlag" column="stop_payment_flag"/>
+        <result property="settledFlag" column="settled_flag"/>
+    </resultMap>
+
+    <resultMap id="holderCountRowMap" type="com.finance.billsim.domain.InitiationHolderCountRow">
+        <result property="channelCode" column="channel_code"/>
+        <result property="participantCode" column="participant_code"/>
+        <result property="participantIdentifier" column="participant_identifier"/>
+        <result property="acceptanceCount" column="acceptance_count"/>
+        <result property="collectionCount" column="collection_count"/>
+        <result property="circulationTransferCount" column="circulation_transfer_count"/>
+        <result property="transferabilityRevokeCount" column="transferability_revoke_count"/>
+        <result property="withdrawByIdCount" column="withdraw_by_id_count"/>
+        <result property="withdrawByCodeCount" column="withdraw_by_code_count"/>
+        <result property="promptRecourseCount" column="prompt_recourse_count"/>
+    </resultMap>
+
+    <resultMap id="acceptorCountRowMap" type="com.finance.billsim.domain.InitiationAcceptorCountRow">
+        <result property="channelCode" column="channel_code"/>
+        <result property="participantCode" column="participant_code"/>
+        <result property="participantIdentifier" column="participant_identifier"/>
+        <result property="activePaymentCount" column="active_payment_count"/>
+        <result property="billFreezeCount" column="bill_freeze_count"/>
+    </resultMap>
+
+    <resultMap id="partyCountRowMap" type="com.finance.billsim.domain.InitiationPartyCountRow">
+        <result property="channelCode" column="channel_code"/>
+        <result property="participantCode" column="participant_code"/>
+        <result property="participantIdentifier" column="participant_identifier"/>
+        <result property="eligibleCount" column="eligible_count"/>
+    </resultMap>
+
+    <resultMap id="cancelCountRowMap" type="com.finance.billsim.domain.InitiationCancelCountRow">
+        <result property="channelCode" column="channel_code"/>
+        <result property="senderParticipantCode" column="sender_participant_code"/>
+        <result property="holderIdentifier" column="holder_identifier"/>
+        <result property="drawerIdentifier" column="drawer_identifier"/>
+        <result property="eligibleCount" column="eligible_count"/>
+    </resultMap>
+
+    <resultMap id="pledgeBillRowMap" type="com.finance.billsim.domain.InitiationPledgeBillRow">
+        <result property="pledgeId" column="pledge_id"/>
+        <result property="pledgeAmount" column="pledge_amount"/>
+        <result property="releasedAmount" column="released_amount"/>
+        <result property="pledgeSubrange" column="pledge_subrange"/>
+        <result property="pledgeStandardAmount" column="pledge_standard_amount"/>
+        <result property="pledgorChannelCode" column="pledgor_channel_code"/>
+        <result property="pledgorParticipantIdentifier" column="pledgor_participant_identifier"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="faceAmount" column="face_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="billStatus" column="bill_status"/>
+        <result property="circulationFlag" column="circulation_flag"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="frozenFlag" column="frozen_flag"/>
+    </resultMap>
+
+    <resultMap id="recourseBillRowMap" type="com.finance.billsim.domain.InitiationRecourseBillRow">
+        <result property="recourseId" column="recourse_id"/>
+        <result property="recourserChannelCode" column="recourser_channel_code"/>
+        <result property="recourserIdentifier" column="recourser_identifier"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="faceAmount" column="face_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="billStatus" column="bill_status"/>
+        <result property="circulationFlag" column="circulation_flag"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="frozenFlag" column="frozen_flag"/>
+    </resultMap>
+
+    <resultMap id="cancelBillRowMap" type="com.finance.billsim.domain.InitiationCancelBillRow">
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="businessStatus" column="business_status"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="faceAmount" column="face_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="billStatus" column="bill_status"/>
+        <result property="circulationFlag" column="circulation_flag"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="frozenFlag" column="frozen_flag"/>
+    </resultMap>
+
+    <!-- ===================== 单次聚合统计 ===================== -->
+
+    <select id="aggregateHolderEligibleCounts" resultMap="holderCountRowMap">
+        SELECT
+            current_holder_channel_code AS channel_code,
+            current_holder_participant_code AS participant_code,
+            current_holder_participant_identifier AS participant_identifier,
+            COALESCE(SUM(CASE
+                WHEN bill_status = '已出票'
+                 AND circulation_flag = '待收票'
+                THEN 1 ELSE 0 END), 0) AS acceptance_count,
+            COALESCE(SUM(CASE
+                WHEN bill_status = '已承兑'
+                 AND circulation_flag = '待收票'
+                THEN 1 ELSE 0 END), 0) AS collection_count,
+            COALESCE(SUM(CASE
+                WHEN bill_status = '已收票'
+                 AND circulation_flag = '可流通'
+                 AND COALESCE(transferability_mark, '') &lt;&gt; 'EM01'
+                THEN 1 ELSE 0 END), 0) AS circulation_transfer_count,
+            COALESCE(SUM(CASE
+                WHEN transferability_mark = 'EM01'
+                 AND COALESCE(circulation_flag, '') &lt;&gt; '待收票'
+                THEN 1 ELSE 0 END), 0) AS transferability_revoke_count,
+            COALESCE(SUM(CASE
+                WHEN bill_status IN ('已出票', '已承兑')
+                 AND circulation_flag = '待收票'
+                 AND drawer_channel_code = current_holder_channel_code
+                 AND current_holder_participant_identifier IS NOT NULL
+                 AND (
+                     drawer_participant_identifier = current_holder_participant_identifier
+                     OR drawer_participant_code = current_holder_participant_identifier
+                 )
+                THEN 1 ELSE 0 END), 0) AS withdraw_by_id_count,
+            COALESCE(SUM(CASE
+                WHEN bill_status IN ('已出票', '已承兑')
+                 AND circulation_flag = '待收票'
+                 AND drawer_channel_code = current_holder_channel_code
+                 AND current_holder_participant_code IS NOT NULL
+                 AND (
+                     drawer_participant_identifier = current_holder_participant_code
+                     OR drawer_participant_code = current_holder_participant_code
+                 )
+                THEN 1 ELSE 0 END), 0) AS withdraw_by_code_count,
+            COALESCE(SUM(CASE
+                WHEN bill_status IN ('已收票', '已到期')
+                 AND circulation_flag IN ('可流通', '不可转让', '追索中')
+                THEN 1 ELSE 0 END), 0) AS prompt_recourse_count
+        FROM sim_bill
+        WHERE media_code = 'ME02'
+          AND bill_status NOT IN ('已结清', '已终止')
+          AND frozen_flag = 0
+          AND stop_payment_flag = 0
+        GROUP BY
+            current_holder_channel_code,
+            current_holder_participant_code,
+            current_holder_participant_identifier
+    </select>
+
+    <select id="aggregateAcceptorEligibleCounts" resultMap="acceptorCountRowMap">
+        SELECT
+            acceptor_channel_code AS channel_code,
+            acceptor_participant_code AS participant_code,
+            acceptor_participant_identifier AS participant_identifier,
+            COALESCE(SUM(CASE
+                WHEN frozen_flag = 0
+                 AND stop_payment_flag = 0
+                 AND bill_status IN ('已收票', '已到期')
+                 AND circulation_flag IN ('可流通', '不可转让', '托收在途', '追索中')
+                THEN 1 ELSE 0 END), 0) AS active_payment_count,
+            COUNT(*) AS bill_freeze_count
+        FROM sim_bill
+        WHERE media_code = 'ME02'
+          AND bill_status NOT IN ('已结清', '已终止')
+        GROUP BY
+            acceptor_channel_code,
+            acceptor_participant_code,
+            acceptor_participant_identifier
+    </select>
+
+    <select id="aggregateActivePledgeCounts" resultMap="partyCountRowMap">
+        SELECT
+            p.pledgee_channel_code AS channel_code,
+            p.pledgee_participant_code AS participant_code,
+            p.pledgee_participant_identifier AS participant_identifier,
+            COUNT(*) AS eligible_count
+        FROM sim_pledge p
+        JOIN sim_bill b ON b.id = p.bill_id
+        WHERE p.application_status = 'ACTIVE'
+        GROUP BY
+            p.pledgee_channel_code,
+            p.pledgee_participant_code,
+            p.pledgee_participant_identifier
+    </select>
+
+    <select id="aggregateOpenRecourseCounts" resultMap="partyCountRowMap">
+        SELECT
+            r.recoursee_channel_code AS channel_code,
+            r.recoursee_participant_code AS participant_code,
+            r.recoursee_identifier AS participant_identifier,
+            COUNT(*) AS eligible_count
+        FROM sim_recourse r
+        JOIN sim_bill b ON b.id = r.bill_id
+        JOIN sim_message m ON m.id = r.application_message_instance_id
+        WHERE r.recourse_status IN ('NOTIFIED', 'PARTIALLY_SETTLED')
+          AND r.application_message_instance_id IS NOT NULL
+        GROUP BY
+            r.recoursee_channel_code,
+            r.recoursee_participant_code,
+            r.recoursee_identifier
+    </select>
+
+    <sql id="messageSenderChannelExpr">
+        COALESCE(
+            (
+                SELECT bp.business_channel_code
+                FROM sim_branch_participant bp
+                WHERE bp.participant_code = m.sender_participant_code
+                ORDER BY bp.id
+                FETCH FIRST 1 ROWS ONLY
+            ),
+            CASE
+                WHEN LENGTH(m.sender_participant_code) = 6 THEN m.sender_participant_code
+                ELSE NULL
+            END
+        )
+    </sql>
+
+    <select id="aggregateCancellableCaseCounts" resultMap="cancelCountRowMap">
+        SELECT
+            src.channel_code,
+            src.sender_participant_code,
+            src.holder_identifier,
+            src.drawer_identifier,
+            COUNT(*) AS eligible_count
+        FROM (
+            SELECT
+                <include refid="messageSenderChannelExpr"/> AS channel_code,
+                m.sender_participant_code AS sender_participant_code,
+                b.current_holder_participant_identifier AS holder_identifier,
+                b.drawer_participant_identifier AS drawer_identifier
+            FROM sim_business_case bc
+            JOIN sim_message m ON m.id = bc.root_message_instance_id
+            JOIN sim_bill b ON b.id = (
+                SELECT MIN(b2.id)
+                FROM sim_bill b2
+                WHERE b2.package_no = m.business_package_no
+            )
+            WHERE bc.business_status IN (
+                'ACCEPTANCE_PENDING',
+                'WAIT_EXTERNAL_RESPONSE',
+                'RECOURSE_NOTIFIED'
+            )
+              AND bc.root_message_instance_id IS NOT NULL
+              AND m.business_package_no IS NOT NULL
+              AND m.business_package_no &lt;&gt; ''
+        ) src
+        WHERE src.channel_code IS NOT NULL
+        GROUP BY
+            src.channel_code,
+            src.sender_participant_code,
+            src.holder_identifier,
+            src.drawer_identifier
+    </select>
+
+    <!-- ===================== 公共检索条件 ===================== -->
+
+    <sql id="billKeywordCondition">
+        <if test="keyword != null and keyword != ''">
+            AND (
+                LOWER(b.package_no) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(b.drawer_participant_identifier, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(b.acceptor_participant_identifier, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(b.payee_participant_identifier, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                <if test="keywordAmount != null">
+                    OR b.face_amount = #{keywordAmount}
+                </if>
+                <if test="keywordDate != null">
+                    OR b.due_date = #{keywordDate}
+                </if>
+                <if test="matchedCodes != null and matchedCodes.size() > 0">
+                    OR b.drawer_participant_identifier IN
+                    <foreach collection="matchedCodes" item="code" open="(" separator="," close=")">#{code}</foreach>
+                    OR b.drawer_participant_code IN
+                    <foreach collection="matchedCodes" item="code" open="(" separator="," close=")">#{code}</foreach>
+                    OR b.acceptor_participant_identifier IN
+                    <foreach collection="matchedCodes" item="code" open="(" separator="," close=")">#{code}</foreach>
+                    OR b.acceptor_participant_code IN
+                    <foreach collection="matchedCodes" item="code" open="(" separator="," close=")">#{code}</foreach>
+                    OR b.payee_participant_identifier IN
+                    <foreach collection="matchedCodes" item="code" open="(" separator="," close=")">#{code}</foreach>
+                    OR b.payee_participant_code IN
+                    <foreach collection="matchedCodes" item="code" open="(" separator="," close=")">#{code}</foreach>
+                </if>
+            )
+        </if>
+    </sql>
+
+    <sql id="holderBusinessWhere">
+        WHERE b.current_holder_channel_code = #{channelCode}
+          AND (
+              b.current_holder_participant_code = #{participantCode}
+              OR b.current_holder_participant_identifier = #{participantCode}
+          )
+          AND b.media_code = 'ME02'
+          AND b.frozen_flag = 0
+          AND b.stop_payment_flag = 0
+        <choose>
+            <when test="businessCode == 'ACCEPTANCE'">
+                AND b.bill_status = '已出票'
+                AND b.circulation_flag = '待收票'
+            </when>
+            <when test="businessCode == 'COLLECTION'">
+                AND b.bill_status = '已承兑'
+                AND b.circulation_flag = '待收票'
+            </when>
+            <when test="businessCode == 'ENDORSEMENT' or businessCode == 'DISCOUNT' or businessCode == 'PLEDGE'">
+                AND b.bill_status = '已收票'
+                AND b.circulation_flag = '可流通'
+                AND COALESCE(b.transferability_mark, '') &lt;&gt; 'EM01'
+            </when>
+            <when test="businessCode == 'TRANSFERABILITY_REVOKE'">
+                AND b.transferability_mark = 'EM01'
+                AND b.bill_status NOT IN ('已结清', '已终止')
+                AND b.circulation_flag &lt;&gt; '待收票'
+            </when>
+            <when test="businessCode == 'BILL_WITHDRAW'">
+                AND b.bill_status IN ('已出票', '已承兑')
+                AND b.circulation_flag = '待收票'
+                AND b.drawer_channel_code = #{channelCode}
+                AND (
+                    b.drawer_participant_identifier = #{participantCode}
+                    OR b.drawer_participant_code = #{participantCode}
+                )
+            </when>
+            <when test="businessCode == 'PROMPT_PAYMENT' or businessCode == 'RECOURSE_NOTICE'">
+                AND b.bill_status IN ('已收票', '已到期')
+                AND b.circulation_flag IN ('可流通', '不可转让', '追索中')
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+        <include refid="billKeywordCondition"/>
+    </sql>
+
+    <sql id="acceptorBusinessWhere">
+        WHERE b.acceptor_channel_code = #{channelCode}
+          AND (
+              b.acceptor_participant_code = #{participantCode}
+              OR b.acceptor_participant_identifier = #{participantCode}
+          )
+          AND b.media_code = 'ME02'
+        <choose>
+            <when test="businessCode == 'ACTIVE_PAYMENT'">
+                AND b.frozen_flag = 0
+                AND b.stop_payment_flag = 0
+                AND b.bill_status IN ('已收票', '已到期')
+                AND b.circulation_flag IN ('可流通', '不可转让', '托收在途', '追索中')
+            </when>
+            <when test="businessCode == 'BILL_FREEZE'">
+                AND b.bill_status NOT IN ('已结清', '已终止')
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+        <include refid="billKeywordCondition"/>
+    </sql>
+
+    <sql id="billSelectColumns">
+        b.id,
+        b.package_no,
+        b.range_start_no,
+        b.range_end_no,
+        b.media_code,
+        b.bill_type,
+        b.face_amount,
+        b.standard_amount,
+        b.issue_date,
+        b.due_date,
+        b.bill_status,
+        b.circulation_flag,
+        b.risk_status,
+        b.transferability_mark,
+        b.current_holder_participant_code,
+        b.current_holder_participant_identifier,
+        b.current_holder_channel_code,
+        b.drawer_participant_code,
+        b.drawer_participant_identifier,
+        b.drawer_channel_code,
+        b.acceptor_participant_code,
+        b.acceptor_participant_identifier,
+        b.acceptor_channel_code,
+        b.payee_participant_code,
+        b.payee_participant_identifier,
+        b.payee_channel_code,
+        b.split_flag,
+        b.frozen_flag,
+        b.stop_payment_flag,
+        b.settled_flag
+    </sql>
+
+    <!-- ===================== 持票人业务分页查询 ===================== -->
+
+    <select id="countEligibleHolderBills" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_bill b
+        <include refid="holderBusinessWhere"/>
+    </select>
+
+    <select id="findEligibleHolderBills" resultMap="initiationBillMap">
+        SELECT <include refid="billSelectColumns"/>
+        FROM sim_bill b
+        <include refid="holderBusinessWhere"/>
+        ORDER BY
+        <if test="focusPackageNo != null and focusPackageNo != ''">
+            CASE WHEN b.package_no = #{focusPackageNo} THEN 0 ELSE 1 END,
+        </if>
+        b.id DESC
+        <if test="size != null">
+            OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+        </if>
+    </select>
+
+    <!-- ===================== 承兑人业务分页查询 ===================== -->
+
+    <select id="countEligibleAcceptorBills" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_bill b
+        <include refid="acceptorBusinessWhere"/>
+    </select>
+
+    <select id="findEligibleAcceptorBills" resultMap="initiationBillMap">
+        SELECT <include refid="billSelectColumns"/>
+        FROM sim_bill b
+        <include refid="acceptorBusinessWhere"/>
+        ORDER BY
+        <if test="focusPackageNo != null and focusPackageNo != ''">
+            CASE WHEN b.package_no = #{focusPackageNo} THEN 0 ELSE 1 END,
+        </if>
+        b.id DESC
+        <if test="size != null">
+            OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+        </if>
+    </select>
+
+    <!-- ===================== 解质押分页查询 ===================== -->
+
+    <sql id="pledgeReleaseWhere">
+        WHERE p.application_status = 'ACTIVE'
+          AND p.pledgee_channel_code = #{channelCode}
+          AND (
+              p.pledgee_participant_code = #{participantCode}
+              OR p.pledgee_participant_identifier = #{participantCode}
+          )
+        <include refid="billKeywordCondition"/>
+    </sql>
+
+    <select id="countEligiblePledgeReleaseBills" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_pledge p
+        JOIN sim_bill b ON b.id = p.bill_id
+        <include refid="pledgeReleaseWhere"/>
+    </select>
+
+    <select id="findEligiblePledgeReleaseBills" resultMap="pledgeBillRowMap">
+        SELECT
+            p.id AS pledge_id,
+            p.pledge_amount,
+            p.released_amount,
+            p.subrange AS pledge_subrange,
+            p.standard_amount AS pledge_standard_amount,
+            p.pledgor_channel_code,
+            p.pledgor_participant_identifier,
+            b.id AS bill_id,
+            b.package_no,
+            b.range_start_no,
+            b.range_end_no,
+            b.face_amount,
+            b.standard_amount,
+            b.due_date,
+            b.bill_status,
+            b.circulation_flag,
+            b.transferability_mark,
+            b.frozen_flag
+        FROM sim_pledge p
+        JOIN sim_bill b ON b.id = p.bill_id
+        <include refid="pledgeReleaseWhere"/>
+        ORDER BY
+        <if test="focusPackageNo != null and focusPackageNo != ''">
+            CASE WHEN b.package_no = #{focusPackageNo} THEN 0 ELSE 1 END,
+        </if>
+        p.id DESC
+        <if test="size != null">
+            OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+        </if>
+    </select>
+
+    <!-- ===================== 追索同意清偿分页查询 ===================== -->
+
+    <sql id="recourseSettlementWhere">
+        WHERE r.recourse_status IN ('NOTIFIED', 'PARTIALLY_SETTLED')
+          AND r.application_message_instance_id IS NOT NULL
+          AND r.recoursee_channel_code = #{channelCode}
+          AND (
+              r.recoursee_identifier = #{participantCode}
+              OR r.recoursee_participant_code = #{participantCode}
+          )
+        <if test="keyword != null and keyword != ''">
+            AND (
+                LOWER(b.package_no) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(m.message_id, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(b.drawer_participant_identifier, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(b.acceptor_participant_identifier, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(b.payee_participant_identifier, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                <if test="keywordAmount != null">
+                    OR b.face_amount = #{keywordAmount}
+                </if>
+                <if test="keywordDate != null">
+                    OR b.due_date = #{keywordDate}
+                </if>
+            )
+        </if>
+    </sql>
+
+    <select id="countEligibleRecourseSettlementBills" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_recourse r
+        JOIN sim_bill b ON b.id = r.bill_id
+        JOIN sim_message m ON m.id = r.application_message_instance_id
+        <include refid="recourseSettlementWhere"/>
+    </select>
+
+    <select id="findEligibleRecourseSettlementBills" resultMap="recourseBillRowMap">
+        SELECT
+            r.id AS recourse_id,
+            r.recourser_channel_code,
+            r.recourser_identifier,
+            m.message_id AS original_message_id,
+            b.id AS bill_id,
+            b.package_no,
+            b.range_start_no,
+            b.range_end_no,
+            b.face_amount,
+            b.standard_amount,
+            b.due_date,
+            b.bill_status,
+            b.circulation_flag,
+            b.transferability_mark,
+            b.frozen_flag
+        FROM sim_recourse r
+        JOIN sim_bill b ON b.id = r.bill_id
+        JOIN sim_message m ON m.id = r.application_message_instance_id
+        <include refid="recourseSettlementWhere"/>
+        ORDER BY
+        <if test="focusPackageNo != null and focusPackageNo != ''">
+            CASE WHEN b.package_no = #{focusPackageNo} THEN 0 ELSE 1 END,
+        </if>
+        r.id DESC
+        <if test="size != null">
+            OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+        </if>
+    </select>
+
+    <!-- ===================== 通用业务撤销分页查询 ===================== -->
+
+    <sql id="cancelWhere">
+        WHERE bc.business_status IN (
+            'ACCEPTANCE_PENDING',
+            'WAIT_EXTERNAL_RESPONSE',
+            'RECOURSE_NOTIFIED'
+        )
+          AND bc.root_message_instance_id IS NOT NULL
+          AND m.business_package_no IS NOT NULL
+          AND m.business_package_no &lt;&gt; ''
+          AND <include refid="messageSenderChannelExpr"/> = #{channelCode}
+          AND (
+              m.sender_participant_code = #{participantCode}
+              OR b.current_holder_participant_identifier = #{participantCode}
+              OR b.drawer_participant_identifier = #{participantCode}
+          )
+        <if test="keyword != null and keyword != ''">
+            AND (
+                LOWER(b.package_no) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(m.message_id, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(m.message_code, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                OR LOWER(COALESCE(bc.business_type, '')) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+                <if test="keywordAmount != null">
+                    OR b.face_amount = #{keywordAmount}
+                </if>
+                <if test="keywordDate != null">
+                    OR b.due_date = #{keywordDate}
+                </if>
+            )
+        </if>
+    </sql>
+
+    <select id="countEligibleCancelBills" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_business_case bc
+        JOIN sim_message m ON m.id = bc.root_message_instance_id
+        JOIN sim_bill b ON b.id = (
+            SELECT MIN(b2.id)
+            FROM sim_bill b2
+            WHERE b2.package_no = m.business_package_no
+        )
+        <include refid="cancelWhere"/>
+    </select>
+
+    <select id="findEligibleCancelBills" resultMap="cancelBillRowMap">
+        SELECT
+            bc.id AS business_case_id,
+            bc.business_type,
+            bc.business_status,
+            m.message_id AS original_message_id,
+            m.message_code,
+            b.id AS bill_id,
+            b.package_no,
+            b.range_start_no,
+            b.range_end_no,
+            b.face_amount,
+            b.standard_amount,
+            b.due_date,
+            b.bill_status,
+            b.circulation_flag,
+            b.transferability_mark,
+            b.frozen_flag
+        FROM sim_business_case bc
+        JOIN sim_message m ON m.id = bc.root_message_instance_id
+        JOIN sim_bill b ON b.id = (
+            SELECT MIN(b2.id)
+            FROM sim_bill b2
+            WHERE b2.package_no = m.business_package_no
+        )
+        <include refid="cancelWhere"/>
+        ORDER BY
+        <if test="focusPackageNo != null and focusPackageNo != ''">
+            CASE WHEN b.package_no = #{focusPackageNo} THEN 0 ELSE 1 END,
+        </if>
+        bc.id DESC
+        <if test="size != null">
+            OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+        </if>
+    </select>
+
+</mapper>

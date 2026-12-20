@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.AchievementMapper">
+
+    <resultMap id="profileMap"
+               type="com.finance.billsim.domain.AchievementProfileRecord">
+        <id property="id" column="id"/>
+        <result property="clientIp" column="client_ip"/>
+        <result property="progressJson" column="progress_json"/>
+        <result property="firstSeenAt" column="first_seen_at"/>
+        <result property="lastSeenAt" column="last_seen_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="badgeMap"
+               type="com.finance.billsim.domain.AchievementBadgeRecord">
+        <id property="id" column="id"/>
+        <result property="profileId" column="profile_id"/>
+        <result property="badgeId" column="badge_id"/>
+        <result property="unlockedAt" column="unlocked_at"/>
+        <result property="unlockContext" column="unlock_context"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="ensureProfile">
+        INSERT INTO sim_achievement_profile (
+            id, client_ip, first_seen_at, last_seen_at, created_at, updated_at
+        )
+        SELECT #{id}, #{clientIp}, #{seenAt}, #{seenAt}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        WHERE NOT EXISTS (
+            SELECT 1 FROM sim_achievement_profile WHERE client_ip = #{clientIp}
+        )
+    </insert>
+
+    <select id="findProfileByIp" resultMap="profileMap">
+        SELECT id, client_ip, progress_json, first_seen_at, last_seen_at, created_at, updated_at
+        FROM sim_achievement_profile
+        WHERE client_ip = #{clientIp}
+    </select>
+
+    <update id="touchProfile">
+        UPDATE sim_achievement_profile
+        SET last_seen_at = #{seenAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateProfileProgress">
+        UPDATE sim_achievement_profile
+        SET progress_json = #{progressJson},
+            last_seen_at = #{seenAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findBadges" resultMap="badgeMap">
+        SELECT id, profile_id, badge_id, unlocked_at, unlock_context, created_at, updated_at
+        FROM sim_achievement_badge
+        WHERE profile_id = #{profileId}
+        ORDER BY unlocked_at, badge_id
+    </select>
+
+    <insert id="insertBadgeIfAbsent">
+        INSERT INTO sim_achievement_badge (
+            id, profile_id, badge_id, unlocked_at, unlock_context, created_at, updated_at
+        )
+        SELECT #{id}, #{profileId}, #{badgeId}, #{unlockedAt}, #{unlockContext}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM sim_achievement_badge
+            WHERE profile_id = #{profileId}
+              AND badge_id = #{badgeId}
+        )
+    </insert>
+
+    <update id="updateBadgeIfEarlier">
+        UPDATE sim_achievement_badge
+        SET unlocked_at = #{unlockedAt},
+            unlock_context = COALESCE(#{unlockContext}, unlock_context),
+            updated_at = CURRENT_TIMESTAMP
+        WHERE profile_id = #{profileId}
+          AND badge_id = #{badgeId}
+          AND unlocked_at &gt; #{unlockedAt}
+    </update>
+
+    <update id="fillBadgeContextIfMissing">
+        UPDATE sim_achievement_badge
+        SET unlock_context = #{unlockContext},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE profile_id = #{profileId}
+          AND badge_id = #{badgeId}
+          AND (unlock_context IS NULL OR unlock_context = '')
+    </update>
+
+    <delete id="deleteBadges">
+        DELETE FROM sim_achievement_badge WHERE profile_id = #{profileId}
+    </delete>
+
+    <select id="findLeaderboardEntries" resultType="map">
+        SELECT
+            p.client_ip AS client_ip,
+            COUNT(b.id) AS unlocked_count,
+            MAX(b.unlocked_at) AS last_unlocked_at
+        FROM sim_achievement_profile p
+        JOIN sim_achievement_badge b ON b.profile_id = p.id
+        GROUP BY p.id, p.client_ip
+        ORDER BY COUNT(b.id) DESC, MAX(b.unlocked_at) ASC, p.client_ip ASC
+    </select>
+
+</mapper>

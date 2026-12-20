@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.SequenceMapper">
+
+    <!-- 使用标准 INSERT ... SELECT ... WHERE NOT EXISTS，兼容 PostgreSQL 与 GaussDB/openGauss。 -->
+    <insert id="ensureSequence">
+        INSERT INTO sim_sequence (sequence_name, sequence_value)
+        SELECT #{sequenceName}, 0
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM sim_sequence
+            WHERE sequence_name = #{sequenceName}
+        )
+    </insert>
+
+    <select id="lockValue" resultType="long">
+        SELECT sequence_value
+        FROM sim_sequence
+        WHERE sequence_name = #{sequenceName}
+        FOR UPDATE
+    </select>
+
+    <update id="increment">
+        UPDATE sim_sequence
+        SET sequence_value = sequence_value + 1
+        WHERE sequence_name = #{sequenceName}
+    </update>
+
+    <select id="findValue" resultType="long">
+        SELECT sequence_value
+        FROM sim_sequence
+        WHERE sequence_name = #{sequenceName}
+    </select>
+
+</mapper>

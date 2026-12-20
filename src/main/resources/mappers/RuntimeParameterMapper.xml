@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.RuntimeParameterMapper">
+
+    <resultMap id="runtimeParameterMap"
+               type="com.finance.billsim.domain.RuntimeParameterRecord">
+        <id property="paramKey" column="param_key"/>
+        <result property="paramValue" column="param_value"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="runtimeParameterMap">
+        SELECT param_key, param_value, updated_at
+        FROM sim_runtime_parameter
+        ORDER BY param_key
+    </select>
+
+    <select id="findByKey" resultMap="runtimeParameterMap">
+        SELECT param_key, param_value, updated_at
+        FROM sim_runtime_parameter
+        WHERE param_key = #{paramKey}
+    </select>
+
+    <select id="findByKeyPrefix" resultMap="runtimeParameterMap">
+        SELECT param_key, param_value, updated_at
+        FROM sim_runtime_parameter
+        WHERE param_key LIKE CONCAT(#{prefix}, '%')
+        ORDER BY param_key
+    </select>
+
+    <delete id="deleteByKey">
+        DELETE FROM sim_runtime_parameter
+        WHERE param_key = #{paramKey}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM sim_runtime_parameter
+    </select>
+
+    <insert id="insert"
+            parameterType="com.finance.billsim.domain.RuntimeParameterRecord">
+        INSERT INTO sim_runtime_parameter (param_key, param_value, updated_at)
+        VALUES (#{paramKey}, #{paramValue}, #{updatedAt})
+    </insert>
+
+    <update id="updateValue">
+        UPDATE sim_runtime_parameter
+        SET param_value = #{paramValue},
+            updated_at = #{updatedAt}
+        WHERE param_key = #{paramKey}
+    </update>
+</mapper>

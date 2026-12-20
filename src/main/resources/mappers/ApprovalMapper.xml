@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.ApprovalMapper">
+
+    <insert id="insertCollection"
+            parameterType="com.finance.billsim.domain.CollectionRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_collection (
+            business_case_id, application_message_instance_id, bill_id,
+            package_no, subrange, collection_amount, standard_amount,
+            drawer_channel_code, drawer_participant_identifier,
+            payee_participant_code, payee_participant_identifier,
+            payee_channel_code, collection_status, response_message_instance_id,
+            created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{billId},
+            #{packageNo}, #{subrange}, #{collectionAmount}, #{standardAmount},
+            #{drawerChannelCode}, #{drawerParticipantIdentifier},
+            #{payeeParticipantCode}, #{payeeParticipantIdentifier},
+            #{payeeChannelCode}, #{collectionStatus}, #{responseMessageInstanceId},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateCollectionStatus">
+        UPDATE sim_collection
+        SET collection_status = #{status},
+            response_message_instance_id = #{responseMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findCollectionByBusinessCaseId"
+            resultType="com.finance.billsim.domain.CollectionRecord">
+        SELECT * FROM sim_collection
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <resultMap id="guaranteeMap" type="com.finance.billsim.domain.GuaranteeRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="guaranteeAmount" column="guarantee_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="guaranteedPartyChannelCode" column="guaranteed_party_channel_code"/>
+        <result property="guaranteedPartyParticipantCode" column="guaranteed_party_participant_code"/>
+        <result property="guaranteedPartyParticipantIdentifier" column="guaranteed_party_participant_identifier"/>
+        <result property="guarantorChannelCode" column="guarantor_channel_code"/>
+        <result property="guarantorParticipantCode" column="guarantor_participant_code"/>
+        <result property="guarantorParticipantIdentifier" column="guarantor_participant_identifier"/>
+        <result property="originalBillStatus" column="original_bill_status"/>
+        <result property="originalCirculationFlag" column="original_circulation_flag"/>
+        <result property="applicationStatus" column="application_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+    </resultMap>
+
+    <insert id="insertGuarantee"
+            parameterType="com.finance.billsim.domain.GuaranteeRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_guarantee (
+            business_case_id, application_message_instance_id, bill_id,
+            package_no, subrange, guarantee_amount, standard_amount,
+            guaranteed_party_channel_code, guaranteed_party_participant_code,
+            guaranteed_party_participant_identifier, guarantor_channel_code,
+            guarantor_participant_code, guarantor_participant_identifier,
+            original_bill_status, original_circulation_flag,
+            application_status, response_message_instance_id,
+            created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{billId},
+            #{packageNo}, #{subrange}, #{guaranteeAmount}, #{standardAmount},
+            #{guaranteedPartyChannelCode}, #{guaranteedPartyParticipantCode},
+            #{guaranteedPartyParticipantIdentifier}, #{guarantorChannelCode},
+            #{guarantorParticipantCode}, #{guarantorParticipantIdentifier},
+            #{originalBillStatus}, #{originalCirculationFlag},
+            #{applicationStatus}, #{responseMessageInstanceId},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findActiveGuarantee" resultMap="guaranteeMap">
+        SELECT * FROM sim_guarantee
+        WHERE package_no = #{packageNo}
+          AND subrange = #{subrange}
+          AND guarantor_participant_code = #{guarantorParticipantCode}
+          AND application_status = 'ACTIVE'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findActiveGuaranteesByPackage" resultMap="guaranteeMap">
+        SELECT * FROM sim_guarantee
+        WHERE package_no = #{packageNo}
+          AND application_status = 'ACTIVE'
+        ORDER BY id
+    </select>
+
+    <update id="updateGuaranteeStatus">
+        UPDATE sim_guarantee
+        SET application_status = #{status},
+            response_message_instance_id = #{responseMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findGuaranteeByBusinessCaseId" resultMap="guaranteeMap">
+        SELECT * FROM sim_guarantee
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <resultMap id="pledgeMap" type="com.finance.billsim.domain.PledgeRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="pledgeAmount" column="pledge_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="releasedAmount" column="released_amount"/>
+        <result property="pledgorChannelCode" column="pledgor_channel_code"/>
+        <result property="pledgorParticipantCode" column="pledgor_participant_code"/>
+        <result property="pledgorParticipantIdentifier" column="pledgor_participant_identifier"/>
+        <result property="pledgeeChannelCode" column="pledgee_channel_code"/>
+        <result property="pledgeeParticipantCode" column="pledgee_participant_code"/>
+        <result property="pledgeeParticipantIdentifier" column="pledgee_participant_identifier"/>
+        <result property="originalBillStatus" column="original_bill_status"/>
+        <result property="originalCirculationFlag" column="original_circulation_flag"/>
+        <result property="applicationStatus" column="application_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="releasedAt" column="released_at"/>
+    </resultMap>
+
+    <insert id="insertPledge"
+            parameterType="com.finance.billsim.domain.PledgeRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_pledge (
+            business_case_id, application_message_instance_id, bill_id,
+            package_no, subrange, pledge_amount, standard_amount, released_amount,
+            pledgor_channel_code, pledgor_participant_code,
+            pledgor_participant_identifier, pledgee_channel_code,
+            pledgee_participant_code, pledgee_participant_identifier,
+            original_bill_status, original_circulation_flag,
+            application_status, response_message_instance_id,
+            created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{billId},
+            #{packageNo}, #{subrange}, #{pledgeAmount}, #{standardAmount}, #{releasedAmount},
+            #{pledgorChannelCode}, #{pledgorParticipantCode},
+            #{pledgorParticipantIdentifier}, #{pledgeeChannelCode},
+            #{pledgeeParticipantCode}, #{pledgeeParticipantIdentifier},
+            #{originalBillStatus}, #{originalCirculationFlag},
+            #{applicationStatus}, #{responseMessageInstanceId},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findActivePledgeForUpdate" resultMap="pledgeMap">
+        SELECT * FROM sim_pledge
+        WHERE package_no = #{packageNo}
+          AND application_status = 'ACTIVE'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+        FOR UPDATE
+    </select>
+
+    <select id="findActivePledgesForUpdate" resultMap="pledgeMap">
+        SELECT * FROM sim_pledge
+        WHERE package_no = #{packageNo}
+          AND application_status = 'ACTIVE'
+        ORDER BY id DESC
+        FOR UPDATE
+    </select>
+
+    <update id="updatePledgeSubrange">
+        UPDATE sim_pledge
+        SET subrange = #{subrange},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findActivePledgesByPledgee" resultMap="pledgeMap">
+        SELECT * FROM sim_pledge
+        WHERE pledgee_channel_code = #{channelCode}
+          AND (
+              pledgee_participant_code = #{participantCode}
+              OR pledgee_participant_identifier = #{participantCode}
+          )
+          AND application_status = 'ACTIVE'
+        ORDER BY id DESC
+    </select>
+
+    <select id="findPledgeById" resultMap="pledgeMap">
+        SELECT * FROM sim_pledge WHERE id = #{id}
+    </select>
+
+    <update id="updatePledgeStatus">
+        UPDATE sim_pledge
+        SET application_status = #{status},
+            response_message_instance_id = #{responseMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findPledgeByBusinessCaseId" resultMap="pledgeMap">
+        SELECT * FROM sim_pledge
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="updatePledgeAfterRelease">
+        UPDATE sim_pledge
+        SET released_amount = #{releasedAmount},
+            application_status = #{status},
+            response_message_instance_id = #{responseMessageInstanceId},
+            released_at = CASE WHEN #{status} = 'RELEASED' THEN CURRENT_TIMESTAMP ELSE released_at END,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertPledgeRelease"
+            parameterType="com.finance.billsim.domain.PledgeReleaseRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_pledge_release (
+            business_case_id, application_message_instance_id, pledge_id,
+            package_no, subrange, release_amount, applicant_channel_code,
+            applicant_participant_code, applicant_participant_identifier,
+            original_circulation_flag, release_status,
+            response_message_instance_id, created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{pledgeId},
+            #{packageNo}, #{subrange}, #{releaseAmount}, #{applicantChannelCode},
+            #{applicantParticipantCode}, #{applicantParticipantIdentifier},
+            #{originalCirculationFlag}, #{releaseStatus},
+            #{responseMessageInstanceId}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updatePledgeReleaseStatus">
+        UPDATE sim_pledge_release
+        SET release_status = #{status},
+            response_message_instance_id = #{responseMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findPledgeReleaseByBusinessCaseId"
+            resultType="com.finance.billsim.domain.PledgeReleaseRecord">
+        SELECT * FROM sim_pledge_release
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <resultMap id="creditEnhancementMap"
+               type="com.finance.billsim.domain.CreditEnhancementRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="businessCategory" column="business_category"/>
+        <result property="registrationType" column="registration_type"/>
+        <result property="enhancerChannelCode" column="enhancer_channel_code"/>
+        <result property="enhancerParticipantCode" column="enhancer_participant_code"/>
+        <result property="enhancerParticipantIdentifier" column="enhancer_participant_identifier"/>
+        <result property="enhancedPartyChannelCode" column="enhanced_party_channel_code"/>
+        <result property="enhancedPartyParticipantCode" column="enhanced_party_participant_code"/>
+        <result property="enhancedPartyParticipantIdentifier" column="enhanced_party_participant_identifier"/>
+        <result property="creditAmount" column="credit_amount"/>
+        <result property="recordStatus" column="record_status"/>
+        <result property="versionNo" column="version_no"/>
+    </resultMap>
+
+    <insert id="insertCreditEnhancement"
+            parameterType="com.finance.billsim.domain.CreditEnhancementRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_credit_enhancement (
+            business_case_id, application_message_instance_id,
+            business_category, registration_type,
+            enhancer_channel_code, enhancer_participant_code,
+            enhancer_participant_identifier, enhanced_party_channel_code,
+            enhanced_party_participant_code, enhanced_party_participant_identifier,
+            credit_amount, record_status, version_no, created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId},
+            #{businessCategory}, #{registrationType},
+            #{enhancerChannelCode}, #{enhancerParticipantCode},
+            #{enhancerParticipantIdentifier}, #{enhancedPartyChannelCode},
+            #{enhancedPartyParticipantCode}, #{enhancedPartyParticipantIdentifier},
+            #{creditAmount}, #{recordStatus}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findActiveCreditEnhancement" resultMap="creditEnhancementMap">
+        SELECT * FROM sim_credit_enhancement
+        WHERE business_category = #{businessCategory}
+          AND (
+              enhancer_participant_identifier = #{enhancerCode}
+              OR enhancer_participant_code = #{enhancerCode}
+          )
+          AND (
+              enhanced_party_participant_identifier = #{enhancedPartyCode}
+              OR enhanced_party_participant_code = #{enhancedPartyCode}
+          )
+          AND record_status = 'ACTIVE'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+        FOR UPDATE
+    </select>
+
+    <update id="updateCreditEnhancementAmount">
+        UPDATE sim_credit_enhancement
+        SET credit_amount = #{creditAmount},
+            business_case_id = #{businessCaseId},
+            application_message_instance_id = #{applicationMessageInstanceId},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+    </update>
+
+    <update id="deleteCreditEnhancement">
+        UPDATE sim_credit_enhancement
+        SET record_status = 'DELETED',
+            business_case_id = #{businessCaseId},
+            application_message_instance_id = #{applicationMessageInstanceId},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+    </update>
+
+</mapper>

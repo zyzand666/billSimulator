@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.DownlinkRoutingMapper">
+
+    <resultMap id="workstationMap" type="com.finance.billsim.domain.DevWorkstationRecord">
+        <id property="id" column="id"/>
+        <result property="devName" column="dev_name"/>
+        <result property="workstationIp" column="workstation_ip"/>
+        <result property="channelCode" column="channel_code"/>
+        <result property="callbackUrl" column="callback_url"/>
+        <result property="lineageEnabled" column="lineage_enabled"/>
+        <result property="enabled" column="enabled"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="ruleMap" type="com.finance.billsim.domain.DownlinkRouteRuleRecord">
+        <id property="id" column="id"/>
+        <result property="ruleType" column="rule_type"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="channelCode" column="channel_code"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="messageCodePattern" column="message_code_pattern"/>
+        <result property="businessType" column="business_type"/>
+        <result property="workstationId" column="workstation_id"/>
+        <result property="overrideEndpointUrl" column="override_endpoint_url"/>
+        <result property="priority" column="priority"/>
+        <result property="enabled" column="enabled"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="workstationName" column="workstation_name"/>
+        <result property="workstationIp" column="workstation_ip"/>
+        <result property="workstationCallbackUrl" column="workstation_callback_url"/>
+        <result property="workstationEnabled" column="workstation_enabled"/>
+        <result property="workstationChannelCode" column="workstation_channel_code"/>
+    </resultMap>
+
+    <resultMap id="lineageMap" type="com.finance.billsim.domain.DownlinkLineageRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="rootMessageInstanceId" column="root_message_instance_id"/>
+        <result property="workstationId" column="workstation_id"/>
+        <result property="sourceIp" column="source_ip"/>
+        <result property="sourceChannelCode" column="source_channel_code"/>
+        <result property="sourceMessageCode" column="source_message_code"/>
+        <result property="businessPackageNo" column="business_package_no"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="workstationName" column="workstation_name"/>
+        <result property="workstationCallbackUrl" column="workstation_callback_url"/>
+        <result property="workstationChannelCode" column="workstation_channel_code"/>
+        <result property="workstationEnabled" column="workstation_enabled"/>
+        <result property="workstationLineageEnabled" column="workstation_lineage_enabled"/>
+    </resultMap>
+
+    <select id="findAllWorkstations" resultMap="workstationMap">
+        SELECT *
+        FROM sim_dev_workstation
+        ORDER BY enabled DESC, id DESC
+    </select>
+
+    <select id="findWorkstationById" resultMap="workstationMap">
+        SELECT *
+        FROM sim_dev_workstation
+        WHERE id = #{id}
+    </select>
+
+    <select id="findEnabledWorkstationsByIp" resultMap="workstationMap">
+        SELECT *
+        FROM sim_dev_workstation
+        WHERE enabled = 1
+          AND workstation_ip = #{workstationIp}
+        ORDER BY id DESC
+    </select>
+
+    <select id="findEnabledWorkstationsByDevName" resultMap="workstationMap">
+        SELECT *
+        FROM sim_dev_workstation
+        WHERE enabled = 1
+          AND dev_name = #{devName}
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insertWorkstation" parameterType="com.finance.billsim.domain.DevWorkstationRecord">
+        INSERT INTO sim_dev_workstation (
+            id, dev_name, workstation_ip, channel_code, callback_url,
+            lineage_enabled, enabled, remark, created_at, updated_at
+        ) VALUES (
+            #{id}, #{devName}, #{workstationIp}, #{channelCode}, #{callbackUrl},
+            #{lineageEnabled}, #{enabled}, #{remark}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateWorkstation" parameterType="com.finance.billsim.domain.DevWorkstationRecord">
+        UPDATE sim_dev_workstation
+        SET dev_name = #{devName},
+            workstation_ip = #{workstationIp},
+            channel_code = #{channelCode},
+            callback_url = #{callbackUrl},
+            lineage_enabled = #{lineageEnabled},
+            enabled = #{enabled},
+            remark = #{remark},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteWorkstation">
+        DELETE FROM sim_dev_workstation WHERE id = #{id}
+    </delete>
+
+    <sql id="ruleSelect">
+        SELECT r.*,
+               w.dev_name AS workstation_name,
+               w.workstation_ip AS workstation_ip,
+               w.callback_url AS workstation_callback_url,
+               w.enabled AS workstation_enabled,
+               w.channel_code AS workstation_channel_code
+        FROM sim_downlink_route_rule r
+        LEFT JOIN sim_dev_workstation w ON w.id = r.workstation_id
+    </sql>
+
+    <select id="findAllRules" resultMap="ruleMap">
+        <include refid="ruleSelect"/>
+        <where>
+            <if test="ruleType != null and ruleType != ''">
+                AND r.rule_type = #{ruleType}
+            </if>
+        </where>
+        ORDER BY r.priority ASC, r.id DESC
+    </select>
+
+    <select id="findEnabledRulesByType" resultMap="ruleMap">
+        <include refid="ruleSelect"/>
+        WHERE r.enabled = 1
+          AND r.rule_type = #{ruleType}
+        ORDER BY r.priority ASC, r.id ASC
+    </select>
+
+    <select id="findRuleById" resultMap="ruleMap">
+        <include refid="ruleSelect"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="findBillClaimsByPackageNo" resultMap="ruleMap">
+        <include refid="ruleSelect"/>
+        WHERE r.rule_type = 'BILL_CLAIM'
+          AND r.package_no = #{packageNo}
+        ORDER BY r.enabled DESC, r.priority ASC, r.id DESC
+    </select>
+
+    <select id="findBillClaimByPackageAndChannel" resultMap="ruleMap">
+        <include refid="ruleSelect"/>
+        WHERE r.rule_type = 'BILL_CLAIM'
+          AND r.package_no = #{packageNo}
+          AND r.channel_code = #{channelCode}
+        ORDER BY r.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <insert id="insertRule" parameterType="com.finance.billsim.domain.DownlinkRouteRuleRecord">
+        INSERT INTO sim_downlink_route_rule (
+            id, rule_type, rule_name, channel_code, package_no,
+            message_code_pattern, business_type, workstation_id,
+            override_endpoint_url, priority, enabled, remark,
+            created_at, updated_at
+        ) VALUES (
+            #{id}, #{ruleType}, #{ruleName}, #{channelCode}, #{packageNo},
+            #{messageCodePattern}, #{businessType}, #{workstationId},
+            #{overrideEndpointUrl}, #{priority}, #{enabled}, #{remark},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateRule" parameterType="com.finance.billsim.domain.DownlinkRouteRuleRecord">
+        UPDATE sim_downlink_route_rule
+        SET rule_name = #{ruleName},
+            channel_code = #{channelCode},
+            package_no = #{packageNo},
+            message_code_pattern = #{messageCodePattern},
+            business_type = #{businessType},
+            workstation_id = #{workstationId},
+            override_endpoint_url = #{overrideEndpointUrl},
+            priority = #{priority},
+            enabled = #{enabled},
+            remark = #{remark},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteRule">
+        DELETE FROM sim_downlink_route_rule WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteRulesByWorkstation">
+        DELETE FROM sim_downlink_route_rule WHERE workstation_id = #{workstationId}
+    </delete>
+
+    <sql id="lineageSelect">
+        SELECT l.*,
+               w.dev_name AS workstation_name,
+               w.callback_url AS workstation_callback_url,
+               w.channel_code AS workstation_channel_code,
+               w.enabled AS workstation_enabled,
+               w.lineage_enabled AS workstation_lineage_enabled
+        FROM sim_downlink_lineage l
+        LEFT JOIN sim_dev_workstation w ON w.id = l.workstation_id
+    </sql>
+
+    <select id="findLineageByCaseId" resultMap="lineageMap">
+        <include refid="lineageSelect"/>
+        WHERE l.business_case_id = #{businessCaseId}
+        ORDER BY l.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLineagesByCaseId" resultMap="lineageMap">
+        <include refid="lineageSelect"/>
+        WHERE l.business_case_id = #{businessCaseId}
+        ORDER BY l.id ASC
+    </select>
+
+    <select id="findLineageByCaseIdAndChannel" resultMap="lineageMap">
+        <include refid="lineageSelect"/>
+        WHERE l.business_case_id = #{businessCaseId}
+          AND l.source_channel_code = #{sourceChannelCode}
+        ORDER BY l.id ASC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLineageByRootMessageId" resultMap="lineageMap">
+        <include refid="lineageSelect"/>
+        WHERE l.root_message_instance_id = #{rootMessageInstanceId}
+        ORDER BY l.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLineagesByRootMessageId" resultMap="lineageMap">
+        <include refid="lineageSelect"/>
+        WHERE l.root_message_instance_id = #{rootMessageInstanceId}
+        ORDER BY l.id ASC
+    </select>
+
+    <select id="findLineageByRootMessageIdAndChannel" resultMap="lineageMap">
+        <include refid="lineageSelect"/>
+        WHERE l.root_message_instance_id = #{rootMessageInstanceId}
+          AND l.source_channel_code = #{sourceChannelCode}
+        ORDER BY l.id ASC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRecentLineages" resultMap="lineageMap">
+        <include refid="lineageSelect"/>
+        ORDER BY l.id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <insert id="insertLineage" parameterType="com.finance.billsim.domain.DownlinkLineageRecord">
+        INSERT INTO sim_downlink_lineage (
+            id, business_case_id, root_message_instance_id, workstation_id,
+            source_ip, source_channel_code, source_message_code, business_package_no,
+            created_at, updated_at
+        ) VALUES (
+            #{id}, #{businessCaseId}, #{rootMessageInstanceId}, #{workstationId},
+            #{sourceIp}, #{sourceChannelCode}, #{sourceMessageCode}, #{businessPackageNo},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <delete id="deleteLineage">
+        DELETE FROM sim_downlink_lineage WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteLineagesByWorkstation">
+        DELETE FROM sim_downlink_lineage WHERE workstation_id = #{workstationId}
+    </delete>
+
+    <delete id="clearAllLineages">
+        DELETE FROM sim_downlink_lineage
+    </delete>
+
+</mapper>

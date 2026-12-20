@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.CommonNotificationMapper">
+
+    <resultMap id="notificationMap"
+               type="com.finance.billsim.domain.CommonNotificationRecord">
+        <id property="id" column="id"/>
+        <result property="idempotencyKey" column="idempotency_key"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="scenarioCode" column="scenario_code"/>
+        <result property="sourceMessageInstanceId"
+                column="source_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="targetChannelCode" column="target_channel_code"/>
+        <result property="targetParticipantCode"
+                column="target_participant_code"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="notificationStatus" column="notification_status"/>
+        <result property="resultMessage" column="result_message"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findByIdempotencyKey" resultMap="notificationMap">
+        SELECT *
+        FROM sim_common_notification
+        WHERE idempotency_key = #{idempotencyKey}
+    </select>
+
+    <insert id="insert"
+            parameterType="com.finance.billsim.domain.CommonNotificationRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_common_notification (
+            idempotency_key, message_code, scenario_code,
+            source_message_instance_id, bill_id, business_case_id,
+            target_channel_code, target_participant_code,
+            notification_status, result_message, created_at, updated_at
+        ) VALUES (
+            #{idempotencyKey}, #{messageCode}, #{scenarioCode},
+            #{sourceMessageInstanceId}, #{billId}, #{businessCaseId},
+            #{targetChannelCode}, #{targetParticipantCode},
+            #{notificationStatus}, #{resultMessage},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="markGenerated">
+        UPDATE sim_common_notification
+        SET message_instance_id = #{messageInstanceId},
+            notification_status = 'GENERATED',
+            result_message = #{resultMessage},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND notification_status = 'PLANNED'
+    </update>
+</mapper>

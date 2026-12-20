@@ -1,0 +1,1202 @@
+/* ==========================================================================
+   转贴现 & 再贴现 · 方案 A 统一双屏工作台（语义定宽工单 + 紧凑表行票池 + 单行命令带）
+   ========================================================================== */
+
+/* 完整台账视图时的顶部切换条 */
+.trade-view-switcher-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #d6e2ef;
+  border-radius: 12px;
+}
+
+.trade-view-switcher-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trade-view-switcher-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #eef4fa;
+  border: 1px solid #d3e1ef;
+  gap: 3px;
+}
+
+.trade-view-tab {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #465a6e;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.trade-view-tab:hover {
+  color: #1e5aa8;
+  transform: none;
+}
+
+.trade-view-tab.is-active {
+  background: #1e5aa8;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(30, 90, 168, 0.22);
+}
+
+.trade-view-summary {
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  color: #5f7285;
+}
+
+.trade-view-summary b {
+  color: #20354b;
+}
+
+.arena-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 单行命令带（合并视图切换 + 业务品种 + 席位操作/人工开关） */
+.arena-command-ribbon {
+  background: #ffffff;
+  border: 1px solid #d5e2f0;
+  border-radius: 12px;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arena-ribbon-left,
+.arena-ribbon-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.arena-ribbon-divider {
+  width: 1px;
+  height: 18px;
+  background: #d8e3ef;
+  flex-shrink: 0;
+}
+
+.arena-mode-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.arena-mode-pill {
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid #cddae8;
+  background: #f8fafd;
+  color: #334a60;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.arena-mode-pill:hover {
+  border-color: #8bb0d8;
+  color: #1e5aa8;
+  transform: none;
+}
+
+.arena-mode-pill.is-active {
+  background: #1e5aa8;
+  border-color: #1e5aa8;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(30, 90, 168, 0.2);
+}
+
+.arena-swap-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid #bfd3ea;
+  background: #eef5ff;
+  color: #184b8c;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.arena-swap-btn:hover {
+  background: #dcebfa;
+  transform: none;
+}
+
+.arena-manual-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #c5daf0;
+  background: #f0f7ff;
+  color: #184b8c;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.arena-manual-toggle input {
+  margin: 0;
+  accent-color: #1e5aa8;
+}
+
+/* 双栏主工作台（左右 1:1 等高满屏延展） */
+.arena-floor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 1080px) {
+  .arena-floor-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+.arena-desk {
+  background: #ffffff;
+  border: 1px solid #d5e2f0;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 196px);
+}
+
+@media (max-width: 1080px) {
+  .arena-desk {
+    min-height: auto;
+  }
+}
+
+/* 席位头部（融合席位徽标 + 云隙机构下拉 + 渠道元信息） */
+.arena-desk-head {
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e2ebf5;
+}
+
+.arena-desk.is-left .arena-desk-head {
+  background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%);
+  border-top: 3px solid #1e5aa8;
+}
+
+.arena-desk.is-right .arena-desk-head {
+  background: linear-gradient(90deg, #ecfdf5 0%, #ffffff 100%);
+  border-top: 3px solid #0f766e;
+}
+
+.arena-desk-seat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.arena-seat-tag {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.arena-seat-tag.is-left {
+  background: #1e5aa8;
+}
+
+.arena-seat-tag.is-right {
+  background: #0f766e;
+}
+
+.arena-seat-combobox {
+  flex: 0 1 268px;
+  min-width: 170px;
+  max-width: 280px;
+  display: block;
+}
+
+.arena-seat-combobox .filter-combobox-trigger {
+  height: 32px;
+  padding: 0 28px 0 10px;
+  border-radius: 8px;
+  border-color: #cbd9e8;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #162536;
+}
+
+.arena-desk-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  color: #5f7285;
+  white-space: nowrap;
+}
+
+.arena-desk-body {
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.arena-pool-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 票池内嵌清爽筛选工具条 */
+.arena-bill-filter-bar {
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1px solid #dce6f2;
+  background: #f6faff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arena-bill-filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.arena-filter-search-wrap {
+  position: relative;
+  flex: 1 1 168px;
+  min-width: 152px;
+  max-width: 240px;
+}
+
+.arena-filter-search {
+  width: 100%;
+  height: 28px;
+  padding: 0 24px 0 9px;
+  border-radius: 7px;
+  border: 1px solid #cddbe9;
+  background: #ffffff;
+  color: #162536;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.arena-filter-search:hover {
+  border-color: #9ec0e0;
+}
+
+.arena-filter-search:focus {
+  outline: none;
+  border-color: #6fa7d8;
+  box-shadow: 0 0 0 3px rgba(60, 125, 196, 0.12);
+}
+
+.arena-filter-clear-x {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #5f7285;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.arena-filter-clear-x:hover {
+  color: #162536;
+  background: #e6eef7;
+  transform: translateY(-50%);
+}
+
+.arena-filter-seg {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #e9f0f8;
+  border: 1px solid #d2dfec;
+  gap: 2px;
+}
+
+.arena-filter-seg-btn {
+  height: 22px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #465a6e;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.arena-filter-seg-btn:hover {
+  color: #1e5aa8;
+  transform: none;
+}
+
+.arena-filter-seg-btn.is-active {
+  background: #1e5aa8;
+  color: #ffffff;
+}
+
+.arena-filter-chip {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid #cddbe9;
+  background: #ffffff;
+  color: #465a6e;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.arena-filter-chip:hover {
+  border-color: #8bb0d8;
+  color: #1e5aa8;
+  transform: none;
+}
+
+.arena-filter-chip.is-danger-active {
+  border-color: #f87171;
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 700;
+}
+
+.arena-filter-sort-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid #cddbe9;
+  background: #ffffff;
+  color: #24384d;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.arena-filter-sort-btn:hover {
+  border-color: #1e5aa8;
+  color: #1e5aa8;
+  transform: none;
+}
+
+.arena-bill-filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  color: #5f7285;
+  padding: 0 2px;
+}
+
+.arena-bill-filter-summary b {
+  color: #162536;
+}
+
+.arena-filter-reset-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #1e5aa8;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.arena-filter-reset-link:hover {
+  color: #143f7a;
+  transform: none;
+}
+
+.arena-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #465a6e;
+  margin-bottom: 6px;
+}
+
+.arena-unread-dot {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 空收件箱单行轻量提示条 */
+.arena-empty-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px dashed #cfdceb;
+  background: #f8fbfe;
+  color: #5f7285;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+}
+
+.arena-empty-box {
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px dashed #cfdceb;
+  background: #f8fbfe;
+  color: #5f7285;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  text-align: center;
+}
+
+/* 待办收件箱卡片 */
+.arena-inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.arena-inbox-card {
+  flex-shrink: 0;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.arena-inbox-card.is-waiting {
+  border-color: #cbd8e6;
+  background: #f8fafd;
+}
+
+.arena-inbox-card.is-click {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.arena-inbox-card.is-anon {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+}
+
+.arena-inbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.arena-inbox-meta {
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  color: #334a60;
+  line-height: 1.48;
+}
+
+.arena-inbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.arena-counter-box {
+  margin-top: 2px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px dashed #93c5fd;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   紧凑表行化持票池（单票 2 行紧凑网格，一屏扫视更多票据）
+   ========================================================================== */
+.arena-bill-table {
+  border: 1px solid #d5e2f0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 180px;
+}
+
+.arena-bill-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 11px;
+  background: #f5f9fd;
+  border-bottom: 1px solid #e1eaf4;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #5f7285;
+  flex-shrink: 0;
+}
+
+.arena-bill-table-body {
+  flex: 1 1 auto;
+  min-height: 140px;
+  max-height: clamp(240px, 48vh, 520px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1080px) {
+  .arena-bill-table-body {
+    max-height: 360px;
+  }
+}
+
+.arena-bill-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 11px;
+  border: 0;
+  border-bottom: 1px solid #edf2f8;
+  border-radius: 0;
+  background: #ffffff;
+  color: #162536;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.arena-bill-row:last-child {
+  border-bottom: 0;
+}
+
+.arena-bill-row:hover {
+  background: #f5f9ff;
+  transform: none;
+}
+
+.arena-bill-row.is-selected {
+  background: #eaf3ff;
+  box-shadow: inset 3px 0 0 #1e5aa8;
+}
+
+.arena-bill-line-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arena-bill-id-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.arena-bill-pkg {
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #162536;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.arena-bill-amt {
+  font-size: calc(12.5px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #1e5aa8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.arena-bill-line-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  color: #5f7285;
+}
+
+.arena-bill-sub-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.arena-bill-subrange {
+  color: #465a6e;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.arena-bill-party {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.arena-bill-sub-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.arena-bill-detail-link {
+  color: #1e5aa8;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.arena-bill-detail-link:hover {
+  color: #143f7a;
+}
+
+.arena-back-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fee2e2;
+  border: 1px solid #f87171;
+  color: #991b1b;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   语义定宽工单表单（告别 560px 通栏输入框与通栏长按钮）
+   ========================================================================== */
+.arena-composer {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #f5f9fd;
+  border: 1px solid #cfe0f2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arena-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.arena-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  color: #465a6e;
+}
+
+.arena-field > span {
+  white-space: nowrap;
+}
+
+/* 语义定宽修饰类 */
+.arena-field.w-rate {
+  width: 148px;
+}
+
+.arena-field.w-tenor {
+  width: 96px;
+}
+
+.arena-field.w-amount {
+  width: 164px;
+}
+
+.arena-field.w-select {
+  width: 152px;
+}
+
+.arena-field.w-bill-select {
+  width: 100%;
+  max-width: 380px;
+}
+
+.arena-field.w-note {
+  flex: 1 1 240px;
+}
+
+.arena-field input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #d4e1ed;
+  background: #ffffff;
+  color: #162536;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(31, 70, 108, 0.04);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.arena-field input:hover:not(:disabled) {
+  border-color: #a9c8e3;
+}
+
+.arena-field input:focus {
+  border-color: #6fa7d8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(60, 125, 196, 0.13);
+}
+
+/* 内嵌后缀输入框（利率 % / 期限 天） */
+.arena-input-affix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.arena-input-affix input.has-pct {
+  padding-right: 54px;
+}
+
+.arena-input-affix input.has-unit {
+  padding-right: 28px;
+}
+
+.arena-input-suffix {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #1e5aa8;
+}
+
+.arena-input-suffix.is-muted {
+  color: #5f7285;
+  font-weight: 600;
+}
+
+.arena-mini-combobox .filter-combobox-trigger {
+  height: 32px;
+  padding: 0 28px 0 9px;
+  border-radius: 8px;
+  border-color: #d4e1ed;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+}
+
+/* 紧凑分段选择器（替代二选一下拉框） */
+.arena-seg-track {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+  background: #e9f0f8;
+  border: 1px solid #d2dfec;
+  gap: 2px;
+}
+
+.arena-seg-btn {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #465a6e;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.arena-seg-btn:hover {
+  color: #1e5aa8;
+  transform: none;
+}
+
+.arena-seg-btn.is-active {
+  background: #1e5aa8;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(30, 90, 168, 0.24);
+}
+
+.arena-readonly-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #eaf3fd;
+  border: 1px solid #c6dbf1;
+  color: #184b8c;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 工单底栏（左试算/快捷额 + 右定宽主按钮） */
+.arena-ticket-footer {
+  padding-top: 9px;
+  border-top: 1px solid #dce7f3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arena-trial-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  color: #24384d;
+}
+
+.arena-trial-inline .is-green {
+  color: #15803d;
+}
+
+.arena-trial-inline .is-indigo {
+  color: #4338ca;
+}
+
+.arena-submit-btn {
+  height: 33px;
+  padding: 0 16px;
+  border-radius: 8px;
+  justify-content: center;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  flex-shrink: 0;
+}
+
+.arena-back-warning {
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  color: #991b1b;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   桌面端（>1080px）单屏交易台锁视口：转贴现与再贴现交易台严格一页展示、禁止整页上下滚动，
+   仅内部票池/待办/回执列表独立滚动；切回「完整台账与通知」、双屏分屏工作台或窄屏自动恢复常规滚动。
+   ========================================================================== */
+@media (min-width: 1081px) {
+  html:has(.app-shell:not(.is-split-workspace) .arena-root),
+  body:has(.app-shell:not(.is-split-workspace) .arena-root) {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .app-frame:not(.is-split-frame):has(.arena-root) {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) {
+    height: 100vh;
+    max-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 8px 16px 10px 12px;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .topbar,
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .chaos-global-banner,
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .sim-guard-strip,
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .notice {
+    flex: 0 0 auto;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .topbar {
+    margin-bottom: 6px;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .topbar h1 {
+    font-size: calc(22px + var(--font-size-offset, 0px));
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .topbar .page-description {
+    display: none;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .topbar .topbar-search-slot {
+    padding-top: 4px;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .sim-guard-strip {
+    margin-bottom: 6px;
+    padding: 5px 10px;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .trade-console-page {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-root {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 100%;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-command-ribbon {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-floor-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 10px;
+    overflow: hidden;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-desk {
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-desk-head {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-desk-body {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 7px 10px;
+    gap: 5px;
+    overflow: hidden;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-desk-body:has(.arena-counter-box, .rd-reject-box) {
+    overflow-y: auto;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-section-label {
+    margin-bottom: 3px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-desk-body > div:not(.arena-pool-section):not(.rd-snapshot-section) {
+    flex-shrink: 0;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-inbox-list {
+    max-height: clamp(168px, 24vh, 220px);
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-inbox-list:has(.arena-counter-box, .rd-reject-box) {
+    max-height: clamp(240px, 44vh, 380px);
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-pool-section {
+    flex: 1 1 0;
+    min-height: 110px;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-bill-filter-bar {
+    flex-shrink: 0;
+    padding: 4px 7px;
+    gap: 3px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-bill-table {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-bill-table-head {
+    padding: 4px 10px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-bill-table-body {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-bill-row {
+    padding: 5px 10px;
+    gap: 2px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-composer {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    gap: 5px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-field-row {
+    gap: 6px 8px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-field {
+    gap: 2px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-field input,
+  .app-shell:not(.is-split-workspace) .arena-seg-track,
+  .app-shell:not(.is-split-workspace) .arena-readonly-pill,
+  .app-shell:not(.is-split-workspace) .arena-mini-combobox .filter-combobox-trigger {
+    height: 28px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-seg-btn {
+    height: 22px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-ticket-footer {
+    padding-top: 5px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-submit-btn {
+    height: 29px;
+  }
+}
+
+/* 矮屏笔记本（如 1280×800 / 1366×768）进一步压缩外围留白，保障票池区始终可见多行票据 */
+@media (min-width: 1081px) and (max-height: 860px) {
+  .app-shell:not(.is-split-workspace):has(.arena-root) {
+    padding: 6px 14px 6px 10px;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .topbar {
+    margin-bottom: 4px;
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .topbar h1 {
+    font-size: calc(19px + var(--font-size-offset, 0px));
+  }
+
+  .app-shell:not(.is-split-workspace):has(.arena-root) > .sim-guard-strip {
+    margin-bottom: 4px;
+    padding: 3px 10px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-root {
+    gap: 5px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-command-ribbon {
+    padding: 4px 10px;
+  }
+
+  .app-shell:not(.is-split-workspace) .arena-bill-filter-summary {
+    display: none;
+  }
+}

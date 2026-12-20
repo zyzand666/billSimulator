@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.DiscountMapper">
+
+    <resultMap id="discountMap" type="com.finance.billsim.domain.DiscountRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="businessCategory" column="business_category"/>
+        <result property="discountRate" column="discount_rate"/>
+        <result property="discountInterest" column="discount_interest"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearingType" column="clearing_type"/>
+        <result property="settlementDate" column="settlement_date"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="redemptionOpenDate" column="redemption_open_date"/>
+        <result property="redemptionDueDate" column="redemption_due_date"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="applicantChannelCode" column="applicant_channel_code"/>
+        <result property="applicantParticipantCode" column="applicant_participant_code"/>
+        <result property="applicantParticipantIdentifier" column="applicant_participant_identifier"/>
+        <result property="investorChannelCode" column="investor_channel_code"/>
+        <result property="investorParticipantCode" column="investor_participant_code"/>
+        <result property="investorParticipantIdentifier" column="investor_participant_identifier"/>
+        <result property="guaranteeEnhancerChannelCode"
+                column="guarantee_enhancer_channel_code"/>
+        <result property="guaranteeEnhancerParticipantCode"
+                column="guarantee_enhancer_participant_code"/>
+        <result property="guaranteeEnhancerParticipantIdentifier"
+                column="guarantee_enhancer_participant_identifier"/>
+        <result property="discountGuarantorChannelCode"
+                column="discount_guarantor_channel_code"/>
+        <result property="discountGuarantorParticipantCode"
+                column="discount_guarantor_participant_code"/>
+        <result property="discountGuarantorParticipantIdentifier"
+                column="discount_guarantor_participant_identifier"/>
+        <result property="originalBillStatus" column="original_bill_status"/>
+        <result property="originalCirculationFlag" column="original_circulation_flag"/>
+        <result property="originalHolderParticipantCode" column="original_holder_participant_code"/>
+        <result property="originalHolderParticipantIdentifier" column="original_holder_participant_identifier"/>
+        <result property="originalHolderChannelCode" column="original_holder_channel_code"/>
+        <result property="businessStatus" column="business_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="clearingOrderNo" column="clearing_order_no"/>
+        <result property="settlementStatus" column="settlement_status"/>
+        <result property="settlementResultCode" column="settlement_result_code"/>
+        <result property="settlementFailureCode" column="settlement_failure_code"/>
+        <result property="settlementNoticeMessageInstanceId"
+                column="settlement_notice_message_instance_id"/>
+        <result property="settlementCompletedAt" column="settlement_completed_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insertDiscount"
+            parameterType="com.finance.billsim.domain.DiscountRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_discount (
+            business_case_id, application_message_instance_id, bill_id, package_no,
+            subrange, discount_amount, standard_amount, business_category,
+            discount_rate, discount_interest, settlement_mode, clearing_type,
+            settlement_date, settlement_amount, redemption_open_date,
+            redemption_due_date, transferability_mark, applicant_channel_code,
+            applicant_participant_code, applicant_participant_identifier,
+            investor_channel_code, investor_participant_code,
+            investor_participant_identifier,
+            guarantee_enhancer_channel_code,
+            guarantee_enhancer_participant_code,
+            guarantee_enhancer_participant_identifier,
+            discount_guarantor_channel_code,
+            discount_guarantor_participant_code,
+            discount_guarantor_participant_identifier,
+            original_bill_status,
+            original_circulation_flag, original_holder_participant_code,
+            original_holder_participant_identifier, original_holder_channel_code,
+            business_status, response_message_instance_id, created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{billId}, #{packageNo},
+            #{subrange}, #{discountAmount}, #{standardAmount}, #{businessCategory},
+            #{discountRate}, #{discountInterest}, #{settlementMode}, #{clearingType},
+            #{settlementDate}, #{settlementAmount}, #{redemptionOpenDate},
+            #{redemptionDueDate}, #{transferabilityMark}, #{applicantChannelCode},
+            #{applicantParticipantCode}, #{applicantParticipantIdentifier},
+            #{investorChannelCode}, #{investorParticipantCode},
+            #{investorParticipantIdentifier},
+            #{guaranteeEnhancerChannelCode},
+            #{guaranteeEnhancerParticipantCode},
+            #{guaranteeEnhancerParticipantIdentifier},
+            #{discountGuarantorChannelCode},
+            #{discountGuarantorParticipantCode},
+            #{discountGuarantorParticipantIdentifier},
+            #{originalBillStatus},
+            #{originalCirculationFlag}, #{originalHolderParticipantCode},
+            #{originalHolderParticipantIdentifier}, #{originalHolderChannelCode},
+            #{businessStatus}, #{responseMessageInstanceId},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findDiscountByBusinessCaseId" resultMap="discountMap">
+        SELECT * FROM sim_discount
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findDiscountById" resultMap="discountMap">
+        SELECT * FROM sim_discount WHERE id = #{id}
+    </select>
+
+    <select id="findLatestDiscountByPackage" resultMap="discountMap">
+        SELECT * FROM sim_discount
+        WHERE package_no = #{packageNo}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLatestCompletedDiscountByBillId" resultMap="discountMap">
+        SELECT * FROM sim_discount
+        WHERE bill_id = #{billId}
+          AND business_status IN ('ACTIVE', 'COMPLETED', 'SETTLED')
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findActiveRepoDiscountForUpdate" resultMap="discountMap">
+        SELECT * FROM sim_discount
+        WHERE package_no = #{packageNo}
+          AND business_category = 'BC09'
+          AND business_status = 'ACTIVE'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+        FOR UPDATE
+    </select>
+
+    <select id="findRepoDiscountByIdForUpdate" resultMap="discountMap">
+        SELECT * FROM sim_discount
+        WHERE id = #{id}
+          AND business_category = 'BC09'
+          AND business_status = 'ACTIVE'
+        FOR UPDATE
+    </select>
+
+    <update id="updateDiscountStatus">
+        UPDATE sim_discount
+        SET business_status = #{status},
+            response_message_instance_id = #{responseMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateDiscountSettlement">
+        UPDATE sim_discount
+        SET clearing_order_no = #{clearingOrderNo},
+            settlement_status = #{settlementStatus},
+            settlement_result_code = #{settlementResultCode},
+            settlement_failure_code = #{settlementFailureCode},
+            settlement_notice_message_instance_id = #{settlementNoticeMessageInstanceId},
+            settlement_completed_at = #{settlementCompletedAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="markDiscountRedeemed">
+        UPDATE sim_discount
+        SET business_status = 'REDEEMED',
+            response_message_instance_id = #{responseMessageInstanceId},
+            redeemed_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findRepoDiscountsDueBefore" resultMap="discountMap">
+        SELECT * FROM sim_discount
+        WHERE business_category = 'BC09'
+          AND business_status = 'ACTIVE'
+          AND redemption_due_date &lt;= #{date}
+        ORDER BY redemption_due_date, id
+    </select>
+
+    <select id="findRepoDiscountsDueBeforeLimited" resultMap="discountMap">
+        SELECT * FROM sim_discount
+        WHERE business_category = 'BC09'
+          AND business_status = 'ACTIVE'
+          AND redemption_due_date &lt;= #{date}
+        ORDER BY redemption_due_date, id
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <update id="markDiscountOverdue">
+        UPDATE sim_discount
+        SET business_status = 'OVERDUE',
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND business_status = 'ACTIVE'
+    </update>
+
+    <resultMap id="redemptionMap"
+               type="com.finance.billsim.domain.DiscountRedemptionRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="discountId" column="discount_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="redemptionAmount" column="redemption_amount"/>
+        <result property="redemptionRate" column="redemption_rate"/>
+        <result property="redemptionInterest" column="redemption_interest"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearingType" column="clearing_type"/>
+        <result property="settlementDate" column="settlement_date"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="applicantChannelCode" column="applicant_channel_code"/>
+        <result property="applicantParticipantCode" column="applicant_participant_code"/>
+        <result property="applicantParticipantIdentifier" column="applicant_participant_identifier"/>
+        <result property="redemptionStatus" column="redemption_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+    </resultMap>
+
+    <insert id="insertRedemption"
+            parameterType="com.finance.billsim.domain.DiscountRedemptionRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_discount_redemption (
+            business_case_id, application_message_instance_id, discount_id,
+            package_no, subrange, redemption_amount, redemption_rate,
+            redemption_interest, settlement_mode, clearing_type, settlement_date,
+            settlement_amount, applicant_channel_code, applicant_participant_code,
+            applicant_participant_identifier, redemption_status,
+            response_message_instance_id, created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{discountId},
+            #{packageNo}, #{subrange}, #{redemptionAmount}, #{redemptionRate},
+            #{redemptionInterest}, #{settlementMode}, #{clearingType}, #{settlementDate},
+            #{settlementAmount}, #{applicantChannelCode}, #{applicantParticipantCode},
+            #{applicantParticipantIdentifier}, #{redemptionStatus},
+            #{responseMessageInstanceId}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findActiveRepoDiscountsForUpdate" resultMap="discountMap">
+        SELECT * FROM sim_discount
+        WHERE package_no = #{packageNo}
+          AND business_category = 'BC09'
+          AND business_status = 'ACTIVE'
+        ORDER BY id DESC
+        FOR UPDATE
+    </select>
+
+    <select id="findRedemptionByDiscountId" resultMap="redemptionMap">
+        SELECT * FROM sim_discount_redemption
+        WHERE discount_id = #{discountId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRedemptionByBusinessCaseId" resultMap="redemptionMap">
+        SELECT * FROM sim_discount_redemption
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="updateRedemptionStatus">
+        UPDATE sim_discount_redemption
+        SET redemption_status = #{status},
+            response_message_instance_id = #{responseMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+</mapper>

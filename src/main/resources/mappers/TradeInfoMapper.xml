@@ -1,0 +1,733 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.TradeInfoMapper">
+    <resultMap id="tradeInfoMap" type="com.finance.billsim.domain.TradeInfoRecord">
+        <id property="id" column="id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="billBehavior" column="bill_behavior"/>
+        <result property="billBehaviorSeq" column="bill_behavior_seq"/>
+        <result property="registrationDate" column="registration_date"/>
+        <result property="registrationType" column="registration_type"/>
+        <result property="tradeAmount" column="trade_amount"/>
+        <result property="tradeMode" column="trade_mode"/>
+        <result property="isVerified" column="is_verified"/>
+        <result property="notes" column="notes"/>
+        <result property="buyerChannelCode" column="buyer_channel_code"/>
+        <result property="buyerIdentifier" column="buyer_identifier"/>
+        <result property="buyerName" column="buyer_name"/>
+        <result property="buyerSocCode" column="buyer_soc_code"/>
+        <result property="buyerDistType" column="buyer_dist_type"/>
+        <result property="buyerPartyKind" column="buyer_party_kind"/>
+        <result property="buyerTicketAccount" column="buyer_ticket_account"/>
+        <result property="buyerBankAccountName" column="buyer_bank_account_name"/>
+        <result property="buyerBankAccountNo" column="buyer_bank_account_no"/>
+        <result property="buyerOpenBranchId" column="buyer_open_branch_id"/>
+        <result property="sellerChannelCode" column="seller_channel_code"/>
+        <result property="sellerIdentifier" column="seller_identifier"/>
+        <result property="sellerName" column="seller_name"/>
+        <result property="sellerSocCode" column="seller_soc_code"/>
+        <result property="sellerDistType" column="seller_dist_type"/>
+        <result property="sellerPartyKind" column="seller_party_kind"/>
+        <result property="sellerTicketAccount" column="seller_ticket_account"/>
+        <result property="sellerBankAccountName" column="seller_bank_account_name"/>
+        <result property="sellerBankAccountNo" column="seller_bank_account_no"/>
+        <result property="sellerOpenBranchId" column="seller_open_branch_id"/>
+        <result property="registrantChannelCode" column="registrant_channel_code"/>
+        <result property="registrantIdentifier" column="registrant_identifier"/>
+        <result property="registrantName" column="registrant_name"/>
+        <result property="registrantSocCode" column="registrant_soc_code"/>
+        <result property="registrantDistType" column="registrant_dist_type"/>
+        <result property="registrantPartyKind" column="registrant_party_kind"/>
+        <result property="registrantTicketAccount" column="registrant_ticket_account"/>
+        <result property="registrantBankAccountName" column="registrant_bank_account_name"/>
+        <result property="registrantBankAccountNo" column="registrant_bank_account_no"/>
+        <result property="registrantOpenBranchId" column="registrant_open_branch_id"/>
+        <result property="recordStatus" column="record_status"/>
+        <result property="lastMessageInstanceId" column="last_message_instance_id"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="listRowMap" type="com.finance.billsim.domain.TradeInfoListRow">
+        <id property="id" column="id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="billBehavior" column="bill_behavior"/>
+        <result property="billBehaviorSeq" column="bill_behavior_seq"/>
+        <result property="registrationDate" column="registration_date"/>
+        <result property="registrationType" column="registration_type"/>
+        <result property="tradeAmount" column="trade_amount"/>
+        <result property="tradeMode" column="trade_mode"/>
+        <result property="buyerChannelCode" column="buyer_channel_code"/>
+        <result property="buyerIdentifier" column="buyer_identifier"/>
+        <result property="buyerName" column="buyer_name"/>
+        <result property="buyerDisplayName" column="buyer_display_name"/>
+        <result property="sellerChannelCode" column="seller_channel_code"/>
+        <result property="sellerIdentifier" column="seller_identifier"/>
+        <result property="sellerName" column="seller_name"/>
+        <result property="sellerDisplayName" column="seller_display_name"/>
+        <result property="registrantChannelCode" column="registrant_channel_code"/>
+        <result property="registrantIdentifier" column="registrant_identifier"/>
+        <result property="registrantName" column="registrant_name"/>
+        <result property="recordStatus" column="record_status"/>
+        <result property="contractCount" column="contract_count"/>
+        <result property="invoiceCount" column="invoice_count"/>
+        <result property="otherVoucherCount" column="other_voucher_count"/>
+        <result property="attachmentCount" column="attachment_count"/>
+        <result property="lastMessageInstanceId" column="last_message_instance_id"/>
+        <result property="lastMessageCode" column="last_message_code"/>
+        <result property="lastMessageId" column="last_message_id"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="contractMap" type="com.finance.billsim.domain.TradeContractRecord">
+        <id property="id" column="id"/>
+        <result property="tradeInfoId" column="trade_info_id"/>
+        <result property="contType" column="cont_type"/>
+        <result property="contTradeMode" column="cont_trade_mode"/>
+        <result property="contNo" column="cont_no"/>
+        <result property="contDate" column="cont_date"/>
+        <result property="contAmount" column="cont_amount"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="invoiceMap" type="com.finance.billsim.domain.TradeInvoiceRecord">
+        <id property="id" column="id"/>
+        <result property="tradeInfoId" column="trade_info_id"/>
+        <result property="checkCode" column="check_code"/>
+        <result property="invoiceNo" column="invoice_no"/>
+        <result property="invoiceCode" column="invoice_code"/>
+        <result property="invoiceAmount" column="invoice_amount"/>
+        <result property="amountWithTax" column="amount_with_tax"/>
+        <result property="amountWithoutTax" column="amount_without_tax"/>
+        <result property="invoiceDate" column="invoice_date"/>
+        <result property="invoiceType" column="invoice_type"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="voucherMap" type="com.finance.billsim.domain.TradeOtherVoucherRecord">
+        <id property="id" column="id"/>
+        <result property="tradeInfoId" column="trade_info_id"/>
+        <result property="voucherNo" column="voucher_no"/>
+        <result property="purpose" column="purpose"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="attachmentMap" type="com.finance.billsim.domain.TradeAttachmentRecord">
+        <id property="id" column="id"/>
+        <result property="tradeInfoId" column="trade_info_id"/>
+        <result property="documentType" column="document_type"/>
+        <result property="documentNo" column="document_no"/>
+        <result property="attachmentNo" column="attachment_no"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="extensionMap" type="com.finance.billsim.domain.TradeInfoExtensionRecord">
+        <id property="id" column="id"/>
+        <result property="tradeInfoId" column="trade_info_id"/>
+        <result property="extName" column="ext_name"/>
+        <result property="extValue" column="ext_value"/>
+        <result property="sortNo" column="sort_no"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="registrationMessageMap" type="com.finance.billsim.domain.MessageRecord">
+        <id property="id" column="id"/>
+        <result property="messageId" column="message_id"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="direction" column="direction"/>
+        <result property="logicalDirection" column="logical_direction"/>
+        <result property="messageOrigin" column="message_origin"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="originalMessageCode" column="original_message_code"/>
+        <result property="businessSubrange" column="business_subrange"/>
+        <result property="processingStatus" column="processing_status"/>
+        <result property="processingResultCode" column="processing_result_code"/>
+        <result property="businessResultStatus" column="business_result_status"/>
+        <result property="businessSubtype" column="business_subtype"/>
+        <result property="senderParticipantCode" column="sender_participant_code"/>
+        <result property="receiverParticipantCode" column="receiver_participant_code"/>
+        <result property="senderChannelCode" column="sender_channel_code"/>
+        <result property="receiverChannelCode" column="receiver_channel_code"/>
+        <result property="senderDisplayName" column="sender_display_name"/>
+        <result property="receiverDisplayName" column="receiver_display_name"/>
+        <result property="senderShortName" column="sender_short_name"/>
+        <result property="receiverShortName" column="receiver_short_name"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="messageCreatedAt" column="message_created_at"/>
+        <result property="receivedAt" column="received_at"/>
+        <result property="processedAt" column="processed_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.finance.billsim.domain.TradeInfoRecord">
+        INSERT INTO sim_trade_info (
+            id, bill_id, package_no, subrange, range_start_no, range_end_no,
+            bill_behavior, bill_behavior_seq, registration_date,
+            registration_type, trade_amount, trade_mode, is_verified, notes,
+            buyer_channel_code, buyer_identifier, buyer_name, buyer_soc_code,
+            buyer_dist_type, buyer_party_kind, buyer_ticket_account,
+            buyer_bank_account_name, buyer_bank_account_no,
+            buyer_open_branch_id, seller_channel_code, seller_identifier,
+            seller_name, seller_soc_code, seller_dist_type, seller_party_kind,
+            seller_ticket_account, seller_bank_account_name,
+            seller_bank_account_no, seller_open_branch_id,
+            registrant_channel_code, registrant_identifier, registrant_name,
+            registrant_soc_code, registrant_dist_type, registrant_party_kind,
+            registrant_ticket_account, registrant_bank_account_name,
+            registrant_bank_account_no, registrant_open_branch_id,
+            record_status, last_message_instance_id, version_no, created_at,
+            updated_at
+        ) VALUES (
+            #{id},
+            #{billId}, #{packageNo}, #{subrange}, #{rangeStartNo},
+            #{rangeEndNo}, #{billBehavior}, #{billBehaviorSeq},
+            #{registrationDate}, #{registrationType}, #{tradeAmount},
+            #{tradeMode}, #{isVerified}, #{notes}, #{buyerChannelCode},
+            #{buyerIdentifier}, #{buyerName}, #{buyerSocCode},
+            #{buyerDistType}, #{buyerPartyKind}, #{buyerTicketAccount},
+            #{buyerBankAccountName}, #{buyerBankAccountNo},
+            #{buyerOpenBranchId}, #{sellerChannelCode},
+            #{sellerIdentifier}, #{sellerName}, #{sellerSocCode},
+            #{sellerDistType}, #{sellerPartyKind}, #{sellerTicketAccount},
+            #{sellerBankAccountName}, #{sellerBankAccountNo},
+            #{sellerOpenBranchId}, #{registrantChannelCode},
+            #{registrantIdentifier}, #{registrantName},
+            #{registrantSocCode}, #{registrantDistType},
+            #{registrantPartyKind}, #{registrantTicketAccount},
+            #{registrantBankAccountName}, #{registrantBankAccountNo},
+            #{registrantOpenBranchId}, #{recordStatus},
+            #{lastMessageInstanceId}, #{versionNo}, #{createdAt},
+            #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.finance.billsim.domain.TradeInfoRecord">
+        UPDATE sim_trade_info
+        SET bill_id = #{billId},
+            package_no = #{packageNo},
+            subrange = #{subrange},
+            range_start_no = #{rangeStartNo},
+            range_end_no = #{rangeEndNo},
+            bill_behavior = #{billBehavior},
+            bill_behavior_seq = #{billBehaviorSeq},
+            registration_date = #{registrationDate},
+            registration_type = #{registrationType},
+            trade_amount = #{tradeAmount},
+            trade_mode = #{tradeMode},
+            is_verified = #{isVerified},
+            notes = #{notes},
+            buyer_channel_code = #{buyerChannelCode},
+            buyer_identifier = #{buyerIdentifier},
+            buyer_name = #{buyerName},
+            buyer_soc_code = #{buyerSocCode},
+            buyer_dist_type = #{buyerDistType},
+            buyer_party_kind = #{buyerPartyKind},
+            buyer_ticket_account = #{buyerTicketAccount},
+            buyer_bank_account_name = #{buyerBankAccountName},
+            buyer_bank_account_no = #{buyerBankAccountNo},
+            buyer_open_branch_id = #{buyerOpenBranchId},
+            seller_channel_code = #{sellerChannelCode},
+            seller_identifier = #{sellerIdentifier},
+            seller_name = #{sellerName},
+            seller_soc_code = #{sellerSocCode},
+            seller_dist_type = #{sellerDistType},
+            seller_party_kind = #{sellerPartyKind},
+            seller_ticket_account = #{sellerTicketAccount},
+            seller_bank_account_name = #{sellerBankAccountName},
+            seller_bank_account_no = #{sellerBankAccountNo},
+            seller_open_branch_id = #{sellerOpenBranchId},
+            registrant_channel_code = #{registrantChannelCode},
+            registrant_identifier = #{registrantIdentifier},
+            registrant_name = #{registrantName},
+            registrant_soc_code = #{registrantSocCode},
+            registrant_dist_type = #{registrantDistType},
+            registrant_party_kind = #{registrantPartyKind},
+            registrant_ticket_account = #{registrantTicketAccount},
+            registrant_bank_account_name = #{registrantBankAccountName},
+            registrant_bank_account_no = #{registrantBankAccountNo},
+            registrant_open_branch_id = #{registrantOpenBranchId},
+            record_status = #{recordStatus},
+            last_message_instance_id = #{lastMessageInstanceId},
+            version_no = #{versionNo},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE sim_trade_info
+        SET record_status = #{recordStatus}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findActiveByBehaviorKey" resultMap="tradeInfoMap">
+        SELECT * FROM sim_trade_info
+        WHERE package_no = #{packageNo}
+          AND subrange = #{subrange}
+          AND bill_behavior = #{billBehavior}
+          AND bill_behavior_seq = #{billBehaviorSeq}
+          AND record_status = 'ACTIVE'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLatestByBehaviorKey" resultMap="tradeInfoMap">
+        SELECT * FROM sim_trade_info
+        WHERE package_no = #{packageNo}
+          AND subrange = #{subrange}
+          AND bill_behavior = #{billBehavior}
+          AND bill_behavior_seq = #{billBehaviorSeq}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findFirstActiveByPackageAndBehavior" resultMap="tradeInfoMap">
+        SELECT * FROM sim_trade_info
+        WHERE package_no = #{packageNo}
+          AND bill_behavior = #{billBehavior}
+          AND record_status = 'ACTIVE'
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findActiveBehaviorSeqs" resultType="java.lang.String">
+        SELECT bill_behavior_seq FROM sim_trade_info
+        WHERE package_no = #{packageNo}
+          AND bill_behavior = #{billBehavior}
+          AND record_status = 'ACTIVE'
+    </select>
+
+    <select id="countActiveByPackageAndBehavior" resultType="int">
+        SELECT COUNT(*) FROM sim_trade_info
+        WHERE package_no = #{packageNo}
+          AND bill_behavior = #{billBehavior}
+          AND record_status = 'ACTIVE'
+    </select>
+
+    <select id="findById" resultMap="tradeInfoMap">
+        SELECT * FROM sim_trade_info WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultMap="tradeInfoMap">
+        SELECT * FROM sim_trade_info WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <!--
+        列表查询在同一 SQL 内带出三类明细数量、附件数量、最近报文和企业显示名，
+        避免前端逐行追加请求；企业名称优先取报文中的非直接主体名称。
+    -->
+    <sql id="listSelect">
+        SELECT t.*,
+               COALESCE(t.buyer_name, buyer.customer_name)
+                   AS buyer_display_name,
+               COALESCE(t.seller_name, seller.customer_name)
+                   AS seller_display_name,
+               (
+                   SELECT COUNT(*) FROM sim_trade_info_contract c
+                   WHERE c.trade_info_id = t.id
+               ) AS contract_count,
+               (
+                   SELECT COUNT(*) FROM sim_trade_info_invoice i
+                   WHERE i.trade_info_id = t.id
+               ) AS invoice_count,
+               (
+                   SELECT COUNT(*) FROM sim_trade_info_other_voucher v
+                   WHERE v.trade_info_id = t.id
+               ) AS other_voucher_count,
+               (
+                   SELECT COUNT(*) FROM sim_trade_info_attachment a
+                   WHERE a.trade_info_id = t.id
+               ) AS attachment_count,
+               m.message_code AS last_message_code,
+               m.message_id AS last_message_id
+        FROM sim_trade_info t
+        LEFT JOIN sim_enterprise_customer buyer
+            ON buyer.business_channel_code = t.buyer_channel_code
+           AND buyer.subject_identifier = t.buyer_identifier
+        LEFT JOIN sim_enterprise_customer seller
+            ON seller.business_channel_code = t.seller_channel_code
+           AND seller.subject_identifier = t.seller_identifier
+        LEFT JOIN sim_message m ON m.id = t.last_message_instance_id
+    </sql>
+
+    <sql id="baseFilter">
+        <if test="packageNo != null and packageNo != ''">
+            AND t.package_no LIKE CONCAT('%', #{packageNo}, '%')
+        </if>
+        <if test="subrangeStart != null">
+            AND t.range_start_no &gt;= #{subrangeStart}
+        </if>
+        <if test="subrangeEnd != null">
+            AND t.range_end_no &lt;= #{subrangeEnd}
+        </if>
+        <if test="billBehavior != null and billBehavior != ''">
+            AND t.bill_behavior = #{billBehavior}
+        </if>
+        <if test="registrationType != null and registrationType != ''">
+            AND t.registration_type = #{registrationType}
+        </if>
+        <if test="tradeMode != null and tradeMode != ''">
+            AND t.trade_mode = #{tradeMode}
+        </if>
+        <if test="company != null and company != ''">
+            AND (
+                t.buyer_identifier LIKE CONCAT('%', #{company}, '%')
+                OR t.seller_identifier LIKE CONCAT('%', #{company}, '%')
+                OR t.registrant_identifier LIKE CONCAT('%', #{company}, '%')
+                OR t.buyer_name LIKE CONCAT('%', #{company}, '%')
+                OR t.seller_name LIKE CONCAT('%', #{company}, '%')
+                OR t.registrant_name LIKE CONCAT('%', #{company}, '%')
+                OR buyer.customer_name LIKE CONCAT('%', #{company}, '%')
+                OR seller.customer_name LIKE CONCAT('%', #{company}, '%')
+            )
+        </if>
+        <if test="documentNo != null and documentNo != ''">
+            AND (
+                EXISTS (
+                    SELECT 1 FROM sim_trade_info_contract c
+                    WHERE c.trade_info_id = t.id
+                      AND c.cont_no LIKE CONCAT('%', #{documentNo}, '%')
+                )
+                OR EXISTS (
+                    SELECT 1 FROM sim_trade_info_invoice i
+                    WHERE i.trade_info_id = t.id
+                      AND (
+                          i.invoice_no LIKE CONCAT('%', #{documentNo}, '%')
+                          OR i.invoice_code LIKE CONCAT('%', #{documentNo}, '%')
+                      )
+                )
+                OR EXISTS (
+                    SELECT 1 FROM sim_trade_info_other_voucher v
+                    WHERE v.trade_info_id = t.id
+                      AND v.voucher_no LIKE CONCAT('%', #{documentNo}, '%')
+                )
+            )
+        </if>
+        <if test="dateFrom != null">
+            AND t.registration_date &gt;= #{dateFrom}
+        </if>
+        <if test="dateTo != null">
+            AND t.registration_date &lt;= #{dateTo}
+        </if>
+    </sql>
+
+    <sql id="listFilter">
+        <include refid="baseFilter"/>
+        <if test="status != null and status != ''">
+            AND t.record_status = #{status}
+        </if>
+    </sql>
+
+    <select id="findPage" resultMap="listRowMap">
+        <include refid="listSelect"/>
+        <where>
+            <include refid="listFilter"/>
+        </where>
+        ORDER BY t.updated_at DESC, t.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_trade_info t
+        <if test="company != null and company != ''">
+            LEFT JOIN sim_enterprise_customer buyer
+                ON buyer.business_channel_code = t.buyer_channel_code
+               AND buyer.subject_identifier = t.buyer_identifier
+            LEFT JOIN sim_enterprise_customer seller
+                ON seller.business_channel_code = t.seller_channel_code
+               AND seller.subject_identifier = t.seller_identifier
+        </if>
+        <where>
+            <include refid="listFilter"/>
+        </where>
+    </select>
+
+    <select id="countStatusSummary" resultType="map">
+        SELECT COALESCE(t.record_status, 'UNKNOWN') AS status_name,
+               COUNT(*) AS status_count
+        FROM sim_trade_info t
+        <if test="company != null and company != ''">
+            LEFT JOIN sim_enterprise_customer buyer
+                ON buyer.business_channel_code = t.buyer_channel_code
+               AND buyer.subject_identifier = t.buyer_identifier
+            LEFT JOIN sim_enterprise_customer seller
+                ON seller.business_channel_code = t.seller_channel_code
+               AND seller.subject_identifier = t.seller_identifier
+        </if>
+        <where>
+            <include refid="baseFilter"/>
+        </where>
+        GROUP BY t.record_status
+        ORDER BY status_name
+    </select>
+
+    <select id="findContracts" resultMap="contractMap">
+        SELECT * FROM sim_trade_info_contract
+        WHERE trade_info_id = #{tradeInfoId}
+        ORDER BY cont_no
+    </select>
+
+    <select id="findContract" resultMap="contractMap">
+        SELECT * FROM sim_trade_info_contract
+        WHERE trade_info_id = #{tradeInfoId}
+          AND cont_no = #{contNo}
+    </select>
+
+    <insert id="insertContract" parameterType="com.finance.billsim.domain.TradeContractRecord">
+        INSERT INTO sim_trade_info_contract (
+            id, trade_info_id, cont_type, cont_trade_mode, cont_no,
+            cont_date, cont_amount, created_at, updated_at
+        ) VALUES (
+            #{id},
+            #{tradeInfoId}, #{contType}, #{contTradeMode}, #{contNo},
+            #{contDate}, #{contAmount}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="updateContract" parameterType="com.finance.billsim.domain.TradeContractRecord">
+        UPDATE sim_trade_info_contract
+        SET cont_type = #{contType},
+            cont_trade_mode = #{contTradeMode},
+            cont_date = #{contDate},
+            cont_amount = #{contAmount},
+            updated_at = #{updatedAt}
+        WHERE trade_info_id = #{tradeInfoId}
+          AND cont_no = #{contNo}
+    </update>
+
+    <delete id="deleteContract">
+        DELETE FROM sim_trade_info_contract
+        WHERE trade_info_id = #{tradeInfoId}
+          AND cont_no = #{contNo}
+    </delete>
+
+    <select id="findInvoices" resultMap="invoiceMap">
+        SELECT * FROM sim_trade_info_invoice
+        WHERE trade_info_id = #{tradeInfoId}
+        ORDER BY invoice_code, invoice_no
+    </select>
+
+    <select id="findInvoice" resultMap="invoiceMap">
+        SELECT * FROM sim_trade_info_invoice
+        WHERE trade_info_id = #{tradeInfoId}
+          AND invoice_code = #{invoiceCode}
+          AND invoice_no = #{invoiceNo}
+    </select>
+
+    <insert id="insertInvoice" parameterType="com.finance.billsim.domain.TradeInvoiceRecord">
+        INSERT INTO sim_trade_info_invoice (
+            id, trade_info_id, check_code, invoice_no, invoice_code,
+            invoice_amount, amount_with_tax, amount_without_tax,
+            invoice_date, invoice_type, created_at, updated_at
+        ) VALUES (
+            #{id},
+            #{tradeInfoId}, #{checkCode}, #{invoiceNo}, #{invoiceCode},
+            #{invoiceAmount}, #{amountWithTax}, #{amountWithoutTax},
+            #{invoiceDate}, #{invoiceType}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="updateInvoice" parameterType="com.finance.billsim.domain.TradeInvoiceRecord">
+        UPDATE sim_trade_info_invoice
+        SET check_code = #{checkCode},
+            invoice_amount = #{invoiceAmount},
+            amount_with_tax = #{amountWithTax},
+            amount_without_tax = #{amountWithoutTax},
+            invoice_date = #{invoiceDate},
+            invoice_type = #{invoiceType},
+            updated_at = #{updatedAt}
+        WHERE trade_info_id = #{tradeInfoId}
+          AND invoice_code = #{invoiceCode}
+          AND invoice_no = #{invoiceNo}
+    </update>
+
+    <delete id="deleteInvoice">
+        DELETE FROM sim_trade_info_invoice
+        WHERE trade_info_id = #{tradeInfoId}
+          AND invoice_code = #{invoiceCode}
+          AND invoice_no = #{invoiceNo}
+    </delete>
+
+    <select id="findOtherVouchers" resultMap="voucherMap">
+        SELECT * FROM sim_trade_info_other_voucher
+        WHERE trade_info_id = #{tradeInfoId}
+        ORDER BY voucher_no
+    </select>
+
+    <select id="findOtherVoucher" resultMap="voucherMap">
+        SELECT * FROM sim_trade_info_other_voucher
+        WHERE trade_info_id = #{tradeInfoId}
+          AND voucher_no = #{voucherNo}
+    </select>
+
+    <insert id="insertOtherVoucher" parameterType="com.finance.billsim.domain.TradeOtherVoucherRecord">
+        INSERT INTO sim_trade_info_other_voucher (
+            id, trade_info_id, voucher_no, purpose, created_at, updated_at
+        ) VALUES (
+            #{id},
+            #{tradeInfoId}, #{voucherNo}, #{purpose},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="updateOtherVoucher" parameterType="com.finance.billsim.domain.TradeOtherVoucherRecord">
+        UPDATE sim_trade_info_other_voucher
+        SET purpose = #{purpose},
+            updated_at = #{updatedAt}
+        WHERE trade_info_id = #{tradeInfoId}
+          AND voucher_no = #{voucherNo}
+    </update>
+
+    <delete id="deleteOtherVoucher">
+        DELETE FROM sim_trade_info_other_voucher
+        WHERE trade_info_id = #{tradeInfoId}
+          AND voucher_no = #{voucherNo}
+    </delete>
+
+    <select id="findAttachments" resultMap="attachmentMap">
+        SELECT * FROM sim_trade_info_attachment
+        WHERE trade_info_id = #{tradeInfoId}
+        ORDER BY document_type, document_no, attachment_no
+    </select>
+
+    <insert id="insertAttachment" parameterType="com.finance.billsim.domain.TradeAttachmentRecord">
+        INSERT INTO sim_trade_info_attachment (
+            id, trade_info_id, document_type, document_no,
+            attachment_no, created_at
+        ) VALUES (
+            #{id},
+            #{tradeInfoId}, #{documentType}, #{documentNo},
+            #{attachmentNo}, #{createdAt}
+        )
+    </insert>
+
+    <delete id="deleteAttachmentsByDocument">
+        DELETE FROM sim_trade_info_attachment
+        WHERE trade_info_id = #{tradeInfoId}
+          AND document_type = #{documentType}
+          AND document_no = #{documentNo}
+    </delete>
+
+    <delete id="deleteAttachmentsByTradeInfo">
+        DELETE FROM sim_trade_info_attachment
+        WHERE trade_info_id = #{tradeInfoId}
+    </delete>
+
+    <select id="findExtensions" resultMap="extensionMap">
+        SELECT * FROM sim_trade_info_extension
+        WHERE trade_info_id = #{tradeInfoId}
+        ORDER BY sort_no, id
+    </select>
+
+    <insert id="insertExtension"
+            parameterType="com.finance.billsim.domain.TradeInfoExtensionRecord">
+        INSERT INTO sim_trade_info_extension (
+            id, trade_info_id, ext_name, ext_value, sort_no, created_at
+        ) VALUES (
+            #{id},
+            #{tradeInfoId}, #{extName}, #{extValue}, #{sortNo}, #{createdAt}
+        )
+    </insert>
+
+    <delete id="deleteExtensionsByTradeInfo">
+        DELETE FROM sim_trade_info_extension
+        WHERE trade_info_id = #{tradeInfoId}
+    </delete>
+
+    <select id="countInvoiceUsage" resultType="int">
+        SELECT COUNT(*)
+        FROM sim_trade_info_invoice i
+        JOIN sim_trade_info t ON t.id = i.trade_info_id
+        WHERE i.invoice_code = #{invoiceCode}
+          AND i.invoice_no = #{invoiceNo}
+          AND t.record_status = 'ACTIVE'
+    </select>
+
+    <select id="countInvoiceUsages" resultType="map">
+        SELECT i.invoice_code AS invoice_code,
+               i.invoice_no AS invoice_no,
+               COUNT(*) AS usage_count
+        FROM sim_trade_info_invoice i
+        JOIN sim_trade_info t ON t.id = i.trade_info_id
+        WHERE t.record_status = 'ACTIVE'
+          AND (
+              <foreach collection="invoices" item="inv" separator=" OR ">
+                  (i.invoice_code = #{inv.invoiceCode} AND i.invoice_no = #{inv.invoiceNo})
+              </foreach>
+          )
+        GROUP BY i.invoice_code, i.invoice_no
+    </select>
+
+    <select id="findRegistrationMessages" resultMap="registrationMessageMap">
+        <include refid="com.finance.billsim.persistence.mapper.MessageMapper.messageSelect"/>
+        WHERE m.business_package_no = #{packageNo}
+          AND m.message_code = 'CIM.031.001'
+        ORDER BY m.event_time DESC, m.id DESC
+        FETCH FIRST 50 ROWS ONLY
+    </select>
+
+    <select id="findTradeMessages" resultMap="registrationMessageMap">
+        <include refid="com.finance.billsim.persistence.mapper.MessageMapper.messageSelect"/>
+        WHERE m.business_package_no = #{packageNo}
+          AND (
+              m.message_code IN ('CIM.031.001', 'CIM.032.001', 'CIM.033.001')
+              OR (
+                  m.message_code = 'CIM.001.002'
+                  AND (
+                      m.original_message_code = 'CIM.031.001'
+                      OR (
+                          m.original_message_code IS NULL
+                          AND EXISTS (
+                              SELECT 1
+                              FROM sim_message orig
+                              WHERE orig.message_id = m.original_message_id
+                                AND orig.message_code = 'CIM.031.001'
+                          )
+                      )
+                  )
+              )
+          )
+        ORDER BY m.event_time DESC, m.id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+
+    <select id="findMaxId" resultType="long">
+        SELECT COALESCE(MAX(id), 0) FROM sim_trade_info
+    </select>
+
+    <select id="findMaxContractId" resultType="long">
+        SELECT COALESCE(MAX(id), 0) FROM sim_trade_info_contract
+    </select>
+
+    <select id="findMaxInvoiceId" resultType="long">
+        SELECT COALESCE(MAX(id), 0) FROM sim_trade_info_invoice
+    </select>
+
+    <select id="findMaxOtherVoucherId" resultType="long">
+        SELECT COALESCE(MAX(id), 0) FROM sim_trade_info_other_voucher
+    </select>
+
+    <select id="findMaxAttachmentId" resultType="long">
+        SELECT COALESCE(MAX(id), 0) FROM sim_trade_info_attachment
+    </select>
+
+    <select id="findMaxExtensionId" resultType="long">
+        SELECT COALESCE(MAX(id), 0) FROM sim_trade_info_extension
+    </select>
+</mapper>

@@ -1,0 +1,879 @@
+/* ==========================================================================
+   实景报文链路泳道追踪器 & 票据流转与交易关系星系图（纯矢量浅色金融蓝图样式）
+   ========================================================================== */
+
+/* 通用模态弹窗层（置于普通弹窗之上，支持三图穿透叠加） */
+.gt-modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: rgba(15, 27, 44, 0.48);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.gt-modal-layer.is-fullscreen {
+  z-index: 340;
+  padding: 10px 14px;
+  background: #eef3f9;
+}
+
+.gt-modal-card {
+  width: min(1240px, 96vw);
+  height: min(86vh, 840px);
+  background: #f4f7fb;
+  border: 1px solid #cfdceb;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(15, 27, 44, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gt-modal-layer.is-fullscreen .gt-modal-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.gt-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #dce5ef;
+  flex-shrink: 0;
+}
+
+.gt-modal-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gt-modal-title-group h2 {
+  margin: 0;
+  font-size: calc(16px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #162536;
+}
+
+.gt-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gt-tag.is-blue { background: #e6f0fb; color: #184b8c; }
+.gt-tag.is-green { background: #daf5f1; color: #0c5f58; }
+.gt-tag.is-red { background: #fee2e2; color: #991b1b; }
+.gt-tag.is-amber { background: #fef3c7; color: #92400e; }
+.gt-tag.is-indigo { background: #e0e7ff; color: #3730a3; }
+
+.gt-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gt-btn {
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid #cddae8;
+  background: #ffffff;
+  color: #24384d;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.gt-btn:hover:not(:disabled) {
+  background: #edf4fc;
+  border-color: #8bb0d8;
+  color: #1e5aa8;
+  transform: none;
+}
+
+.gt-btn.is-active {
+  background: #e8f1fc;
+  border-color: #1e5aa8;
+  color: #184b8c;
+}
+
+.gt-btn-primary {
+  height: 29px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 0;
+  background: #1e5aa8;
+  color: #ffffff;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.gt-btn-primary:hover:not(:disabled) {
+  background: #174a8c;
+  transform: none;
+}
+
+.gt-btn-ghost {
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid #c3d6ec;
+  background: #e5eef9;
+  color: #1e5aa8;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.gt-btn-ghost:hover:not(:disabled) {
+  background: #d5e6f8;
+  transform: none;
+}
+
+.gt-modal-body {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* 顶部工具与健康状态条 */
+.gt-toolbar-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  background: #ffffff;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.gt-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.gt-health-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  flex-shrink: 0;
+}
+
+.gt-health-banner.is-ok {
+  background: #f2fbf8;
+  border: 1px solid #b8e6d9;
+  color: #0c5f58;
+}
+
+.gt-health-banner.is-err {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.gt-health-banner.is-warn {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+/* 泳道左右主工作区 */
+.gt-trace-split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 12px;
+}
+
+@media (max-width: 1040px) {
+  .gt-trace-split {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+/* 纯矢量浅色蓝图画布 */
+.gt-vector-stage {
+  position: relative;
+  min-height: 360px;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(30, 90, 168, 0.055), transparent 46%),
+    radial-gradient(circle at 88% 84%, rgba(15, 118, 110, 0.045), transparent 46%),
+    #f7fafd;
+  border: 1px solid #d5e2f0;
+}
+
+.gt-vector-stage.is-embedded-graph {
+  height: 416px;
+}
+
+.gt-vector-stage:active {
+  cursor: grabbing;
+}
+
+.gt-vector-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(#c6d6e8 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.52;
+}
+
+.gt-vector-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+/* 悬浮缩放条（与星图一致） */
+.gt-float-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
+  border: 1px solid #d4e1ee;
+  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.07);
+}
+
+.gt-float-icon-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #24384d;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gt-float-icon-btn:hover {
+  background: #edf4fc;
+  color: #1e5aa8;
+  transform: none;
+}
+
+.gt-float-divider {
+  width: 1px;
+  height: 14px;
+  background: #dce5ef;
+  margin: 0 3px;
+}
+
+.gt-float-fit-btn {
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: #edf4fc;
+  color: #1e5aa8;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gt-float-fit-btn:hover {
+  background: #dcebfa;
+  transform: none;
+}
+
+.gt-float-fs-btn {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #1e5aa8;
+  color: #ffffff;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gt-float-fs-btn:hover {
+  background: #174a8c;
+  transform: none;
+}
+
+.gt-zoom-badge {
+  min-width: 44px;
+  text-align: center;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  color: #465a6e;
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.gt-corner-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.gt-corner-badge {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d7e3f0;
+  color: #5f7285;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  white-space: nowrap;
+}
+
+/* 右侧报文深度检视面板 */
+.gt-inspector-panel {
+  background: #ffffff;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.gt-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e6eef7;
+}
+
+.gt-kv-grid {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 6px 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #f7fafd;
+  border: 1px solid #e1ebf5;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+}
+
+.gt-kv-label {
+  color: #5f7285;
+}
+
+.gt-kv-val {
+  color: #162536;
+  word-break: break-all;
+}
+
+.gt-xml-preview {
+  max-height: 210px;
+  overflow: auto;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f4f7fb;
+  border: 1px solid #d5e1ee;
+  color: #1e3a5f;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.gt-attempt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gt-attempt-row {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #f8fafd;
+  border: 1px solid #e1ebf5;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gt-attempt-row.is-err {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.gt-attempt-row.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.gt-attempt-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gt-attempt-row-route {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding-top: 3px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+.gt-attempt-url {
+  font-size: 11px;
+  word-break: break-all;
+  color: #162536;
+}
+
+.gt-attempt-row.is-err .gt-attempt-url {
+  color: #7f1d1d;
+}
+
+.gt-outbox-multi-note {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #eef5ff;
+  border: 1px solid #c7daf0;
+  color: #184b8c;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.gt-outbox-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1px solid #dce6f2;
+  background: #fcfdff;
+}
+
+.gt-kv-copy-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* 关系图底部选中连线详情条 */
+.gt-graph-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gt-edge-detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  background: #ffffff;
+  border: 1px solid #cfe0f2;
+  border-left: 4px solid #1e5aa8;
+  border-radius: 10px;
+}
+
+.gt-edge-detail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.gt-edge-detail-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: calc(12.5px + var(--font-size-offset, 0px));
+  color: #162536;
+}
+
+.gt-edge-detail-desc {
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  color: #465a6e;
+}
+
+.gt-edge-detail-ops {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gt-bundle-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed #d7e3f0;
+}
+
+.gt-bundle-tab {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid #cddae8;
+  background: #f8fafd;
+  color: #344a60;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.gt-bundle-tab:hover {
+  background: #edf4fc;
+  border-color: #8bb0d8;
+  color: #1e5aa8;
+  transform: none;
+}
+
+.gt-bundle-tab.is-active {
+  background: #1e5aa8;
+  border-color: #1e5aa8;
+  color: #ffffff;
+}
+
+/* 流光动画与告警呼吸圈 */
+.gt-flow-dash {
+  stroke-dasharray: 6 5;
+  animation: gtFlowMove 1.1s linear infinite;
+}
+
+@keyframes gtFlowMove {
+  from { stroke-dashoffset: 22; }
+  to { stroke-dashoffset: 0; }
+}
+
+.gt-dvp-dash {
+  stroke-dasharray: 5 4;
+  animation: gtDvpMove 1.3s linear infinite;
+}
+
+@keyframes gtDvpMove {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 18; }
+}
+
+.gt-pulse-ring {
+  animation: gtPulseAnim 1.6s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes gtPulseAnim {
+  0% { opacity: 0.85; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+
+/* 线性流转图：顶部全包联动区间条与工具开关 */
+.gt-dna-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.gt-dna-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  color: #465a6e;
+}
+
+.gt-dna-bar {
+  display: flex;
+  width: 100%;
+  height: 24px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #cbd8e6;
+  gap: 1px;
+  background: #cbd8e6;
+}
+
+.gt-dna-seg {
+  border: 0;
+  padding: 0 4px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: Consolas, "Courier New", monospace;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-width: 28px;
+  opacity: 0.86;
+  transition: opacity 0.14s ease, filter 0.14s ease;
+}
+
+.gt-dna-seg:hover {
+  opacity: 1;
+  filter: brightness(1.06);
+  transform: none;
+}
+
+.gt-dna-seg.is-active {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.gt-check-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #cddae8;
+  background: #ffffff;
+  color: #24384d;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.gt-check-toggle input {
+  margin: 0;
+  accent-color: #1e5aa8;
+}
+
+/* ==========================================================================
+   回头票强可视化预警徽标 & 详情诊断条 & 票面背面印章
+   ========================================================================== */
+.bill-flag.is-back-endorse {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #991b1b;
+  font-weight: 700;
+}
+
+.bill-back-endorse-alert {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #b91c1c;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bill-back-endorse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bill-back-endorse-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.bill-back-endorse-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 700;
+}
+
+.bill-back-endorse-state {
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #991b1b;
+}
+
+.bill-back-endorse-link {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid #fca5a5;
+  background: #ffffff;
+  color: #991b1b;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bill-back-endorse-link:hover {
+  background: #fee2e2;
+  transform: none;
+}
+
+.bill-back-endorse-loop {
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  color: #7f1d1d;
+}
+
+.bill-back-endorse-legal {
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  color: #5f7285;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   因果泳道内的混沌命中红标面板（MessageTraceSwimlaneModal 复用）
+   ========================================================================== */
+.gt-chaos-banner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fee2e2;
+  border: 1px solid #f5bcbc;
+  color: #991b1b;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.gt-chaos-card {
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid #f5bcbc;
+  background: #fff5f5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gt-chaos-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #991b1b;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gt-chaos-event-item {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #fbd5d5;
+  font-size: 11.5px;
+  color: #1f2937;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gt-chaos-event-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 700;
+  color: #991b1b;
+}

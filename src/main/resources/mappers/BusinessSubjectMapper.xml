@@ -1,0 +1,1318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.BusinessSubjectMapper">
+
+    <select id="findChannel" resultType="com.finance.billsim.domain.BusinessChannelRecord">
+        SELECT * FROM sim_business_channel WHERE channel_code = #{channelCode}
+    </select>
+
+    <select id="findChannels" resultType="com.finance.billsim.domain.BusinessChannelRecord">
+        SELECT * FROM sim_business_channel ORDER BY channel_code
+    </select>
+
+    <insert id="insertChannel" parameterType="com.finance.billsim.domain.BusinessChannelRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_business_channel (
+            channel_code, channel_type, channel_name, channel_status, soc_code,
+            clearing_bank_code, clearing_mode, settlement_confirmation,
+            effective_from, effective_to, version_no, created_at, updated_at
+        ) VALUES (
+            #{channelCode}, #{channelType}, #{channelName}, #{channelStatus}, #{socCode},
+            #{clearingBankCode}, #{clearingMode}, #{settlementConfirmation},
+            #{effectiveFrom}, #{effectiveTo}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateChannel" parameterType="com.finance.billsim.domain.BusinessChannelRecord">
+        UPDATE sim_business_channel
+        SET channel_type = #{channelType},
+            channel_name = #{channelName},
+            channel_status = #{channelStatus},
+            soc_code = #{socCode},
+            clearing_bank_code = #{clearingBankCode},
+            clearing_mode = #{clearingMode},
+            settlement_confirmation = #{settlementConfirmation},
+            effective_from = #{effectiveFrom},
+            effective_to = #{effectiveTo},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE channel_code = #{channelCode}
+    </update>
+
+    <resultMap id="branchParticipantMap"
+               type="com.finance.billsim.domain.BranchParticipantRecord"
+               autoMapping="true">
+        <result column="br_acct_svcr" property="branchAccountSvcr"/>
+        <result column="br_acct_nm" property="branchAccountName"/>
+        <result column="br_acct_id" property="branchAccountId"/>
+        <result column="tx_acct_id" property="transactionAccountId"/>
+        <result column="reg_acct_id" property="custodyAccountId"/>
+        <result column="f_acct_no" property="fundAccountNo"/>
+        <result column="non_bk_acct_svcr" property="nonBankAcctSvcr"/>
+        <result column="non_bk_wd_acct_nm" property="nonBankWithdrawalAcctName"/>
+        <result column="non_bk_wd_acct_id" property="nonBankWithdrawalAcctId"/>
+        <result column="br_lv" property="branchLevel"/>
+        <result column="opr_tp" property="operatorType"/>
+        <result column="br_adm_id1" property="admin1Id"/>
+        <result column="br_adm_nm1" property="admin1Name"/>
+        <result column="br_adm_sts1" property="admin1Status"/>
+        <result column="br_adm_id2" property="admin2Id"/>
+        <result column="br_adm_nm2" property="admin2Name"/>
+        <result column="br_adm_sts2" property="admin2Status"/>
+    </resultMap>
+
+    <select id="findBranch" resultMap="branchParticipantMap">
+        SELECT * FROM sim_branch_participant
+        WHERE business_channel_code = #{channelCode}
+          AND participant_code = #{participantCode}
+    </select>
+
+    <select id="findBranchByParticipantCode"
+            resultMap="branchParticipantMap">
+        SELECT * FROM sim_branch_participant
+        WHERE participant_code = #{participantCode}
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findBranches" resultMap="branchParticipantMap">
+        SELECT * FROM sim_branch_participant
+        ORDER BY business_channel_code, participant_code
+    </select>
+
+    <insert id="insertBranch" parameterType="com.finance.billsim.domain.BranchParticipantRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_branch_participant (
+            business_channel_code, participant_code, participant_business_code,
+            branch_type, branch_class, full_name_zh, full_name_en,
+            short_name_zh, short_name_en, soc_code, province_code,
+            corporate_class, product_begin_date, product_end_date,
+            branch_status, transaction_account_status, custody_account_status,
+            legal_representative, registered_capital, address, contact_name,
+            contact_phone, fax, post_code, system_bank_code, note,
+            email, lei_code, ecds_acct_svcr, ecds_acct_id,
+            br_acct_svcr, br_acct_nm, br_acct_id, tx_acct_id, reg_acct_id,
+            f_acct_no, non_bk_acct_svcr, non_bk_wd_acct_nm, non_bk_wd_acct_id,
+            br_lv, opr_tp, change_type, br_adm_id1, br_adm_nm1, br_adm_sts1,
+            br_adm_id2, br_adm_nm2, br_adm_sts2,
+            version_no, created_at, updated_at
+        ) VALUES (
+            #{businessChannelCode}, #{participantCode}, #{participantBusinessCode},
+            #{branchType}, #{branchClass}, #{fullNameZh}, #{fullNameEn},
+            #{shortNameZh}, #{shortNameEn}, #{socCode}, #{provinceCode},
+            #{corporateClass}, #{productBeginDate}, #{productEndDate},
+            #{branchStatus}, #{transactionAccountStatus}, #{custodyAccountStatus},
+            #{legalRepresentative}, #{registeredCapital}, #{address}, #{contactName},
+            #{contactPhone}, #{fax}, #{postCode}, #{systemBankCode}, #{note},
+            #{email}, #{leiCode}, #{ecdsAcctSvcr}, #{ecdsAcctId},
+            #{branchAccountSvcr}, #{branchAccountName}, #{branchAccountId},
+            #{transactionAccountId}, #{custodyAccountId}, #{fundAccountNo},
+            #{nonBankAcctSvcr}, #{nonBankWithdrawalAcctName}, #{nonBankWithdrawalAcctId},
+            #{branchLevel}, #{operatorType}, #{changeType}, #{admin1Id}, #{admin1Name}, #{admin1Status},
+            #{admin2Id}, #{admin2Name}, #{admin2Status},
+            0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateBranch" parameterType="com.finance.billsim.domain.BranchParticipantRecord">
+        UPDATE sim_branch_participant
+        SET participant_business_code = #{participantBusinessCode},
+            branch_type = #{branchType},
+            branch_class = #{branchClass},
+            full_name_zh = #{fullNameZh},
+            full_name_en = #{fullNameEn},
+            short_name_zh = #{shortNameZh},
+            short_name_en = #{shortNameEn},
+            soc_code = #{socCode},
+            province_code = #{provinceCode},
+            corporate_class = #{corporateClass},
+            product_begin_date = #{productBeginDate},
+            product_end_date = #{productEndDate},
+            branch_status = #{branchStatus},
+            transaction_account_status = #{transactionAccountStatus},
+            custody_account_status = #{custodyAccountStatus},
+            legal_representative = #{legalRepresentative},
+            registered_capital = #{registeredCapital},
+            address = #{address},
+            contact_name = #{contactName},
+            contact_phone = #{contactPhone},
+            fax = #{fax},
+            post_code = #{postCode},
+            system_bank_code = #{systemBankCode},
+            note = #{note},
+            email = #{email},
+            lei_code = #{leiCode},
+            ecds_acct_svcr = #{ecdsAcctSvcr},
+            ecds_acct_id = #{ecdsAcctId},
+            br_acct_svcr = #{branchAccountSvcr},
+            br_acct_nm = #{branchAccountName},
+            br_acct_id = #{branchAccountId},
+            tx_acct_id = #{transactionAccountId},
+            reg_acct_id = #{custodyAccountId},
+            f_acct_no = #{fundAccountNo},
+            non_bk_acct_svcr = #{nonBankAcctSvcr},
+            non_bk_wd_acct_nm = #{nonBankWithdrawalAcctName},
+            non_bk_wd_acct_id = #{nonBankWithdrawalAcctId},
+            br_lv = #{branchLevel},
+            opr_tp = #{operatorType},
+            change_type = #{changeType},
+            br_adm_id1 = #{admin1Id},
+            br_adm_nm1 = #{admin1Name},
+            br_adm_sts1 = #{admin1Status},
+            br_adm_id2 = #{admin2Id},
+            br_adm_nm2 = #{admin2Name},
+            br_adm_sts2 = #{admin2Status},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE business_channel_code = #{businessChannelCode}
+          AND participant_code = #{participantCode}
+    </update>
+
+    <select id="findTrader" resultType="com.finance.billsim.domain.BranchTraderRecord">
+        SELECT * FROM sim_branch_trader
+        WHERE business_channel_code = #{channelCode}
+          AND participant_code = #{participantCode}
+          AND user_id = #{userId}
+    </select>
+
+    <select id="findTraders" resultType="com.finance.billsim.domain.BranchTraderRecord">
+        SELECT * FROM sim_branch_trader
+        ORDER BY business_channel_code, participant_code, user_id
+    </select>
+
+    <insert id="insertTrader" parameterType="com.finance.billsim.domain.BranchTraderRecord">
+        INSERT INTO sim_branch_trader (
+            business_channel_code, participant_code, user_id, user_type,
+            user_role, user_name, user_status, product_id, address,
+            telephone, mobile_public_flag, mobile, email,
+            personalized, note1, note2,
+            version_no, created_at, updated_at
+        ) VALUES (
+            #{businessChannelCode}, #{participantCode}, #{userId}, #{userType},
+            #{userRole}, #{userName}, #{userStatus}, #{productId}, #{address},
+            #{telephone}, #{mobilePublicFlag}, #{mobile}, #{email},
+            #{personalized}, #{note1}, #{note2},
+            0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateTrader" parameterType="com.finance.billsim.domain.BranchTraderRecord">
+        UPDATE sim_branch_trader
+        SET user_type = #{userType},
+            user_role = #{userRole},
+            user_name = #{userName},
+            user_status = #{userStatus},
+            product_id = #{productId},
+            address = #{address},
+            telephone = #{telephone},
+            mobile_public_flag = #{mobilePublicFlag},
+            mobile = #{mobile},
+            email = #{email},
+            personalized = #{personalized},
+            note1 = #{note1},
+            note2 = #{note2},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE business_channel_code = #{businessChannelCode}
+          AND participant_code = #{participantCode}
+          AND user_id = #{userId}
+    </update>
+
+    <select id="findBranchRelation" resultType="map">
+        SELECT * FROM sim_branch_relation
+        WHERE relation_type = #{relationType}
+          AND original_participant_code = #{originalParticipantCode}
+          AND current_participant_code = #{currentParticipantCode}
+    </select>
+
+    <insert id="insertBranchRelation">
+        INSERT INTO sim_branch_relation (
+            relation_type, original_participant_code, current_participant_code,
+            effective_date, relation_status, revoked_date,
+            version_no, created_at, updated_at
+        ) VALUES (
+            #{relationType}, #{originalParticipantCode}, #{currentParticipantCode},
+            #{effectiveDate}, 'ACTIVE', NULL, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateBranchRelationEffectiveDate">
+        UPDATE sim_branch_relation
+        SET effective_date = #{effectiveDate},
+            relation_status = 'ACTIVE',
+            revoked_date = NULL,
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE relation_type = #{relationType}
+          AND original_participant_code = #{originalParticipantCode}
+          AND current_participant_code = #{currentParticipantCode}
+    </update>
+
+    <update id="updateActiveBranchRelationEffectiveDate">
+        UPDATE sim_branch_relation
+        SET effective_date = #{effectiveDate},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE original_participant_code = #{originalParticipantCode}
+          AND current_participant_code = #{currentParticipantCode}
+          AND relation_status = 'ACTIVE'
+    </update>
+
+    <select id="findEffectiveBranchRelationByOriginal" resultType="map">
+        SELECT * FROM sim_branch_relation
+        WHERE original_participant_code = #{originalParticipantCode}
+          AND relation_status = 'ACTIVE'
+          AND effective_date &lt;= #{businessDate}
+        ORDER BY effective_date DESC, id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findActiveBranchRelation" resultType="map">
+        SELECT * FROM sim_branch_relation
+        WHERE original_participant_code = #{originalParticipantCode}
+          AND current_participant_code = #{currentParticipantCode}
+          AND relation_status = 'ACTIVE'
+        ORDER BY effective_date DESC, id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="revokeBranchRelation">
+        UPDATE sim_branch_relation
+        SET relation_status = 'REVOKED',
+            revoked_date = #{revokedDate},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE original_participant_code = #{originalParticipantCode}
+          AND current_participant_code = #{currentParticipantCode}
+          AND relation_status = 'ACTIVE'
+    </update>
+
+    <select id="countEffectiveBranchRelationsByOriginal" resultType="int">
+        SELECT COUNT(*) FROM sim_branch_relation
+        WHERE original_participant_code = #{originalParticipantCode}
+          AND relation_status = 'ACTIVE'
+    </select>
+
+    <select id="findActiveBranchRelationsByOriginal" resultType="map">
+        SELECT * FROM sim_branch_relation
+        WHERE original_participant_code = #{originalParticipantCode}
+          AND relation_status = 'ACTIVE'
+        ORDER BY effective_date DESC, id DESC
+    </select>
+
+    <select id="findDueActiveBranchRelations" resultType="map">
+        SELECT * FROM sim_branch_relation
+        WHERE relation_status = 'ACTIVE'
+          AND effective_date &lt;= #{businessDate}
+        ORDER BY effective_date ASC, id ASC
+    </select>
+
+    <select id="findEffectiveBranchRelationsByCurrent" resultType="map">
+        SELECT * FROM sim_branch_relation
+        WHERE current_participant_code = #{currentParticipantCode}
+          AND relation_status = 'ACTIVE'
+          AND effective_date &lt;= #{businessDate}
+        ORDER BY effective_date DESC, id DESC
+    </select>
+
+    <select id="findCreditEnhancementsForSubject" resultType="map">
+        SELECT business_category, enhancer_participant_code, credit_amount, created_at
+        FROM sim_credit_enhancement
+        WHERE record_status = 'ACTIVE'
+          AND (enhanced_party_participant_identifier = #{subjectIdentifier}
+               OR enhanced_party_participant_code = #{subjectIdentifier})
+        ORDER BY id DESC
+    </select>
+
+    <select id="findLatestPendingBusinessCase" resultType="map">
+        SELECT c.*
+        FROM sim_business_case c
+        JOIN sim_message m ON m.id = c.root_message_instance_id
+        WHERE m.business_package_no = #{packageNo}
+          AND c.business_status NOT IN ('COMPLETED', 'REJECTED', 'CANCELLED')
+          AND c.business_type IN (
+              'ISSUE_RECEIPT', 'ENDORSEMENT',
+              'GUARANTEE', 'PLEDGE', 'DISCOUNT', 'DEPOSIT'
+          )
+          <if test="subrange != null and subrange != ''">
+              <choose>
+                  <when test="allowWholePackage">
+                      AND (m.business_subrange = #{subrange}
+                           OR m.business_subrange IS NULL
+                           OR m.business_subrange = ''
+                           OR m.business_subrange = '0')
+                  </when>
+                  <otherwise>
+                      AND m.business_subrange = #{subrange}
+                  </otherwise>
+              </choose>
+          </if>
+        ORDER BY c.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLatestAcceptedEndorsement" resultType="map">
+        SELECT * FROM sim_endorsement
+        WHERE bill_id = #{billId}
+          AND application_status = 'ACCEPTED'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findActivePledge" resultType="map">
+        SELECT * FROM sim_pledge
+        WHERE bill_id = #{billId}
+          AND application_status = 'ACCEPTED'
+          AND released_at IS NULL
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="countAccountReferences" resultType="int">
+        SELECT
+            (SELECT COUNT(*) FROM sim_bill
+             WHERE settled_flag = 0
+               AND (current_holder_participant_identifier = #{subjectIdentifier}
+                    OR acceptor_participant_identifier = #{subjectIdentifier}))
+          + (SELECT COUNT(*) FROM sim_pledge
+             WHERE (pledgor_participant_identifier = #{subjectIdentifier}
+                    OR pledgee_participant_identifier = #{subjectIdentifier})
+               AND application_status IN ('APPLIED', 'ACCEPTED')
+               AND released_at IS NULL)
+          + (SELECT COUNT(*) FROM sim_discount
+             WHERE business_category = 'BC09'
+               AND applicant_participant_identifier = #{subjectIdentifier}
+               AND business_status IN ('APPLIED', 'PENDING', 'ACTIVE'))
+          + (SELECT COUNT(*) FROM sim_recourse
+             WHERE recoursee_identifier = #{subjectIdentifier}
+               AND recourse_status NOT IN ('COMPLETED', 'REJECTED', 'CANCELLED'))
+          + (SELECT COUNT(*) FROM sim_payment
+             WHERE (payer_account_no = #{accountNo} OR receiver_account_no = #{accountNo})
+               AND payment_status NOT IN ('COMPLETED', 'FAILED', 'CANCELLED'))
+          + (SELECT COUNT(*) FROM sim_recourse_settlement
+             WHERE account_no = #{accountNo}
+               AND settlement_status NOT IN ('COMPLETED', 'FAILED', 'CANCELLED'))
+    </select>
+
+    <select id="countSettlementAccountDirectReferences" resultType="int">
+        SELECT
+            (SELECT COUNT(*) FROM sim_payment
+             WHERE (payer_account_no = #{accountNo} OR receiver_account_no = #{accountNo})
+               AND payment_status NOT IN ('COMPLETED', 'FAILED', 'CANCELLED'))
+          + (SELECT COUNT(*) FROM sim_recourse_settlement
+             WHERE account_no = #{accountNo}
+               AND settlement_status NOT IN ('COMPLETED', 'FAILED', 'CANCELLED'))
+    </select>
+
+    <select id="findBranchBySystemBankCode"
+            resultType="com.finance.billsim.domain.BranchParticipantRecord">
+        SELECT * FROM sim_branch_participant
+        WHERE business_channel_code = #{channelCode}
+          AND system_bank_code = #{systemBankCode}
+          AND branch_status IN ('ST01', 'ACTIVE')
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <insert id="insertAttachment"
+            parameterType="com.finance.billsim.domain.EnterpriseAttachmentRecord">
+        INSERT INTO sim_enterprise_attachment (
+            enterprise_id, business_channel_code, att_type, att_batch_no,
+            attachment_status, registration_date, version_no,
+            created_at, updated_at
+        ) VALUES (
+            #{enterpriseId}, #{businessChannelCode}, #{attType}, #{attBatchNo},
+            #{attachmentStatus}, #{registrationDate}, 0,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <delete id="deleteAttachmentsByEnterpriseId">
+        DELETE FROM sim_enterprise_attachment WHERE enterprise_id = #{enterpriseId}
+    </delete>
+
+    <select id="findAttachmentsByEnterpriseId"
+            resultType="com.finance.billsim.domain.EnterpriseAttachmentRecord">
+        SELECT * FROM sim_enterprise_attachment
+        WHERE enterprise_id = #{enterpriseId}
+          AND attachment_status = 'ACTIVE'
+        ORDER BY att_type, att_batch_no
+    </select>
+
+    <select id="findBranchRelations" resultType="map">
+        SELECT * FROM sim_branch_relation ORDER BY effective_date DESC, id DESC
+    </select>
+
+    <select id="findEnterpriseBySoc" resultType="com.finance.billsim.domain.EnterpriseCustomerRecord">
+        SELECT * FROM sim_enterprise_customer
+        WHERE business_channel_code = #{channelCode}
+          AND soc_code = #{socCode}
+    </select>
+
+    <select id="findEnterpriseByIdentifier"
+            resultType="com.finance.billsim.domain.EnterpriseCustomerRecord">
+        SELECT e.*
+        FROM sim_enterprise_customer e
+        LEFT JOIN sim_enterprise_ticket_account a
+          ON a.enterprise_id = e.id
+         AND a.business_channel_code = e.business_channel_code
+        LEFT JOIN sim_enterprise_settlement_account s
+          ON s.enterprise_id = e.id
+         AND s.business_channel_code = e.business_channel_code
+        WHERE e.business_channel_code = #{channelCode}
+          AND (a.account_no = #{identifier}
+               OR s.account_no = #{identifier}
+               OR e.soc_code = #{identifier}
+               OR e.subject_identifier = #{identifier})
+        ORDER BY CASE
+                   WHEN a.account_no = #{identifier} THEN 0
+                   WHEN s.account_no = #{identifier} THEN 1
+                   ELSE 2
+                 END,
+                 e.id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findEnterpriseById" resultType="com.finance.billsim.domain.EnterpriseCustomerRecord">
+        SELECT * FROM sim_enterprise_customer WHERE id = #{id}
+    </select>
+
+    <delete id="deleteActiveManagementAccountsByEnterpriseId">
+        DELETE FROM sim_active_management_account
+        WHERE enterprise_id = #{enterpriseId}
+    </delete>
+
+    <delete id="deleteSupplementsByEnterpriseId">
+        DELETE FROM sim_enterprise_supplement
+        WHERE enterprise_id = #{enterpriseId}
+    </delete>
+
+    <delete id="deleteSettlementAccountsByEnterpriseId">
+        DELETE FROM sim_enterprise_settlement_account
+        WHERE enterprise_id = #{enterpriseId}
+    </delete>
+
+    <delete id="deleteTicketAccountsByEnterpriseId">
+        DELETE FROM sim_enterprise_ticket_account
+        WHERE enterprise_id = #{enterpriseId}
+    </delete>
+
+    <delete id="deleteEnterpriseById">
+        DELETE FROM sim_enterprise_customer
+        WHERE id = #{enterpriseId}
+    </delete>
+
+    <select id="findEnterprisesBySoc"
+            resultType="com.finance.billsim.domain.EnterpriseCustomerRecord">
+        SELECT * FROM sim_enterprise_customer
+        WHERE soc_code = #{socCode}
+        ORDER BY business_channel_code
+    </select>
+
+    <select id="findEnterprises" resultType="com.finance.billsim.domain.EnterpriseCustomerRecord">
+        SELECT * FROM sim_enterprise_customer
+        ORDER BY business_channel_code, customer_name
+    </select>
+
+    <sql id="enterpriseSearchFilter">
+        <if test="channelCode != null and channelCode != ''">
+            AND LOWER(COALESCE(e.business_channel_code, ''))
+                LIKE CONCAT('%', LOWER(#{channelCode}), '%')
+        </if>
+        <if test="customerName != null and customerName != ''">
+            AND LOWER(COALESCE(e.customer_name, ''))
+                LIKE CONCAT('%', LOWER(#{customerName}), '%')
+        </if>
+        <if test="socCode != null and socCode != ''">
+            AND LOWER(COALESCE(e.soc_code, ''))
+                LIKE CONCAT('%', LOWER(#{socCode}), '%')
+        </if>
+        <if test="subjectIdentifier != null and subjectIdentifier != ''">
+            AND LOWER(COALESCE(e.subject_identifier, ''))
+                LIKE CONCAT('%', LOWER(#{subjectIdentifier}), '%')
+        </if>
+        <if test="ticketAccountNo != null and ticketAccountNo != ''">
+            AND EXISTS (
+                SELECT 1
+                FROM sim_enterprise_ticket_account a
+                WHERE a.enterprise_id = e.id
+                  AND LOWER(COALESCE(a.account_no, ''))
+                      LIKE CONCAT('%', LOWER(#{ticketAccountNo}), '%')
+            )
+        </if>
+    </sql>
+
+    <select id="findEnterprisePage"
+            resultType="com.finance.billsim.domain.EnterpriseCustomerRecord">
+        SELECT e.*
+        FROM sim_enterprise_customer e
+        <where>
+            <include refid="enterpriseSearchFilter"/>
+        </where>
+        ORDER BY e.business_channel_code, e.customer_name, e.id
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <sql id="enterpriseSearchFilterWithStatus">
+        <include refid="enterpriseSearchFilter"/>
+        <if test="customerStatus != null and customerStatus != ''">
+            AND e.customer_status = #{customerStatus}
+        </if>
+    </sql>
+
+    <select id="findEnterprisePageFiltered"
+            resultType="com.finance.billsim.domain.EnterpriseCustomerRecord">
+        SELECT e.*
+        FROM sim_enterprise_customer e
+        <where>
+            <include refid="enterpriseSearchFilterWithStatus"/>
+        </where>
+        ORDER BY e.business_channel_code, e.customer_name, e.id
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countEnterprisePageFiltered" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_enterprise_customer e
+        <where>
+            <include refid="enterpriseSearchFilterWithStatus"/>
+        </where>
+    </select>
+
+    <select id="countEnterprisePageByIdFiltered" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_enterprise_customer e
+        <where>
+            <include refid="enterpriseSearchFilterWithStatus"/>
+            AND e.id = #{enterpriseId}
+        </where>
+    </select>
+
+    <select id="countEnterprisePageBeforeFiltered" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_enterprise_customer e
+        JOIN sim_enterprise_customer t ON t.id = #{enterpriseId}
+        <where>
+            <include refid="enterpriseSearchFilterWithStatus"/>
+            AND (
+                e.business_channel_code &lt; t.business_channel_code
+                OR (e.business_channel_code = t.business_channel_code
+                    AND e.customer_name &lt; t.customer_name)
+                OR (e.business_channel_code = t.business_channel_code
+                    AND e.customer_name = t.customer_name
+                    AND e.id &lt; t.id)
+            )
+        </where>
+    </select>
+
+    <select id="countEnterpriseStatusSummary" resultType="map">
+        SELECT COALESCE(e.customer_status, 'UNKNOWN') AS status_name,
+               COUNT(*) AS status_count
+        FROM sim_enterprise_customer e
+        <where>
+            <include refid="enterpriseSearchFilter"/>
+        </where>
+        GROUP BY e.customer_status
+        ORDER BY status_name
+    </select>
+
+    <select id="countEnterprisePage" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_enterprise_customer e
+        <where>
+            <include refid="enterpriseSearchFilter"/>
+        </where>
+    </select>
+
+    <select id="countEnterprisePageById" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_enterprise_customer e
+        <where>
+            <include refid="enterpriseSearchFilter"/>
+            AND e.id = #{enterpriseId}
+        </where>
+    </select>
+
+    <select id="countEnterprisePageBefore" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_enterprise_customer e
+        JOIN sim_enterprise_customer t ON t.id = #{enterpriseId}
+        <where>
+            <include refid="enterpriseSearchFilter"/>
+            AND (
+                e.business_channel_code &lt; t.business_channel_code
+                OR (e.business_channel_code = t.business_channel_code
+                    AND e.customer_name &lt; t.customer_name)
+                OR (e.business_channel_code = t.business_channel_code
+                    AND e.customer_name = t.customer_name
+                    AND e.id &lt; t.id)
+            )
+        </where>
+    </select>
+
+    <insert id="insertEnterprise"
+            parameterType="com.finance.billsim.domain.EnterpriseCustomerRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_enterprise_customer (
+            business_channel_code, soc_code, customer_name, subject_identifier,
+            lcc_code, lei_code, email, registered_address, business_address,
+            customer_scale, industry_code, agriculture_flag, green_flag,
+            customer_type, technology_flag, credit_rating, rating_subject,
+            rating_due_date, legal_representative_name,
+            legal_representative_doc_type, legal_representative_doc_no,
+            customer_status, reported_date, version_no, created_at, updated_at
+        ) VALUES (
+            #{businessChannelCode}, #{socCode}, #{customerName}, #{subjectIdentifier},
+            #{lccCode}, #{leiCode}, #{email}, #{registeredAddress}, #{businessAddress},
+            #{customerScale}, #{industryCode}, #{agricultureFlag}, #{greenFlag},
+            #{customerType}, #{technologyFlag}, #{creditRating}, #{ratingSubject},
+            #{ratingDueDate}, #{legalRepresentativeName},
+            #{legalRepresentativeDocType}, #{legalRepresentativeDocNo},
+            #{customerStatus}, #{reportedDate}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateEnterprise" parameterType="com.finance.billsim.domain.EnterpriseCustomerRecord">
+        UPDATE sim_enterprise_customer
+        SET customer_name = #{customerName},
+            subject_identifier = #{subjectIdentifier},
+            lcc_code = #{lccCode},
+            lei_code = #{leiCode},
+            email = #{email},
+            registered_address = #{registeredAddress},
+            business_address = #{businessAddress},
+            customer_scale = #{customerScale},
+            industry_code = #{industryCode},
+            agriculture_flag = #{agricultureFlag},
+            green_flag = #{greenFlag},
+            customer_type = #{customerType},
+            technology_flag = #{technologyFlag},
+            credit_rating = #{creditRating},
+            rating_subject = #{ratingSubject},
+            rating_due_date = #{ratingDueDate},
+            legal_representative_name = #{legalRepresentativeName},
+            legal_representative_doc_type = #{legalRepresentativeDocType},
+            legal_representative_doc_no = #{legalRepresentativeDocNo},
+            customer_status = #{customerStatus},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="findTicketAccount"
+            resultType="com.finance.billsim.domain.EnterpriseTicketAccountRecord">
+        SELECT * FROM sim_enterprise_ticket_account
+        WHERE business_channel_code = #{channelCode}
+          AND account_no = #{accountNo}
+    </select>
+
+    <select id="findTicketAccounts"
+            resultType="com.finance.billsim.domain.EnterpriseTicketAccountRecord">
+        SELECT * FROM sim_enterprise_ticket_account
+        ORDER BY enterprise_id, account_no
+    </select>
+
+    <select id="findTicketAccountsByEnterpriseIds"
+            resultType="com.finance.billsim.domain.EnterpriseTicketAccountRecord">
+        SELECT * FROM sim_enterprise_ticket_account
+        WHERE enterprise_id IN
+        <foreach collection="enterpriseIds" item="enterpriseId"
+                 open="(" separator="," close=")">
+            #{enterpriseId}
+        </foreach>
+        ORDER BY enterprise_id, account_no
+    </select>
+
+    <select id="findTicketAccountPage"
+            resultType="com.finance.billsim.domain.EnterpriseTicketAccountRecord">
+        SELECT account.*,
+               enterprise.customer_name AS enterprise_name,
+               enterprise.soc_code AS soc_code
+        FROM sim_enterprise_ticket_account account
+        LEFT JOIN sim_enterprise_customer enterprise
+               ON enterprise.id = account.enterprise_id
+        <where>
+            <if test="channelCode != null and channelCode != ''">
+                AND LOWER(COALESCE(account.business_channel_code, ''))
+                    LIKE CONCAT('%', LOWER(#{channelCode}), '%')
+            </if>
+            <if test="accountNo != null and accountNo != ''">
+                AND LOWER(COALESCE(account.account_no, ''))
+                    LIKE CONCAT('%', LOWER(#{accountNo}), '%')
+            </if>
+            <if test="enterpriseName != null and enterpriseName != ''">
+                AND LOWER(COALESCE(enterprise.customer_name, ''))
+                    LIKE CONCAT('%', LOWER(#{enterpriseName}), '%')
+            </if>
+        </where>
+        ORDER BY account.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countTicketAccounts" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_enterprise_ticket_account account
+        LEFT JOIN sim_enterprise_customer enterprise
+               ON enterprise.id = account.enterprise_id
+        <where>
+            <if test="channelCode != null and channelCode != ''">
+                AND LOWER(COALESCE(account.business_channel_code, ''))
+                    LIKE CONCAT('%', LOWER(#{channelCode}), '%')
+            </if>
+            <if test="accountNo != null and accountNo != ''">
+                AND LOWER(COALESCE(account.account_no, ''))
+                    LIKE CONCAT('%', LOWER(#{accountNo}), '%')
+            </if>
+            <if test="enterpriseName != null and enterpriseName != ''">
+                AND LOWER(COALESCE(enterprise.customer_name, ''))
+                    LIKE CONCAT('%', LOWER(#{enterpriseName}), '%')
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertTicketAccount"
+            parameterType="com.finance.billsim.domain.EnterpriseTicketAccountRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_enterprise_ticket_account (
+            enterprise_id, business_channel_code, account_no, account_status,
+            effective_from, effective_to, version_no, created_at, updated_at
+        ) VALUES (
+            #{enterpriseId}, #{businessChannelCode}, #{accountNo}, #{accountStatus},
+            #{effectiveFrom}, #{effectiveTo}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateTicketAccount">
+        UPDATE sim_enterprise_ticket_account
+        SET account_status = #{record.accountStatus},
+            effective_from = #{record.effectiveFrom},
+            effective_to = #{record.effectiveTo},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{record.id}
+          AND account_status = #{expectedStatus}
+    </update>
+
+    <select id="countActiveTicketAccounts" resultType="int">
+        SELECT COUNT(*) FROM sim_enterprise_ticket_account
+        WHERE enterprise_id = #{enterpriseId} AND account_status = 'ACTIVE'
+    </select>
+
+    <select id="findSettlementAccount"
+            resultType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord">
+        SELECT * FROM sim_enterprise_settlement_account
+        WHERE account_no = #{accountNo} AND open_bank_id = #{openBankId}
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findSettlementAccountByChannel"
+            resultType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord">
+        SELECT * FROM sim_enterprise_settlement_account
+        WHERE business_channel_code = #{channelCode}
+          AND account_no = #{accountNo}
+          AND open_bank_id = #{openBankId}
+    </select>
+
+    <select id="findActiveSettlementAccountByEnterprise"
+            resultType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord">
+        SELECT * FROM sim_enterprise_settlement_account
+        WHERE enterprise_id = #{enterpriseId}
+          AND business_channel_code = #{channelCode}
+          AND account_status = 'ACTIVE'
+        ORDER BY backup_clearing_flag, id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findSettlementAccounts"
+            resultType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord">
+        SELECT * FROM sim_enterprise_settlement_account
+        ORDER BY enterprise_id, account_no
+    </select>
+
+    <select id="findRecentSettlementAccounts"
+            resultType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord">
+        SELECT * FROM sim_enterprise_settlement_account
+        ORDER BY id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findSettlementAccountsByEnterpriseId"
+            resultType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord">
+        SELECT *
+        FROM sim_enterprise_settlement_account
+        WHERE enterprise_id = #{enterpriseId}
+        ORDER BY id
+    </select>
+
+    <select id="findSettlementAccountPage"
+            resultType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord">
+        SELECT account.*,
+               enterprise.customer_name AS enterprise_name,
+               enterprise.soc_code AS soc_code
+        FROM sim_enterprise_settlement_account account
+        LEFT JOIN sim_enterprise_customer enterprise
+               ON enterprise.id = account.enterprise_id
+        <where>
+            <if test="channelCode != null and channelCode != ''">
+                AND LOWER(COALESCE(account.business_channel_code, ''))
+                    LIKE CONCAT('%', LOWER(#{channelCode}), '%')
+            </if>
+            <if test="accountNo != null and accountNo != ''">
+                AND LOWER(COALESCE(account.account_no, ''))
+                    LIKE CONCAT('%', LOWER(#{accountNo}), '%')
+            </if>
+            <if test="accountName != null and accountName != ''">
+                AND LOWER(COALESCE(account.account_name, ''))
+                    LIKE CONCAT('%', LOWER(#{accountName}), '%')
+            </if>
+        </where>
+        ORDER BY account.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countSettlementAccounts" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_enterprise_settlement_account account
+        <where>
+            <if test="channelCode != null and channelCode != ''">
+                AND LOWER(COALESCE(account.business_channel_code, ''))
+                    LIKE CONCAT('%', LOWER(#{channelCode}), '%')
+            </if>
+            <if test="accountNo != null and accountNo != ''">
+                AND LOWER(COALESCE(account.account_no, ''))
+                    LIKE CONCAT('%', LOWER(#{accountNo}), '%')
+            </if>
+            <if test="accountName != null and accountName != ''">
+                AND LOWER(COALESCE(account.account_name, ''))
+                    LIKE CONCAT('%', LOWER(#{accountName}), '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="countAllActiveSettlementAccounts" resultType="long">
+        SELECT COUNT(*) FROM sim_enterprise_settlement_account
+        WHERE account_status = 'ACTIVE'
+    </select>
+
+    <select id="countChannels" resultType="long">
+        SELECT COUNT(*) FROM sim_business_channel
+    </select>
+
+    <select id="countBranches" resultType="long">
+        SELECT COUNT(*) FROM sim_branch_participant
+    </select>
+
+    <select id="countTraders" resultType="long">
+        SELECT COUNT(*) FROM sim_branch_trader
+    </select>
+
+    <insert id="insertSettlementAccount"
+            parameterType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_enterprise_settlement_account (
+            enterprise_id, business_channel_code, account_name, account_no,
+            open_bank_id, account_type, effective_from, effective_to,
+            registration_date, agent_name, agent_phone, agent_doc_type,
+            agent_doc_no, backup_clearing_flag, account_status,
+            version_no, created_at, updated_at
+        ) VALUES (
+            #{enterpriseId}, #{businessChannelCode}, #{accountName}, #{accountNo},
+            #{openBankId}, #{accountType}, #{effectiveFrom}, #{effectiveTo},
+            #{registrationDate}, #{agentName}, #{agentPhone}, #{agentDocType},
+            #{agentDocNo}, #{backupClearingFlag}, #{accountStatus},
+            0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateSettlementAccount"
+            parameterType="com.finance.billsim.domain.EnterpriseSettlementAccountRecord">
+        UPDATE sim_enterprise_settlement_account
+        SET account_name = #{accountName},
+            account_type = #{accountType},
+            effective_from = #{effectiveFrom},
+            effective_to = #{effectiveTo},
+            agent_name = #{agentName},
+            agent_phone = #{agentPhone},
+            agent_doc_type = #{agentDocType},
+            agent_doc_no = #{agentDocNo},
+            backup_clearing_flag = #{backupClearingFlag},
+            account_status = #{accountStatus},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateSettlementStatus">
+        UPDATE sim_enterprise_settlement_account
+        SET account_status = #{status},
+            effective_to = COALESCE(#{effectiveTo}, effective_to),
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="countActiveSettlementAccounts" resultType="int">
+        SELECT COUNT(*) FROM sim_enterprise_settlement_account
+        WHERE enterprise_id = #{enterpriseId} AND account_status = 'ACTIVE'
+    </select>
+
+    <select id="countActiveBackupClearingAccounts" resultType="int">
+        SELECT COUNT(*) FROM sim_enterprise_settlement_account
+        WHERE enterprise_id = #{enterpriseId}
+          AND account_status = 'ACTIVE'
+          AND backup_clearing_flag = '1'
+    </select>
+
+    <select id="findLatestSupplement"
+            resultType="com.finance.billsim.domain.EnterpriseSupplementRecord">
+        SELECT * FROM sim_enterprise_supplement
+        WHERE enterprise_id = #{enterpriseId} AND item_code = #{itemCode}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findSupplementForChannel"
+            resultType="com.finance.billsim.domain.EnterpriseSupplementRecord">
+        SELECT * FROM sim_enterprise_supplement
+        WHERE enterprise_id = #{enterpriseId}
+          AND business_channel_code = #{channelCode}
+          AND item_code = #{itemCode}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findSupplements"
+            resultType="com.finance.billsim.domain.EnterpriseSupplementRecord">
+        SELECT * FROM sim_enterprise_supplement ORDER BY id DESC
+    </select>
+
+    <select id="findSupplementsBySocAndItem"
+            resultType="com.finance.billsim.domain.EnterpriseSupplementRecord">
+        SELECT s.*
+        FROM sim_enterprise_supplement s
+        JOIN sim_enterprise_customer e ON e.id = s.enterprise_id
+        WHERE e.soc_code = #{socCode}
+          AND s.item_code = #{itemCode}
+        ORDER BY s.id DESC
+    </select>
+
+    <select id="findSupplementsByEnterpriseId"
+            resultType="com.finance.billsim.domain.EnterpriseSupplementRecord">
+        SELECT *
+        FROM sim_enterprise_supplement
+        WHERE enterprise_id = #{enterpriseId}
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insertSupplement"
+            parameterType="com.finance.billsim.domain.EnterpriseSupplementRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_enterprise_supplement (
+            enterprise_id, business_channel_code, item_code, item_content,
+            item_status, signed_channel_code, sponsor_channel_code,
+            whitelist_flag, whitelist_effective_date, effective_from,
+            effective_to, version_no, created_at, updated_at
+        ) VALUES (
+            #{enterpriseId}, #{businessChannelCode}, #{itemCode}, #{itemContent},
+            #{itemStatus}, #{signedChannelCode}, #{sponsorChannelCode},
+            #{whitelistFlag}, #{whitelistEffectiveDate}, #{effectiveFrom},
+            #{effectiveTo}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateSupplement"
+            parameterType="com.finance.billsim.domain.EnterpriseSupplementRecord">
+        UPDATE sim_enterprise_supplement
+        SET item_content = #{itemContent},
+            item_status = #{itemStatus},
+            signed_channel_code = #{signedChannelCode},
+            sponsor_channel_code = #{sponsorChannelCode},
+            whitelist_flag = #{whitelistFlag},
+            whitelist_effective_date = #{whitelistEffectiveDate},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="countSignedChannels" resultType="int">
+        SELECT COUNT(*) FROM sim_enterprise_supplement
+        WHERE enterprise_id = #{enterpriseId}
+          AND item_code = #{itemCode}
+          AND signed_channel_code IS NOT NULL
+          AND item_status IN ('SIGNED', 'CONFIRMED', 'EXIT_PENDING')
+    </select>
+
+    <select id="countSignedChannelsBySoc" resultType="int">
+        SELECT COUNT(*)
+        FROM sim_enterprise_supplement s
+        JOIN sim_enterprise_customer e ON e.id = s.enterprise_id
+        WHERE e.soc_code = #{socCode}
+          AND s.item_code = #{itemCode}
+          AND s.signed_channel_code IS NOT NULL
+          AND s.item_status IN ('SIGNED', 'CONFIRMED', 'EXIT_PENDING')
+    </select>
+
+    <select id="findActiveManagementAccount"
+            resultType="com.finance.billsim.domain.ActiveManagementAccountRecord">
+        SELECT * FROM sim_active_management_account
+        WHERE business_channel_code = #{channelCode}
+          AND distribution_type = #{distributionType}
+          AND account_no = #{accountNo}
+    </select>
+
+    <select id="findActiveManagementAccounts"
+            resultType="com.finance.billsim.domain.ActiveManagementAccountRecord">
+        SELECT * FROM sim_active_management_account
+        ORDER BY enterprise_id, management_account_type, account_no
+    </select>
+
+    <select id="findActiveManagementAccountsByEnterpriseId"
+            resultType="com.finance.billsim.domain.ActiveManagementAccountRecord">
+        SELECT * FROM sim_active_management_account
+        WHERE enterprise_id = #{enterpriseId}
+        ORDER BY management_account_type, account_no
+    </select>
+
+    <insert id="insertActiveManagementAccount"
+            parameterType="com.finance.billsim.domain.ActiveManagementAccountRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_active_management_account (
+            enterprise_id, business_channel_code, account_name, account_no,
+            open_bank_id, distribution_type, management_account_type,
+            account_status, grant_permissions, reporting_date,
+            reporting_user, reporting_branch_id, version_no,
+            created_at, updated_at
+        ) VALUES (
+            #{enterpriseId}, #{businessChannelCode}, #{accountName}, #{accountNo},
+            #{openBankId}, #{distributionType}, #{managementAccountType},
+            #{accountStatus}, #{grantPermissions}, #{reportingDate},
+            #{reportingUser}, #{reportingBranchId}, 0,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateActiveManagementAccount"
+            parameterType="com.finance.billsim.domain.ActiveManagementAccountRecord">
+        UPDATE sim_active_management_account
+        SET account_name = #{accountName},
+            open_bank_id = #{openBankId},
+            management_account_type = #{managementAccountType},
+            account_status = #{accountStatus},
+            grant_permissions = #{grantPermissions},
+            reporting_date = #{reportingDate},
+            reporting_user = #{reportingUser},
+            reporting_branch_id = #{reportingBranchId},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="countActiveManagementAccounts" resultType="int">
+        SELECT COUNT(*) FROM sim_active_management_account
+        WHERE enterprise_id = #{enterpriseId}
+          AND management_account_type = #{managementAccountType}
+          AND account_status = '1'
+    </select>
+
+    <select id="countOpenManagementAccounts" resultType="int">
+        SELECT COUNT(*) FROM sim_active_management_account
+        WHERE enterprise_id = #{enterpriseId} AND account_status = '1'
+    </select>
+
+    <insert id="insertEvent" parameterType="com.finance.billsim.domain.BusinessEntityEventRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_business_entity_event (
+            message_instance_id, message_id, message_code, entity_type,
+            entity_key, event_type, before_snapshot, after_snapshot,
+            result_code, result_message, created_at
+        ) VALUES (
+            #{messageInstanceId}, #{messageId}, #{messageCode}, #{entityType},
+            #{entityKey}, #{eventType}, #{beforeSnapshot}, #{afterSnapshot},
+            #{resultCode}, #{resultMessage}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findEvents"
+            resultType="com.finance.billsim.domain.BusinessEntityEventRecord">
+        SELECT * FROM sim_business_entity_event
+        ORDER BY id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findEventMessageCodes" resultType="string">
+        SELECT DISTINCT message_code
+        FROM sim_business_entity_event
+        WHERE message_code IS NOT NULL
+          AND LENGTH(TRIM(message_code)) &gt; 0
+        ORDER BY message_code
+    </select>
+
+    <select id="findLatestChannelChange"
+            resultType="com.finance.billsim.domain.BusinessEntityEventRecord">
+        SELECT * FROM sim_business_entity_event
+        WHERE entity_type = 'CHANNEL' AND entity_key = #{channelCode}
+          AND message_code = 'MEM.001.002'
+        ORDER BY created_at DESC, id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <sql id="eventSearchFilter">
+        <if test="channelCode != null and channelCode != ''">
+            AND (
+                e.entity_key = #{channelCode}
+                OR e.entity_key LIKE CONCAT(#{channelCode}, ':%')
+            )
+        </if>
+        <if test="entityType != null and entityType != ''">
+            AND e.entity_type = UPPER(#{entityType})
+        </if>
+        <if test="entityKey != null and entityKey != ''">
+            <choose>
+                <when test="entityKey.indexOf(':') &gt;= 0">
+                    AND e.entity_key = #{entityKey}
+                </when>
+                <otherwise>
+                    AND UPPER(e.entity_key) LIKE CONCAT('%', UPPER(#{entityKey}), '%')
+                </otherwise>
+            </choose>
+        </if>
+        <if test="messageCode != null and messageCode != ''">
+            AND UPPER(e.message_code) LIKE CONCAT('%', UPPER(#{messageCode}), '%')
+        </if>
+        <if test="eventType != null and eventType != ''">
+            AND UPPER(e.event_type) LIKE CONCAT('%', UPPER(#{eventType}), '%')
+        </if>
+    </sql>
+
+    <select id="countEventPage" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_business_entity_event e
+        <where>
+            <include refid="eventSearchFilter"/>
+        </where>
+    </select>
+
+    <select id="findEventPage"
+            resultType="com.finance.billsim.domain.BusinessEntityEventRecord">
+        SELECT e.*
+        FROM sim_business_entity_event e
+        <where>
+            <include refid="eventSearchFilter"/>
+        </where>
+        ORDER BY e.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countUnsettledBillsForEnterprise" resultType="int">
+        SELECT COUNT(*)
+        FROM sim_bill
+        WHERE settled_flag = 0
+          AND (
+              current_holder_channel_code = #{channelCode}
+              OR drawer_channel_code = #{channelCode}
+              OR acceptor_channel_code = #{channelCode}
+              OR payee_channel_code = #{channelCode}
+          )
+          AND (
+              current_holder_participant_identifier IN (
+                  SELECT account_no FROM sim_enterprise_ticket_account
+                  WHERE enterprise_id = (
+                      SELECT id FROM sim_enterprise_customer
+                      WHERE business_channel_code = #{channelCode}
+                        AND soc_code = #{socCode}
+                  )
+              )
+              OR drawer_participant_identifier = #{subjectIdentifier}
+              OR acceptor_participant_identifier = #{subjectIdentifier}
+              OR payee_participant_identifier = #{subjectIdentifier}
+          )
+    </select>
+
+    <select id="countActiveRepurchaseDiscounts" resultType="int">
+        SELECT COUNT(*) FROM sim_discount
+        WHERE business_category = 'BC09'
+          AND business_status IN ('APPLIED', 'PENDING', 'ACTIVE', 'OVERDUE')
+          AND applicant_participant_identifier = #{subjectIdentifier}
+    </select>
+
+    <insert id="insertCreditQueryRequest" parameterType="map"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_credit_query_request (
+            application_message_instance_id, message_id, query_channel_code,
+            query_subject_identifier, credit_information_type, package_no,
+            subrange, query_status, snapshot_date, created_at
+        ) VALUES (
+            #{applicationMessageInstanceId}, #{messageId}, #{queryChannelCode},
+            #{querySubjectIdentifier}, #{creditInformationType}, #{packageNo},
+            #{subrange}, #{queryStatus}, #{snapshotDate}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <insert id="insertCreditQueryResult" parameterType="map">
+        INSERT INTO sim_credit_query_result (
+            request_id, queried_soc_code, queried_name,
+            accepted_amount_this_year, accepted_amount_since_last_year,
+            accepted_amount_last_five_years, acceptance_balance,
+            overdue_amount_this_year, overdue_amount_since_last_year,
+            overdue_amount_last_five_years, overdue_balance,
+            response_message_instance_id, created_at
+        ) VALUES (
+            #{requestId}, #{queriedSocCode}, #{queriedName},
+            #{acceptedAmountThisYear}, #{acceptedAmountSinceLastYear},
+            #{acceptedAmountLastFiveYears}, #{acceptanceBalance},
+            #{overdueAmountThisYear}, #{overdueAmountSinceLastYear},
+            #{overdueAmountLastFiveYears}, #{overdueBalance},
+            #{responseMessageInstanceId}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateLastCreditQueryResponse">
+        UPDATE sim_credit_query_result
+        SET response_message_instance_id = #{messageInstanceId}
+        WHERE request_id = #{requestId}
+    </update>
+
+    <select id="findCreditQueries" resultType="map">
+        SELECT q.id, q.message_id, q.query_channel_code, q.query_subject_identifier,
+               q.credit_information_type, q.package_no, q.subrange,
+               q.query_status, q.snapshot_date,
+               r.queried_soc_code, r.queried_name, r.acceptance_balance,
+               r.response_message_instance_id
+        FROM sim_credit_query_request q
+        LEFT JOIN sim_credit_query_result r ON r.request_id = q.id
+        ORDER BY q.id DESC
+    </select>
+
+    <select id="buildCreditSnapshot" resultType="map">
+        SELECT
+            COALESCE(SUM(CASE WHEN issue_date &gt;= #{thisYearStart}
+                              THEN face_amount ELSE 0 END), 0) AS acceptedAmountThisYear,
+            COALESCE(SUM(CASE WHEN issue_date &gt;= #{lastYearStart}
+                              THEN face_amount ELSE 0 END), 0) AS acceptedAmountSinceLastYear,
+            COALESCE(SUM(face_amount), 0) AS acceptedAmountLastFiveYears,
+            COALESCE(SUM(CASE WHEN settled_flag = 0
+                                   OR (settled_flag = 1 AND updated_at &gt;= #{asOfStart})
+                              THEN face_amount ELSE 0 END), 0)
+                AS acceptanceBalance
+        FROM sim_bill
+        WHERE
+            <choose>
+                <when test="subjectIdentifiers != null and subjectIdentifiers.size() > 0">
+                    acceptor_participant_identifier IN
+                    <foreach collection="subjectIdentifiers" item="sid" open="(" separator="," close=")">
+                        #{sid}
+                    </foreach>
+                </when>
+                <otherwise>
+                    acceptor_participant_identifier = #{subjectIdentifier}
+                </otherwise>
+            </choose>
+          AND bill_status NOT IN ('已出票', '已撤销', '已撤票', '已退票', '已取消', '已作废')
+          AND issue_date &gt;= #{fiveYearStart}
+          AND issue_date &lt; #{asOfDate}
+    </select>
+
+</mapper>

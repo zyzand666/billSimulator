@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.TradeMapper">
+
+    <resultMap id="tradeQuoteMap" type="com.finance.billsim.domain.TradeQuoteRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="quoteId" column="quote_id"/>
+        <result property="quoteMessageId" column="quote_message_id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="tradeDirection" column="trade_direction"/>
+        <result property="sellerBranch" column="seller_branch"/>
+        <result property="sellerUser" column="seller_user"/>
+        <result property="buyerBranch" column="buyer_branch"/>
+        <result property="buyerUser" column="buyer_user"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="billType" column="bill_type"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="draftNumber" column="draft_number"/>
+        <result property="sumAmount" column="sum_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="tenorDays" column="tenor_days"/>
+        <result property="partialDeal" column="partial_deal"/>
+        <result property="quoteTime" column="quote_time"/>
+        <result property="settlementSpeed" column="settlement_speed"/>
+        <result property="clearType" column="clear_type"/>
+        <result property="latestSettlementTime" column="latest_settlement_time"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="settlementDate" column="settlement_date"/>
+        <result property="tradeRate" column="trade_rate"/>
+        <result property="payInterest" column="pay_interest"/>
+        <result property="yieldRate" column="yield_rate"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="maturityDate" column="maturity_date"/>
+        <result property="originalBillStatus" column="original_bill_status"/>
+        <result property="originalCirculationFlag" column="original_circulation_flag"/>
+        <result property="originalHolderParticipantCode" column="original_holder_participant_code"/>
+        <result property="originalHolderParticipantIdentifier" column="original_holder_participant_identifier"/>
+        <result property="originalHolderChannelCode" column="original_holder_channel_code"/>
+        <result property="quoteStatus" column="quote_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="dealId" column="deal_id"/>
+        <result property="dealTime" column="deal_time"/>
+        <result property="originalSumAmount" column="original_sum_amount"/>
+        <result property="filledAmount" column="filled_amount"/>
+        <result property="remainingAmount" column="remaining_amount"/>
+        <result property="clearingStatus" column="clearing_status"/>
+        <result property="buyAmount" column="buy_amount"/>
+        <result property="secondSettlementAmount" column="second_settlement_amount"/>
+        <result property="secondSettlementDate" column="second_settlement_date"/>
+        <result property="secondTradeRate" column="second_trade_rate"/>
+        <result property="secondPayInterest" column="second_pay_interest"/>
+        <result property="selectType" column="select_type"/>
+        <result property="packSeq" column="pack_seq"/>
+        <result property="lastSenderBranch" column="last_sender_branch"/>
+        <result property="forwardMessageId" column="forward_message_id"/>
+        <result property="sellerProductId" column="seller_product_id"/>
+        <result property="buyerProductId" column="buyer_product_id"/>
+    </resultMap>
+
+    <insert id="insertQuote" parameterType="com.finance.billsim.domain.TradeQuoteRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_trade_quote (
+            business_case_id, application_message_instance_id, quote_id,
+            quote_message_id, business_type, trade_direction,
+            seller_branch, seller_user, buyer_branch, buyer_user,
+            package_no, subrange, bill_type, media_code, draft_number,
+            sum_amount, standard_amount, tenor_days, partial_deal,
+            quote_time, settlement_speed, clear_type, latest_settlement_time,
+            settlement_mode, settlement_amount, settlement_date, trade_rate,
+            pay_interest, yield_rate, due_date, maturity_date,
+            original_bill_status, original_circulation_flag,
+            original_holder_participant_code,
+            original_holder_participant_identifier,
+            original_holder_channel_code, quote_status,
+            response_message_instance_id, deal_id, deal_time,
+            original_sum_amount, filled_amount, remaining_amount, clearing_status,
+            buy_amount, second_settlement_amount, second_settlement_date,
+            second_trade_rate, second_pay_interest, select_type, pack_seq,
+            last_sender_branch, forward_message_id, seller_product_id, buyer_product_id,
+            created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{quoteId},
+            #{quoteMessageId}, #{businessType}, #{tradeDirection},
+            #{sellerBranch}, #{sellerUser}, #{buyerBranch}, #{buyerUser},
+            #{packageNo}, #{subrange}, #{billType}, #{mediaCode}, #{draftNumber},
+            #{sumAmount}, #{standardAmount}, #{tenorDays}, #{partialDeal},
+            #{quoteTime}, #{settlementSpeed}, #{clearType}, #{latestSettlementTime},
+            #{settlementMode}, #{settlementAmount}, #{settlementDate}, #{tradeRate},
+            #{payInterest}, #{yieldRate}, #{dueDate}, #{maturityDate},
+            #{originalBillStatus}, #{originalCirculationFlag},
+            #{originalHolderParticipantCode},
+            #{originalHolderParticipantIdentifier},
+            #{originalHolderChannelCode}, #{quoteStatus},
+            #{responseMessageInstanceId}, #{dealId}, #{dealTime},
+            #{originalSumAmount}, #{filledAmount}, #{remainingAmount}, #{clearingStatus},
+            #{buyAmount}, #{secondSettlementAmount}, #{secondSettlementDate},
+            #{secondTradeRate}, #{secondPayInterest}, #{selectType}, #{packSeq},
+            #{lastSenderBranch}, #{forwardMessageId}, #{sellerProductId}, #{buyerProductId},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findQuoteByBusinessCaseId" resultMap="tradeQuoteMap">
+        SELECT * FROM sim_trade_quote
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findQuoteByApplicationMessageId" resultMap="tradeQuoteMap">
+        SELECT * FROM sim_trade_quote
+        WHERE application_message_instance_id = #{applicationMessageInstanceId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findQuoteByQuoteId" resultMap="tradeQuoteMap">
+        SELECT * FROM sim_trade_quote
+        WHERE quote_id = #{quoteId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findQuoteByForwardMessageId" resultMap="tradeQuoteMap">
+        SELECT * FROM sim_trade_quote
+        WHERE forward_message_id = #{forwardMessageId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findOpenQuotes" resultMap="tradeQuoteMap">
+        SELECT * FROM sim_trade_quote
+        WHERE quote_status IN ('SENT', 'RECEIVED')
+        ORDER BY id ASC
+    </select>
+
+    <select id="findOpenQuotesLimited" resultMap="tradeQuoteMap">
+        SELECT * FROM sim_trade_quote
+        WHERE quote_status IN ('SENT', 'RECEIVED')
+        ORDER BY id ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <update id="updateQuoteForwardContext">
+        UPDATE sim_trade_quote
+        SET forward_message_id = #{forwardMessageId},
+            last_sender_branch = #{lastSenderBranch},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateQuoteReceived">
+        UPDATE sim_trade_quote
+        SET quote_id = #{quoteId},
+            quote_message_id = #{quoteMessageId},
+            quote_status = 'RECEIVED',
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateQuoteAccepted">
+        UPDATE sim_trade_quote
+        SET quote_status = 'ACCEPTED',
+            response_message_instance_id = #{responseMessageInstanceId},
+            deal_id = #{dealId},
+            filled_amount = sum_amount,
+            remaining_amount = 0,
+            clearing_status = 'COMPLETED',
+            deal_time = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateQuoteTerminated">
+        UPDATE sim_trade_quote
+        SET quote_status = #{status},
+            response_message_instance_id = #{responseMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateQuoteForModification">
+        UPDATE sim_trade_quote
+        SET application_message_instance_id = #{applicationMessageInstanceId},
+            quote_message_id = #{quoteMessageId},
+            package_no = #{packageNo},
+            subrange = #{subrange},
+            draft_number = #{draftNumber},
+            standard_amount = #{standardAmount},
+            due_date = #{dueDate},
+            maturity_date = #{maturityDate},
+            sum_amount = #{sumAmount},
+            tenor_days = #{tenorDays},
+            partial_deal = #{partialDeal},
+            quote_time = #{quoteTime},
+            settlement_speed = #{settlementSpeed},
+            clear_type = #{clearType},
+            latest_settlement_time = #{latestSettlementTime},
+            settlement_mode = #{settlementMode},
+            settlement_amount = #{settlementAmount},
+            settlement_date = #{settlementDate},
+            trade_rate = #{tradeRate},
+            pay_interest = #{payInterest},
+            yield_rate = #{yieldRate},
+            last_sender_branch = #{lastSenderBranch},
+            original_sum_amount = COALESCE(original_sum_amount, sum_amount),
+            remaining_amount = #{sumAmount},
+            quote_status = 'RECEIVED',
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateRepoQuoteFields">
+        UPDATE sim_trade_quote
+        SET buy_amount = #{buyAmount},
+            second_settlement_amount = #{secondSettlementAmount},
+            second_settlement_date = #{secondSettlementDate},
+            second_trade_rate = #{secondTradeRate},
+            second_pay_interest = #{secondPayInterest},
+            select_type = #{selectType},
+            pack_seq = #{packSeq},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findRecentQuotes" resultMap="tradeQuoteMap">
+        SELECT * FROM sim_trade_quote ORDER BY id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+</mapper>

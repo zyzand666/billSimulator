@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.AiToolAuditMapper">
+
+    <resultMap id="aiToolAuditMap" type="com.finance.billsim.domain.AiToolAuditRecord">
+        <id property="id" column="id"/>
+        <result property="channelType" column="channel_type"/>
+        <result property="toolName" column="tool_name"/>
+        <result property="clientIp" column="client_ip"/>
+        <result property="argumentsJson" column="arguments_json"/>
+        <result property="resultStatus" column="result_status"/>
+        <result property="resultSummary" column="result_summary"/>
+        <result property="elapsedMs" column="elapsed_ms"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insertAudit" parameterType="com.finance.billsim.domain.AiToolAuditRecord">
+        INSERT INTO sim_ai_tool_audit (
+            id, channel_type, tool_name, client_ip,
+            arguments_json, result_status, result_summary, elapsed_ms, created_at
+        ) VALUES (
+            #{id}, #{channelType}, #{toolName}, #{clientIp},
+            #{argumentsJson}, #{resultStatus}, #{resultSummary}, #{elapsedMs}, #{createdAt}
+        )
+    </insert>
+
+    <sql id="auditWhere">
+        <where>
+            <if test="channelType != null and channelType != ''">
+                AND channel_type = #{channelType}
+            </if>
+            <if test="toolName != null and toolName != ''">
+                AND tool_name = #{toolName}
+            </if>
+            <if test="resultStatus != null and resultStatus != ''">
+                AND result_status = #{resultStatus}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    LOWER(tool_name) LIKE CONCAT('%', CONCAT(LOWER(#{keyword}), '%'))
+                    OR LOWER(COALESCE(result_summary, '')) LIKE CONCAT('%', CONCAT(LOWER(#{keyword}), '%'))
+                    OR LOWER(COALESCE(arguments_json, '')) LIKE CONCAT('%', CONCAT(LOWER(#{keyword}), '%'))
+                    OR LOWER(COALESCE(client_ip, '')) LIKE CONCAT('%', CONCAT(LOWER(#{keyword}), '%'))
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="findAuditPage" resultMap="aiToolAuditMap">
+        SELECT *
+        FROM sim_ai_tool_audit
+        <include refid="auditWhere"/>
+        ORDER BY id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countAudit" resultType="long">
+        SELECT COUNT(1)
+        FROM sim_ai_tool_audit
+        <include refid="auditWhere"/>
+    </select>
+
+    <select id="countSince" resultType="long">
+        SELECT COUNT(1)
+        FROM sim_ai_tool_audit
+        WHERE created_at &gt;= #{since}
+    </select>
+
+    <select id="countStatusSince" resultType="long">
+        SELECT COUNT(1)
+        FROM sim_ai_tool_audit
+        WHERE created_at &gt;= #{since}
+          AND result_status = #{resultStatus}
+    </select>
+</mapper>

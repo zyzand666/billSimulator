@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.RecourseHistoryMapper">
+    <select id="findActiveGuarantees"
+            resultType="com.finance.billsim.domain.GuaranteeRecord">
+        SELECT * FROM sim_guarantee
+        WHERE bill_id = #{billId}
+          AND application_status = 'ACTIVE'
+        ORDER BY id DESC
+    </select>
+
+    <select id="findActivePledge"
+            resultType="com.finance.billsim.domain.PledgeRecord">
+        SELECT * FROM sim_pledge
+        WHERE bill_id = #{billId}
+          AND application_status = 'ACTIVE'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findAcceptedEndorsements"
+            resultType="com.finance.billsim.domain.EndorsementRecord">
+        SELECT e.* FROM sim_endorsement e
+        WHERE e.bill_id = #{billId}
+          AND e.application_status = 'ACCEPTED'
+          AND (
+              NOT EXISTS (
+                  SELECT 1 FROM sim_discount d
+                  WHERE d.bill_id = #{billId}
+                    AND d.business_status IN ('ACTIVE', 'REDEEMED', 'OVERDUE')
+              )
+              OR e.created_at &lt;= (
+                  SELECT d.created_at FROM sim_discount d
+                  WHERE d.bill_id = #{billId}
+                    AND d.business_status IN ('ACTIVE', 'REDEEMED', 'OVERDUE')
+                  ORDER BY d.id DESC
+                  FETCH FIRST 1 ROWS ONLY
+              )
+          )
+        ORDER BY e.id DESC
+    </select>
+
+    <select id="findBillPartyRoles"
+            resultType="com.finance.billsim.domain.BillPartyRoleRecord">
+        SELECT * FROM sim_bill_party_role
+        WHERE bill_id = #{billId}
+          AND effective_to IS NULL
+        ORDER BY id
+    </select>
+
+    <select id="findLatestDiscountForBill"
+            resultType="com.finance.billsim.domain.DiscountRecord">
+        SELECT * FROM sim_discount
+        WHERE bill_id = #{billId}
+          AND business_status IN ('ACTIVE', 'REDEEMED', 'OVERDUE')
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRecoursesForApplicant"
+            resultType="com.finance.billsim.domain.RecourseRecord">
+        SELECT * FROM sim_recourse
+        WHERE bill_id = #{billId}
+          AND recourser_participant_code = #{recourserParticipantCode}
+        ORDER BY id DESC
+    </select>
+</mapper>

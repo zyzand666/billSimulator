@@ -1,0 +1,525 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.SimulationMapper">
+
+    <resultMap id="scenarioRuleMap" type="com.finance.billsim.domain.ScenarioRuleRecord">
+        <id property="id" column="id"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="priority" column="priority"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="businessType" column="business_type"/>
+        <result property="counterpartyChannelCode" column="counterparty_channel_code"/>
+        <result property="amountMin" column="amount_min"/>
+        <result property="amountMax" column="amount_max"/>
+        <result property="action" column="action"/>
+        <result property="delaySeconds" column="delay_seconds"/>
+        <result property="maxHits" column="max_hits"/>
+        <result property="hitCount" column="hit_count"/>
+        <result property="enabled" column="enabled"/>
+    </resultMap>
+
+    <select id="findMatchingScenarioRule" resultMap="scenarioRuleMap">
+        SELECT * FROM sim_scenario_rule
+        WHERE enabled = 1
+          AND (message_code IS NULL OR message_code = #{messageCode})
+          AND (business_type IS NULL OR business_type = #{businessType})
+          AND (counterparty_channel_code IS NULL
+               OR counterparty_channel_code = #{counterpartyChannelCode})
+          AND (amount_min IS NULL OR amount_min &lt;= #{amount})
+          AND (amount_max IS NULL OR amount_max &gt;= #{amount})
+          AND (max_hits IS NULL OR hit_count &lt; max_hits)
+        ORDER BY priority, id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="incrementScenarioRuleHit">
+        UPDATE sim_scenario_rule
+        SET hit_count = hit_count + 1,
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND (max_hits IS NULL OR hit_count &lt; max_hits)
+    </update>
+
+    <insert id="insertScenarioHit">
+        INSERT INTO sim_scenario_hit (
+            scenario_rule_id, application_message_instance_id, business_case_id,
+            matched_action, execute_at, outcome, created_at
+        ) VALUES (
+            #{scenarioRuleId}, #{applicationMessageInstanceId}, #{businessCaseId},
+            #{matchedAction}, #{executeAt}, #{outcome}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findScenarioRules" resultMap="scenarioRuleMap">
+        SELECT * FROM sim_scenario_rule ORDER BY priority, id
+    </select>
+
+    <insert id="insertScenarioRule"
+            parameterType="com.finance.billsim.domain.ScenarioRuleRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_scenario_rule (
+            rule_name, priority, message_code, business_type,
+            counterparty_channel_code, amount_min, amount_max,
+            action, delay_seconds, max_hits, hit_count, enabled,
+            version_no, created_at, updated_at
+        ) VALUES (
+            #{ruleName}, #{priority}, #{messageCode}, #{businessType},
+            #{counterpartyChannelCode}, #{amountMin}, #{amountMax},
+            #{action}, #{delaySeconds}, #{maxHits}, 0, #{enabled},
+            0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateScenarioRuleEnabled">
+        UPDATE sim_scenario_rule
+        SET enabled = #{enabled},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findScenarioRuleByName" resultMap="scenarioRuleMap">
+        SELECT * FROM sim_scenario_rule
+        WHERE rule_name = #{ruleName}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="updateScenarioRulePolicy">
+        UPDATE sim_scenario_rule
+        SET action = #{action},
+            priority = #{priority},
+            enabled = 1,
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE rule_name = #{ruleName}
+    </update>
+
+    <resultMap id="approvalTaskMap" type="com.finance.billsim.domain.ApprovalTaskRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="scenarioRuleId" column="scenario_rule_id"/>
+        <result property="action" column="action"/>
+        <result property="actionMode" column="action_mode"/>
+        <result property="actionStatus" column="action_status"/>
+        <result property="executeAt" column="execute_at"/>
+        <result property="lastError" column="last_error"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insertApprovalTask"
+            parameterType="com.finance.billsim.domain.ApprovalTaskRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_approval_task (
+            business_case_id, application_message_instance_id, scenario_rule_id,
+            action, action_mode, action_status, execute_at, last_error,
+            completed_at, created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{scenarioRuleId},
+            #{action}, #{actionMode}, #{actionStatus}, #{executeAt}, #{lastError},
+            #{completedAt}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="resetApprovalTask">
+        UPDATE sim_approval_task
+        SET application_message_instance_id = #{applicationMessageInstanceId},
+            scenario_rule_id = #{scenarioRuleId},
+            action = #{action},
+            action_mode = #{actionMode},
+            action_status = #{actionStatus},
+            execute_at = #{executeAt},
+            last_error = NULL,
+            completed_at = #{completedAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findApprovalTaskById" resultMap="approvalTaskMap">
+        SELECT * FROM sim_approval_task WHERE id = #{id}
+    </select>
+
+    <select id="findApprovalTaskByBusinessCase" resultMap="approvalTaskMap">
+        SELECT * FROM sim_approval_task
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findDueApprovalTasks" resultMap="approvalTaskMap">
+        SELECT * FROM sim_approval_task
+        WHERE action_status = 'SCHEDULED'
+          AND (execute_at IS NULL OR execute_at &lt;= #{now})
+        ORDER BY execute_at, id
+        FETCH FIRST 20 ROWS ONLY
+    </select>
+
+    <select id="findPendingApprovals" resultType="map">
+        SELECT t.id AS task_id,
+               t.action AS task_action,
+               t.action_mode AS task_action_mode,
+               t.action_status AS task_action_status,
+               t.execute_at AS task_execute_at,
+               c.id AS business_case_id,
+               c.business_type AS business_type,
+               c.business_status AS business_status,
+               c.current_step AS current_step,
+               c.counterparty_participant_code AS counterparty_participant_code,
+               c.same_participant_flag AS same_participant_flag,
+               m.id AS application_message_id,
+               m.message_id AS application_message_business_id,
+               m.message_code AS message_code,
+               m.business_package_no AS package_no,
+               m.business_subrange AS subrange,
+               (
+                   SELECT b.face_amount
+                   FROM sim_bill b
+                   WHERE b.package_no = m.business_package_no
+                   ORDER BY CASE
+                       WHEN b.split_business_case_id = c.id THEN 0
+                       WHEN m.business_subrange IS NOT NULL
+                            AND (
+                                CAST(b.range_start_no AS VARCHAR(32)) || ',' || CAST(b.range_end_no AS VARCHAR(32)) = m.business_subrange
+                                OR CAST(b.range_start_no AS VARCHAR(32)) || '-' || CAST(b.range_end_no AS VARCHAR(32)) = m.business_subrange
+                            ) THEN 1
+                       ELSE 2
+                   END,
+                   b.id DESC
+                   FETCH FIRST 1 ROWS ONLY
+               ) AS amount
+        FROM sim_approval_task t
+        JOIN sim_business_case c ON c.id = t.business_case_id
+        JOIN sim_message m ON m.id = t.application_message_instance_id
+        WHERE t.action_status IN ('PENDING', 'SCHEDULED', 'WAITING_RESPONSE')
+        ORDER BY t.execute_at, t.id
+    </select>
+
+    <select id="countPendingApprovals" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_approval_task
+        WHERE action_status IN ('PENDING', 'SCHEDULED', 'WAITING_RESPONSE')
+    </select>
+
+    <update id="updateApprovalTaskStatus">
+        UPDATE sim_approval_task
+        SET action_status = #{status},
+            last_error = #{lastError},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="claimScheduledApprovalTask">
+        UPDATE sim_approval_task
+        SET action_status = 'EXECUTING',
+            last_error = NULL,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND action_status = 'SCHEDULED'
+    </update>
+
+    <update id="claimManualApprovalTask">
+        UPDATE sim_approval_task
+        SET action_status = 'EXECUTING',
+            last_error = NULL,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND action_status IN ('PENDING', 'SCHEDULED', 'WAITING_RESPONSE')
+    </update>
+
+    <update id="completeApprovalTask">
+        UPDATE sim_approval_task
+        SET action_status = #{status},
+            last_error = #{lastError},
+            completed_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertProtocolFailure"
+            parameterType="com.finance.billsim.domain.ProtocolFailureRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_protocol_failure (
+            correlation_id, message_code, message_id, original_message_id,
+            original_message_code, business_package_no, business_subrange,
+            direction, transport_message_id,
+            body_length, body_sha256, raw_transport_bytes, raw_header,
+            raw_xml, failure_stage, error_code, error_message, created_at
+        ) VALUES (
+            #{correlationId}, #{messageCode}, #{messageId}, #{originalMessageId},
+            #{originalMessageCode}, #{businessPackageNo}, #{businessSubrange},
+            #{direction}, #{transportMessageId},
+            #{bodyLength}, #{bodySha256}, #{rawTransportBytes,jdbcType=VARBINARY},
+            #{rawHeader}, #{rawXml}, #{failureStage}, #{errorCode},
+            #{errorMessage}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <resultMap id="protocolFailureMap"
+               type="com.finance.billsim.domain.ProtocolFailureRecord">
+        <id property="id" column="id"/>
+        <result property="correlationId" column="correlation_id"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="messageId" column="message_id"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="originalMessageCode" column="original_message_code"/>
+        <result property="businessPackageNo" column="business_package_no"/>
+        <result property="businessSubrange" column="business_subrange"/>
+        <result property="direction" column="direction"/>
+        <result property="headerDirection" column="header_direction"/>
+        <result property="senderChannelCode" column="sender_channel_code"/>
+        <result property="receiverChannelCode" column="receiver_channel_code"/>
+        <result property="senderDisplayName" column="sender_display_name"/>
+        <result property="receiverDisplayName" column="receiver_display_name"/>
+        <result property="senderShortName" column="sender_short_name"/>
+        <result property="receiverShortName" column="receiver_short_name"/>
+        <result property="transportMessageId" column="transport_message_id"/>
+        <result property="bodyLength" column="body_length"/>
+        <result property="bodySha256" column="body_sha256"/>
+        <result property="rawTransportBytes" column="raw_transport_bytes" jdbcType="VARBINARY"/>
+        <result property="hasRawPayload" column="has_raw_payload"/>
+        <result property="reprocessedMessageId" column="reprocessed_message_id"/>
+        <result property="rawHeader" column="raw_header"/>
+        <result property="rawXml" column="raw_xml"/>
+        <result property="failureStage" column="failure_stage"/>
+        <result property="errorCode" column="error_code"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="resolutionStatus" column="resolution_status"/>
+        <result property="reprocessCount" column="reprocess_count"/>
+        <result property="lastReprocessedAt" column="last_reprocessed_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="protocolFailureSummaryMap"
+               type="com.finance.billsim.domain.ProtocolFailureSummary">
+        <result property="total" column="total_count"/>
+        <result property="unresolved" column="unresolved_count"/>
+        <result property="header" column="header_count"/>
+        <result property="xsd" column="xsd_count"/>
+        <result property="xml" column="xml_count"/>
+        <result property="protocol" column="protocol_count"/>
+        <result property="system" column="system_count"/>
+    </resultMap>
+
+    <select id="findRecentProtocolFailures" resultMap="protocolFailureMap">
+        SELECT * FROM sim_protocol_failure
+        ORDER BY id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <sql id="protocolFailureBaseSearchFilter">
+        <if test="messageCode != null and messageCode != ''">
+            AND LOWER(COALESCE(f.message_code, ''))
+                LIKE CONCAT('%', LOWER(#{messageCode}), '%')
+        </if>
+        <if test="originalMessageCode != null and originalMessageCode != ''">
+            AND LOWER(COALESCE(f.original_message_code, ''))
+                LIKE CONCAT('%', LOWER(#{originalMessageCode}), '%')
+        </if>
+        <if test="packageNo != null and packageNo != ''">
+            AND LOWER(COALESCE(f.business_package_no, ''))
+                LIKE CONCAT('%', LOWER(#{packageNo}), '%')
+        </if>
+        <if test="subrangeStart != null">
+            AND CASE WHEN f.business_subrange LIKE '%,%'
+                     THEN CAST(SUBSTRING(f.business_subrange, 1,
+                          POSITION(',' IN f.business_subrange) - 1) AS BIGINT)
+                END &gt;= #{subrangeStart}
+        </if>
+        <if test="subrangeEnd != null">
+            AND CASE WHEN f.business_subrange LIKE '%,%'
+                     THEN CAST(SUBSTRING(f.business_subrange,
+                          POSITION(',' IN f.business_subrange) + 1) AS BIGINT)
+                END &lt;= #{subrangeEnd}
+        </if>
+        <if test="messageId != null and messageId != ''">
+            AND LOWER(COALESCE(f.message_id, ''))
+                LIKE CONCAT('%', LOWER(#{messageId}), '%')
+        </if>
+        <if test="originalMessageId != null and originalMessageId != ''">
+            AND LOWER(COALESCE(f.original_message_id, ''))
+                LIKE CONCAT('%', LOWER(#{originalMessageId}), '%')
+        </if>
+        <if test="errorKeyword != null and errorKeyword != ''">
+            AND (
+                LOWER(COALESCE(f.error_code, ''))
+                    LIKE CONCAT('%', LOWER(#{errorKeyword}), '%')
+                OR LOWER(COALESCE(f.error_message, ''))
+                    LIKE CONCAT('%', LOWER(#{errorKeyword}), '%')
+            )
+        </if>
+        <if test="channelCode != null and channelCode != ''">
+            AND LENGTH(COALESCE(f.raw_header, '')) &gt;= 191
+            AND (
+                TRIM(SUBSTRING(f.raw_header, 7, 6)) = #{channelCode}
+                OR TRIM(SUBSTRING(f.raw_header, 13, 6)) = #{channelCode}
+            )
+        </if>
+        <if test="timeFrom != null">
+            AND f.created_at &gt;= #{timeFrom}
+        </if>
+        <if test="timeToExclusive != null">
+            AND f.created_at &lt; #{timeToExclusive}
+        </if>
+    </sql>
+
+    <sql id="protocolFailureSearchFilter">
+        <include refid="protocolFailureBaseSearchFilter"/>
+        <if test="failureStage != null and failureStage != ''">
+            AND f.failure_stage = #{failureStage}
+        </if>
+        <if test="resolutionStatus != null and resolutionStatus != ''">
+            <choose>
+                <when test="resolutionStatus == 'UNRESOLVED'">
+                    AND f.resolution_status IN ('OPEN', 'STILL_FAILED', 'FAILED')
+                </when>
+                <otherwise>
+                    AND f.resolution_status = #{resolutionStatus}
+                </otherwise>
+            </choose>
+        </if>
+    </sql>
+
+    <select id="findProtocolFailurePage" resultMap="protocolFailureMap">
+        SELECT
+            f.id,
+            f.correlation_id,
+            f.message_code,
+            f.message_id,
+            f.original_message_id,
+            f.original_message_code,
+            f.business_package_no,
+            f.business_subrange,
+            f.direction,
+            f.transport_message_id,
+            f.body_length,
+            f.body_sha256,
+            CASE WHEN f.raw_transport_bytes IS NOT NULL THEN 1 ELSE 0 END AS has_raw_payload,
+            (
+                SELECT MAX(a.message_instance_id)
+                FROM sim_protocol_reprocess_attempt a
+                WHERE a.protocol_failure_id = f.id
+                  AND a.message_instance_id IS NOT NULL
+            ) AS reprocessed_message_id,
+            f.raw_header,
+            f.raw_xml,
+            f.failure_stage,
+            f.error_code,
+            f.error_message,
+            f.resolution_status,
+            f.reprocess_count,
+            f.last_reprocessed_at,
+            f.created_at,
+            CASE WHEN LENGTH(COALESCE(f.raw_header, '')) &gt;= 191
+                 THEN TRIM(SUBSTRING(f.raw_header, 7, 6))
+                 ELSE NULL
+            END AS sender_channel_code,
+            CASE WHEN LENGTH(COALESCE(f.raw_header, '')) &gt;= 191
+                 THEN TRIM(SUBSTRING(f.raw_header, 13, 6))
+                 ELSE NULL
+            END AS receiver_channel_code,
+            CASE WHEN LENGTH(COALESCE(f.raw_header, '')) &gt;= 191
+                 THEN TRIM(SUBSTRING(f.raw_header, 105, 1))
+                 ELSE NULL
+            END AS header_direction,
+            sender_channel.channel_name AS sender_display_name,
+            receiver_channel.channel_name AS receiver_display_name,
+            sender_channel.channel_name AS sender_short_name,
+            receiver_channel.channel_name AS receiver_short_name
+        FROM sim_protocol_failure f
+        LEFT JOIN sim_business_channel sender_channel
+          ON LENGTH(COALESCE(f.raw_header, '')) &gt;= 191
+         AND sender_channel.channel_code = TRIM(SUBSTRING(f.raw_header, 7, 6))
+        LEFT JOIN sim_business_channel receiver_channel
+          ON LENGTH(COALESCE(f.raw_header, '')) &gt;= 191
+         AND receiver_channel.channel_code = TRIM(SUBSTRING(f.raw_header, 13, 6))
+        <where>
+            <include refid="protocolFailureSearchFilter"/>
+        </where>
+        ORDER BY f.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countProtocolFailures" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_protocol_failure f
+        <where>
+            <include refid="protocolFailureSearchFilter"/>
+        </where>
+    </select>
+
+    <select id="summarizeProtocolFailures" resultMap="protocolFailureSummaryMap">
+        SELECT
+            COUNT(*) AS total_count,
+            COALESCE(SUM(CASE WHEN f.resolution_status IN ('OPEN', 'STILL_FAILED', 'FAILED') THEN 1 ELSE 0 END), 0) AS unresolved_count,
+            COALESCE(SUM(CASE WHEN f.failure_stage = 'HEADER' THEN 1 ELSE 0 END), 0) AS header_count,
+            COALESCE(SUM(CASE WHEN f.failure_stage = 'XSD' THEN 1 ELSE 0 END), 0) AS xsd_count,
+            COALESCE(SUM(CASE WHEN f.failure_stage = 'XML' THEN 1 ELSE 0 END), 0) AS xml_count,
+            COALESCE(SUM(CASE WHEN f.failure_stage = 'PROTOCOL' THEN 1 ELSE 0 END), 0) AS protocol_count,
+            COALESCE(SUM(CASE WHEN f.failure_stage = 'SYSTEM' THEN 1 ELSE 0 END), 0) AS system_count
+        FROM sim_protocol_failure f
+        <where>
+            <include refid="protocolFailureBaseSearchFilter"/>
+        </where>
+    </select>
+
+    <select id="findProtocolFailureById" resultMap="protocolFailureMap">
+        SELECT * FROM sim_protocol_failure WHERE id = #{id}
+    </select>
+
+    <resultMap id="protocolReprocessAttemptMap"
+               type="com.finance.billsim.domain.ProtocolReprocessAttemptRecord">
+        <id property="id" column="id"/>
+        <result property="protocolFailureId" column="protocol_failure_id"/>
+        <result property="attemptNo" column="attempt_no"/>
+        <result property="resultStatus" column="result_status"/>
+        <result property="resultCode" column="result_code"/>
+        <result property="resultMessage" column="result_message"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="traceId" column="trace_id"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insertProtocolReprocessAttempt"
+            parameterType="com.finance.billsim.domain.ProtocolReprocessAttemptRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_protocol_reprocess_attempt (
+            protocol_failure_id, attempt_no, result_status, result_code,
+            result_message, message_instance_id, trace_id, created_at
+        ) VALUES (
+            #{protocolFailureId}, #{attemptNo}, #{resultStatus}, #{resultCode},
+            #{resultMessage}, #{messageInstanceId}, #{traceId}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="countProtocolReprocessAttempts" resultType="int">
+        SELECT COUNT(*) FROM sim_protocol_reprocess_attempt
+        WHERE protocol_failure_id = #{protocolFailureId}
+    </select>
+
+    <update id="markProtocolFailureReprocessed">
+        UPDATE sim_protocol_failure
+        SET resolution_status = #{resolutionStatus},
+            reprocess_count = reprocess_count + 1,
+            last_reprocessed_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findProtocolReprocessAttempts"
+            resultMap="protocolReprocessAttemptMap">
+        SELECT * FROM sim_protocol_reprocess_attempt
+        WHERE protocol_failure_id = #{protocolFailureId}
+        ORDER BY attempt_no DESC
+    </select>
+
+    <select id="findRecentProtocolReprocessAttempts"
+            resultMap="protocolReprocessAttemptMap">
+        SELECT * FROM sim_protocol_reprocess_attempt
+        ORDER BY id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+</mapper>

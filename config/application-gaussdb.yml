@@ -1,0 +1,87 @@
+# ============================================================
+# 票据业务仿真模拟器 - 内网 GaussDB 部署配置（通用模板）
+# ------------------------------------------------------------
+# 用法：把本目录（config/）和 JAR 放在同一个部署目录，
+#       执行 sh start-gaussdb.sh 即可，无需设置任何环境变量。
+#
+# Spring Boot 会按 “JAR 内 classpath < 当前目录 ./config/”
+# 的顺序加载配置；本文件只覆盖需要调整的项，其余继续使用
+# JAR 内 application.yml / application-gaussdb.yml 的默认值。
+#
+# 修改本文件后重启应用生效，不需要重新打包。
+# ============================================================
+
+server:
+  port: 8080
+
+spring:
+  datasource:
+    # GaussDB/openGauss 使用 openGauss JDBC 驱动，URL 前缀必须为 jdbc:opengauss://
+    # 多主机按 host1:port1,host2:port2,... 书写；currentSchema 指定默认模式。
+    url: "jdbc:opengauss://10.0.0.10:8000/bill_sim_db?currentSchema=bill_simulator"
+    username: bill_sim
+    # 密码建议加引号，避免 # : @ 等字符被 YAML 误解析
+    password: "CHANGE_ME"
+    driver-class-name: org.opengauss.Driver
+    hikari:
+      # 下面统一引用 simulator.database.schema，改 schema 只需要改一处
+      connection-init-sql: SET search_path TO ${simulator.database.schema},public
+  flyway:
+    # 已手工执行 GaussDB 全量基线，保持关闭
+    enabled: false
+    schemas: ${simulator.database.schema}
+
+simulator:
+  # 顶部左侧运行环境标识：支持任意自定义名称（DEV、ST、UAT、REPRD、
+  # 中开财司DEV、TMS3.0 ST 等），前端按名称自动分配区分颜色，同名颜色稳定。
+  environment-name: "DEV"
+
+  database:
+    # 数据库 schema：只改这一处，连接 search_path、Flyway 和兼容性诊断会同步使用
+    # 自定义 schema 时，请先创建 schema；手工基线脚本中的模式名也要替换
+    schema: bill_simulator
+
+  # 外部票据系统默认下行回调地址（启动回退值）；内部虚拟渠道不调用该地址。
+  # 未配置时外部机构下行任务会失败，内部虚拟渠道不受影响。
+  # 运行期可在“异步下行”页面按渠道热配置回调地址，并支持 V64/V65 同渠道多开发者染色与四级智能分流路由。
+  downlink-endpoint-url: http://10.0.0.20:8080/downlink
+
+  # 运行参数保存在数据库表 sim_runtime_parameter，不再使用外部 properties 文件。
+
+  # ---------- 报文时间窗口、安全与贸易背景校验（缺省值，页面保存后以数据库为准） ----------
+  business:
+    window:
+      daytime-start: "08:00"
+      daytime-end: "23:00"
+      settlement-cutoff: "23:00"
+  security:
+    pkm-signature-policy: ENFORCE
+  trade-validation:
+    mode: OFF
+    document-limit: 200
+
+  # ---------- 自动任务与默认应答 ----------
+  # 默认应答的初始回退值；运行时以“默认应答策略”页面的数据库规则为准
+  default-response-auto-accept: true
+  # 审批超时、人工待办调度
+  approval-scheduler-enabled: true
+  # 日终自动批处理：默认开启，六个日终任务（含切日）按顺序一起执行；cron 修改后需重启
+  day-end:
+    enabled: true
+    cron: "0 58 23 * * *"
+    zone: Asia/Shanghai
+  # 到期自动提示付款：默认开启，每天 10:00；可在参数配置页运行时开关
+  maturity-prompt:
+    enabled: true
+    cron: "0 0 10 * * *"
+    zone: Asia/Shanghai
+  # Outbox 下行投递
+  outbox-enabled: true
+  # 入站报文校验：参数配置页可在运行时修改
+  inbound-validation:
+    validate-message-length: true
+    validate-reported-enterprise: true
+    verify-inbound-signature: true
+    require-certificate-binding: true
+    require-login: true
+    require-pkm-registration: true

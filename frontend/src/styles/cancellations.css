@@ -1,0 +1,244 @@
+/* ============================================================
+   撤销业务记录页样式（CancellationsPage 独立按需加载）
+   ============================================================ */
+
+.cancellation-detail-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cancellation-detail {
+  display: grid;
+  gap: 16px;
+}
+
+.cancellation-conversation {
+  display: grid;
+  gap: 10px;
+}
+
+.cancellation-conversation article {
+  padding: 12px 14px;
+  border: 1px solid #e1e8f2;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.cancellation-conversation strong,
+.cancellation-conversation small {
+  display: block;
+}
+
+.cancellation-conversation small {
+  margin-top: 4px;
+  color: #748297;
+  font-size: 11px;
+}
+
+/*
+ * 撤销业务列表沿用报文查询的单元格语言：报文号使用带边框的小方框，
+ * 票据包号使用票据查询的高亮色，状态变化用前后两枚状态胶囊表达。
+ */
+.cancellation-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 20px 10px;
+}
+
+.cancellation-panel .table-wrap {
+  max-height: calc(100vh - 430px);
+  min-height: 0;
+  overflow: auto;
+}
+
+.cancellation-panel .direction-column {
+  min-width: 155px;
+  max-width: 185px;
+}
+
+.cancellation-biz-cell {
+  min-width: 155px;
+  max-width: 195px;
+}
+
+.cancellation-biz-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cancellation-biz-cell small {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  color: #5f7285;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cancellation-status-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.cancellation-status-chip {
+  display: inline-flex;
+  padding: 3px 7px;
+  border: 1px solid #dbe5f0;
+  border-radius: 6px;
+  color: #3b546f;
+  background: #eef3f9;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cancellation-status-chip.success {
+  border-color: #bfe5d3;
+  color: #176849;
+  background: #e0f5ea;
+}
+
+.cancellation-status-chip.failure {
+  border-color: #f3cdc9;
+  color: #a12b29;
+  background: #fde8e7;
+}
+
+.cancellation-status-chip.warning {
+  border-color: #efdda4;
+  color: #805b11;
+  background: #fff1ca;
+}
+
+.cancellation-status-arrow {
+  color: #66788a;
+  font-weight: 700;
+}
+
+.cancellation-message-id {
+  display: inline-block;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.cancellation-reason-cell {
+  min-width: 185px;
+  max-width: 260px;
+  color: #33475b;
+}
+
+.cancellation-reason-cell.is-rejected .cancellation-reason-text {
+  color: #8a2f2c;
+}
+
+.cancellation-reason-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.45;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.cancellation-reason-raw {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: #5f7285;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cancellation-summary-card {
+  margin-bottom: 16px;
+  padding: 13px 14px;
+  border: 1px solid #d7e2ef;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.cancellation-summary-card.tone-success {
+  border-color: #c2e3d4;
+  background: #f6fcf9;
+}
+
+.cancellation-summary-card.tone-failure {
+  border-color: #efc8c4;
+  background: #fff8f7;
+}
+
+.cancellation-summary-card.tone-warning {
+  border-color: #eddba8;
+  background: #fffcf3;
+}
+
+.cancellation-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cancellation-summary-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.cancellation-summary-title strong {
+  color: #16293d;
+  font-size: calc(13.5px + var(--font-size-offset, 0px));
+}
+
+.cancellation-summary-reason {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(196, 211, 228, 0.7);
+}
+
+.cancellation-summary-reason p {
+  margin: 0;
+  color: #2f4256;
+  font-size: calc(12.5px + var(--font-size-offset, 0px));
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.cancellation-summary-card.tone-failure .cancellation-summary-reason p {
+  color: #8a2f2c;
+  font-weight: 600;
+}
+
+.cancellation-reason-code {
+  display: inline-flex;
+  padding: 2px 7px;
+  border: 1px solid #d5e0ec;
+  border-radius: 6px;
+  background: #f4f7fb;
+  color: #52647a;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+}
+
+.cancellation-summary-meta {
+  margin: 0;
+}

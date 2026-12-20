@@ -1,0 +1,41 @@
+spring:
+  datasource:
+    # 数据库地址、端口、账号、密码、模式统一在 simulator.database 下配置；
+    # 如驱动需要额外 JDBC 参数，可在外部 config 中整体覆盖本 url。
+    # columnNameUpperCase=lower：结果集列标签强制小写，保护 resultType="map" 的 key
+    # clobAsString=1：CLOB/TEXT 列 getString 直接返回字符串
+    url: jdbc:dm://${simulator.database.host}:${simulator.database.port}?columnNameUpperCase=lower&clobAsString=1
+    driver-class-name: ${DB_DRIVER:dm.jdbc.driver.DmDriver}
+    username: ${simulator.database.username}
+    password: ${simulator.database.password}
+    hikari:
+      # 内网达梦多实例/多系统共享时默认收敛主池至 12（配合 SequenceAllocator 独立小池上限 2，单实例硬上限 14）；
+      # 若高并发压测且达梦 MAX_SESSIONS / SESS_PER_USER 宽裕，可通过 DB_POOL_SIZE 或外部配置调大。
+      maximum-pool-size: ${DB_POOL_SIZE:12}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      idle-timeout: ${DB_IDLE_TIMEOUT_MS:120000}
+      max-lifetime: ${DB_MAX_LIFETIME_MS:600000}
+      keepalive-time: ${DB_KEEPALIVE_TIME_MS:60000}
+      leak-detection-threshold: ${DB_LEAK_DETECTION_MS:30000}
+      # DM8 模式与用户绑定；连接后显式切到目标模式，避免依赖账号默认模式
+      connection-init-sql: SET SCHEMA ${simulator.database.schema}
+  flyway:
+    # Flyway 8.5.13 社区版不识别 DM DBMS，DM8 统一使用手工基线
+    enabled: false
+    locations: classpath:db/migration
+    schemas: ${simulator.database.schema}
+
+mybatis:
+  configuration:
+    # DM 旧驱动对 Types.NULL 绑定可空列存在失败记录，DM profile 统一用 VARCHAR 兜底
+    jdbc-type-for-null: VARCHAR
+
+simulator:
+  database:
+    vendor: dameng
+    # 地址、端口、账号、密码、模式都可配置；环境变量 DB_HOST/DB_PORT/DB_USERNAME/DB_PASSWORD/DB_SCHEMA 可覆盖
+    host: ${DB_HOST:127.0.0.1}
+    port: ${DB_PORT:5236}
+    username: ${DB_USERNAME:TMSDB}
+    password: ${DB_PASSWORD:CHANGE_ME}
+    schema: ${DB_SCHEMA:TMSDB}

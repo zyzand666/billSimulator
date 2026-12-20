@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:element name="Document">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="MainBody"/>
+				 <xs:element name="PtcptSgntr" type="Signature"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+ 
+    <!--报文体-->	
+	<xs:element name="MainBody">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="MsgId"/>
+				<xs:element ref="RqInf"/>
+				<xs:element ref="ExtInfs" minOccurs="0" maxOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="MsgId">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Id" type="Max35NumericText"/>
+				<xs:element name="CreDtTm" type="ISODateTime"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="RqInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="PymntId" type="Max20AlphaNumericText"/>
+				<xs:element name="FnclInstsTp" type="TrgtCode" minOccurs="1" maxOccurs="1"/>
+				<xs:element name="LauchTp" type="LauchTpCode"/>
+				<xs:element ref="OrdrInf"/>
+				<xs:element ref="Endrsr"/>
+				<xs:element ref="Endrsee"/>
+				<xs:element ref="DrftList"/>
+				<xs:element name="Rmrk" type="Max256Text" minOccurs="0" maxOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="OrdrInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="PltfrmId" type="Max6NumericText"/>
+				<xs:element name="OrdrId" type="Max35AlphaNumericText"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="Endrsr">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="EntrprsNm" type="Max60Text" />
+				<xs:element name="SocCode" type="MaxMin18AlphaNumericText" />
+				<xs:element name="AppBrId" type="MaxMin6NumericText" />
+				<xs:element name="OpenBrId" type="MaxMin9NumericText" />
+				<xs:element name="Acct" type="Max32AlphaNumericSymbolText" />
+				<xs:element name="AcctName" type="Max150Text" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="Endrsee">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="EntrprsNm" type="Max60Text" />
+				<xs:element name="SocCode" type="MaxMin18AlphaNumericText" />
+				<xs:element name="AppBrId" type="MaxMin6NumericText"/>
+				<xs:element name="OpenBrId" type="MaxMin9NumericText" />
+				<xs:element name="Acct" type="Max32AlphaNumericSymbolText" />
+				<xs:element name="AcctName" type="Max150Text" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="DrftList">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="DrftListInf" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="DrftListInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="DraftBasicInf"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="DraftBasicInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="BpNo" type="MaxMin30NumericText" />
+				<xs:element name="CdRange" type="Max25Text" />
+				<xs:element name="BpAmt" type="CurrencyAndAmount" />
+				<xs:element name="StdAmt" type="CurrencyAndAmount" minOccurs="0" maxOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>	
+	
+	<xs:element name="ExtInfs">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ExtInf"  minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="ExtInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Name" type="Max150Text"/>
+				<xs:element name="Value"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:complexType name="CurrencyAndAmount">
+		<xs:simpleContent>
+			<xs:extension base="CurrencyAndAmount_SimpleType">
+				<xs:attribute name="Ccy" type="CurrencyCode" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<xs:simpleType name="CurrencyCode">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="CNY"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="CurrencyAndAmount_SimpleType">
+		<xs:restriction base="xs:decimal">
+			<!-- <xs:pattern value="(\d{1,13})|(\d{1,13}\.)|(\d{1,12}\.\d{0,1})|(\d{1,11}\.\d{0,2})|(\.\d{1,2})"/> -->
+			<xs:pattern value="(\d{1,16})|(\d{1,16}\.\d{1,2})"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max20Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="20"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max25Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="25"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max20Text1">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="20"/>
+			<xs:pattern value="[-0-9]{1,20}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max60Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="60"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max128Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="128"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="MaxMin128Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="128"/>
+			<xs:maxLength value="128"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max150Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="150"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max256Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="256"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max500Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="500"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="MaxMin6NumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="6"/>
+			<xs:maxLength value="6"/>
+			<xs:pattern value="[0-9]{1,6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	   <xs:simpleType name="Signature">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="2000"/>
+        </xs:restriction>
+    </xs:simpleType>
+	
+
+	<xs:simpleType name="MaxMin9NumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="9"/>
+			<xs:maxLength value="9"/>
+			<xs:pattern value="[0-9]{9,9}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="MaxMin30NumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="30"/>
+			<xs:maxLength value="30"/>
+			<xs:pattern value="[0-9]{30,30}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max35NumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="35"/>
+			<xs:pattern value="[0-9]{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max20AlphaNumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="20"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,20}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Max32AlphaNumericSymbolText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="32"/>
+			<xs:pattern value="[a-zA-Z0-9\-]{1,32}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="LauchTpCode">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="LT01"/>
+			<xs:enumeration value="LT02"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="ISODateTime">
+		<xs:restriction base="xs:dateTime"/>
+	</xs:simpleType>
+	
+	<xs:simpleType name="MaxMin18AlphaNumericText">
+		<xs:restriction base="xs:string">
+		  <xs:minLength value="18"/>
+		  <xs:maxLength value="18"/>
+		  <xs:pattern value="[a-zA-Z0-9]{1,18}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max6NumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="6"/>
+			<xs:pattern value="[0-9]{1,6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max35AlphaNumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="35"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TrgtCode">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="TG01"/>
+			<xs:enumeration value="TG02"/>
+			<xs:enumeration value="TG03"/>
+			<xs:enumeration value="TG04"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

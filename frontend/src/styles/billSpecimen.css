@@ -1,0 +1,585 @@
+/* ============================================================
+   CPES 新一代电子商业汇票正背面标准票样弹窗
+   ============================================================ */
+.bill-specimen-back-stamp {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1.5px solid #b91c1c;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.bill-specimen-layer {
+  z-index: 160;
+  padding: 18px;
+}
+
+.dialog-card.bill-specimen-dialog {
+  width: min(1160px, 96vw);
+  max-height: calc(100vh - 36px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: #f4f7fb;
+}
+
+.bill-specimen-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #dce5f0;
+  background: #ffffff;
+}
+
+.bill-specimen-toolbar-title h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: calc(15px + var(--font-size-offset, 0px));
+  color: #162e49;
+}
+
+.bill-specimen-toolbar-code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #edf4fc;
+  color: #1d5791;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+  font-weight: 600;
+}
+
+.bill-specimen-toolbar-title p {
+  margin: 3px 0 0;
+  color: #5f7285;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+}
+
+.bill-specimen-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bill-specimen-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid #d5e1ee;
+  border-radius: 8px;
+  background: #f0f5fb;
+}
+
+.bill-specimen-seg button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #4f647a;
+  font-family: inherit;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  cursor: pointer;
+}
+
+.bill-specimen-seg button.active {
+  background: #ffffff;
+  color: #1c5b99;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(21, 45, 74, 0.12);
+}
+
+.bill-specimen-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #52667a;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+}
+
+.bill-specimen-role select {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #cfdceb;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #1f3650;
+  font-family: inherit;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+}
+
+.bill-specimen-spec-btn.is-active {
+  border-color: #2f7cc4;
+  background: #e9f3fe;
+  color: #1a5896;
+  font-weight: 700;
+}
+
+.bill-specimen-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 18px;
+  border-bottom: 1px solid #e1e9f3;
+  background: #f9fbfe;
+  color: #495d72;
+  font-size: calc(11.5px + var(--font-size-offset, 0px));
+}
+
+.bill-specimen-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bill-specimen-swatch {
+  display: inline-block;
+  width: 34px;
+  height: 13px;
+  border-radius: 3px;
+}
+
+.bill-specimen-swatch.swatch-bank {
+  border: 1px solid #6b8cae;
+  background: linear-gradient(90deg, #d2e7f7 0%, #fdf4e7 50%, #d2e7f7 100%);
+}
+
+.bill-specimen-swatch.swatch-corp {
+  border: 1px solid #a17490;
+  background: linear-gradient(90deg, #efd4e7 0%, #fdf3cd 50%, #efd4e7 100%);
+}
+
+.bill-specimen-legend-note {
+  color: #5f7285;
+}
+
+.bill-specimen-stage {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bill-specimen-sheet {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px;
+  border: 1.5px solid #4b5563;
+  border-radius: 8px;
+  color: #151a22;
+  font-family: "SimSun", "Songti SC", "STSong", "NSimSun", serif;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55) inset,
+    0 8px 24px rgba(15, 27, 44, 0.1);
+}
+
+.bill-specimen-sheet.theme-bank {
+  border-color: #4f6f8f;
+  background-color: #eef5fb;
+  background-image: linear-gradient(
+    90deg,
+    #d2e7f7 0%,
+    #e3f1fb 19%,
+    #f6f2ea 36%,
+    #fdf4e7 50%,
+    #f6f2ea 64%,
+    #e3f1fb 81%,
+    #d2e7f7 100%
+  );
+}
+
+.bill-specimen-sheet.theme-corp {
+  border-color: #8c637c;
+  background-color: #f8ecf3;
+  background-image: linear-gradient(
+    90deg,
+    #efd4e7 0%,
+    #f5e1ee 19%,
+    #faefd6 36%,
+    #fdf3cd 50%,
+    #faefd6 64%,
+    #f5e1ee 81%,
+    #efd4e7 100%
+  );
+}
+
+.bill-specimen-guilloche {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2364748b' stroke-width='0.6' stroke-opacity='0.24'%3E%3Cpolygon points='48,10 82,70 14,70'/%3E%3Cpolygon points='48,86 82,26 14,26'/%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Ccircle cx='48' cy='48' r='11'/%3E%3Cpath d='M0,48 Q24,34 48,48 T96,48'/%3E%3Cpath d='M0,48 Q24,62 48,48 T96,48'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+.bill-specimen-sheet.theme-corp .bill-specimen-guilloche {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%238c5a74' stroke-width='0.6' stroke-opacity='0.24'%3E%3Cpolygon points='48,10 82,70 14,70'/%3E%3Cpolygon points='48,86 82,26 14,26'/%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Ccircle cx='48' cy='48' r='11'/%3E%3Cpath d='M0,48 Q24,34 48,48 T96,48'/%3E%3Cpath d='M0,48 Q24,62 48,48 T96,48'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.bill-specimen-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: 12px;
+  color: rgba(45, 55, 72, 0.045);
+  transform: rotate(-16deg);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.bill-specimen-head,
+.bill-specimen-back-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+}
+
+.bill-specimen-back-head {
+  align-items: center;
+  border-bottom: 1px solid rgba(75, 85, 99, 0.35);
+}
+
+.bill-specimen-head-left {
+  font-size: 12px;
+  color: #374151;
+  display: grid;
+  gap: 3px;
+}
+
+.bill-specimen-emblem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #1e3a5f;
+}
+
+.bill-specimen-emblem-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #1e3a5f;
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.bill-specimen-head-center {
+  flex: 1 1 240px;
+  text-align: center;
+}
+
+.bill-specimen-head-center h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.bill-specimen-head-subtitle {
+  margin-top: 3px;
+  color: #4b5563;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.bill-specimen-head-right,
+.bill-specimen-back-meta {
+  text-align: right;
+  font-size: 12px;
+  display: grid;
+  gap: 2px;
+}
+
+.bill-specimen-status {
+  color: #b82c2c;
+}
+
+.bill-specimen-subtag {
+  color: #4b5563;
+  font-size: 11px;
+}
+
+.bill-specimen-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.bill-specimen-strip-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.bill-specimen-sep {
+  margin: 0 8px;
+  color: #6b7280;
+}
+
+.bill-specimen-pkgno {
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  color: #111827;
+}
+
+.bill-specimen-grid {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: transparent;
+}
+
+.bill-specimen-grid th,
+.bill-specimen-grid td {
+  border: 1px solid #374151;
+  padding: 6px 8px;
+  vertical-align: middle;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #111827;
+  background: transparent;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+body[data-density="compact"] .bill-specimen-grid th,
+body[data-density="compact"] .bill-specimen-grid td {
+  padding: 6px 8px;
+}
+
+.bill-specimen-grid th {
+  position: static;
+  top: auto;
+  z-index: auto;
+  font-weight: 400;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.14);
+  color: #1f2937;
+}
+
+.bill-specimen-grid tbody tr {
+  cursor: default;
+}
+
+.bill-specimen-grid tbody tr:hover,
+.bill-specimen-grid tbody tr.selected {
+  background: transparent;
+}
+
+.bill-specimen-grid .group-head {
+  writing-mode: vertical-rl;
+  letter-spacing: 4px;
+  font-weight: 400;
+  text-align: center;
+  padding: 6px 4px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.bill-specimen-grid td.bill-specimen-cell-small {
+  font-size: 12px;
+}
+
+.bill-specimen-muted {
+  color: #4b5563;
+  font-size: 11.5px;
+}
+
+.bill-specimen-muted.italic {
+  font-style: italic;
+}
+
+.bill-specimen-danger {
+  color: #b82c2c;
+}
+
+.bill-specimen-amount-cn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bill-specimen-amount-cn strong {
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+}
+
+.bill-specimen-grid td.bill-specimen-digits-td {
+  padding: 0;
+}
+
+.bill-specimen-digits {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.bill-specimen-digit {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  border-right: 1px solid rgba(55, 65, 81, 0.65);
+}
+
+.bill-specimen-digit:last-child {
+  border-right: 0;
+}
+
+.bill-specimen-digit-unit {
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(55, 65, 81, 0.65);
+  background: rgba(255, 255, 255, 0.14);
+  color: #1f2937;
+  font-size: 11px;
+}
+
+.bill-specimen-digit.is-dec .bill-specimen-digit-unit {
+  color: #991b1b;
+}
+
+.bill-specimen-digit-val {
+  padding: 4px 0;
+  font-family: "Consolas", "SimSun", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.bill-specimen-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 5px;
+  padding: 0 6px;
+  border: 1.8px solid #b82c2c;
+  border-radius: 3px;
+  background: rgba(184, 44, 44, 0.06);
+  color: #b82c2c;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transform: rotate(-1.5deg);
+}
+
+.bill-specimen-attach {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(75, 85, 99, 0.48);
+}
+
+.bill-specimen-attach-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #1f2937;
+}
+
+.bill-specimen-back-empty {
+  position: relative;
+  z-index: 1;
+  padding: 34px 16px;
+  border: 1px dashed rgba(55, 65, 81, 0.5);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  color: #4b5563;
+  text-align: center;
+  font-size: 13px;
+}
+
+.bill-specimen-history-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bill-specimen-back-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(75, 85, 99, 0.42);
+  color: #4b5563;
+  font-size: 11px;
+}
+
+.bill-specimen-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  padding: 0 5px;
+  border: 1px solid #a9cef5;
+  border-radius: 4px;
+  background: #e6f1fe;
+  color: #15539e;
+  font-family: "Segoe UI", "Consolas", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-style: normal;
+  vertical-align: middle;
+}
+
+.bill-specimen-dialog.hide-specs .bill-specimen-tag {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .bill-specimen-sheet {
+    padding: 14px;
+  }
+
+  .bill-specimen-grid {
+    display: block;
+    overflow-x: auto;
+  }
+}

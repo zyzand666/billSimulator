@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.SecurityKeyMapper">
+
+    <resultMap id="securityKeyMap"
+               type="com.finance.billsim.domain.SecurityKeyRecord">
+        <id property="id" column="id"/>
+        <result property="memberId" column="member_id"/>
+        <result property="keyType" column="key_type"/>
+        <result property="keyVersion" column="key_version"/>
+        <result property="keyValue" column="key_value"/>
+        <result property="keyStatus" column="key_status"/>
+        <result property="sourceMessageId" column="source_message_id"/>
+        <result property="requestMessageId" column="request_message_id"/>
+        <result property="responseMessageId" column="response_message_id"/>
+        <result property="requestMessageInstanceId" column="request_message_instance_id"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="pkm002MessageId" column="pkm002_message_id"/>
+        <result property="pkm002MessageInstanceId" column="pkm002_message_instance_id"/>
+        <result property="linkedMessageId" column="linked_message_id"/>
+        <result property="linkedMessageCode" column="linked_message_code"/>
+        <result property="linkedMessageInstanceId" column="linked_message_instance_id"/>
+        <result property="sourceMessageInstanceId" column="source_message_instance_id"/>
+        <result property="channelName" column="channel_name"/>
+        <result property="registeredAt" column="registered_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="securityKeySelectColumns">
+        k.*,
+        c.channel_name,
+        req.id AS request_message_instance_id,
+        COALESCE(resp_direct.id, resp_fallback.id) AS response_message_instance_id,
+        resp_fallback.message_id AS pkm002_message_id,
+        resp_fallback.id AS pkm002_message_instance_id,
+        CASE WHEN k.key_type = 'SYSTEM_DELIVERY'
+             THEN COALESCE(resp_direct.message_id, resp_fallback.message_id, req.message_id)
+             ELSE COALESCE(req.message_id, resp_direct.message_id, resp_fallback.message_id)
+        END AS linked_message_id,
+        CASE WHEN k.key_type = 'SYSTEM_DELIVERY'
+             THEN COALESCE(resp_direct.message_code, resp_fallback.message_code, req.message_code)
+             ELSE COALESCE(req.message_code, resp_direct.message_code, resp_fallback.message_code)
+        END AS linked_message_code,
+        CASE WHEN k.key_type = 'SYSTEM_DELIVERY'
+             THEN COALESCE(resp_direct.id, resp_fallback.id, req.id)
+             ELSE COALESCE(req.id, resp_direct.id, resp_fallback.id)
+        END AS linked_message_instance_id,
+        COALESCE(resp_direct.id, resp_fallback.id, req.id) AS source_message_instance_id
+    </sql>
+
+    <sql id="securityKeyFromJoin">
+        FROM sim_security_key k
+        LEFT JOIN sim_business_channel c ON c.channel_code = k.member_id
+        LEFT JOIN sim_message req
+               ON req.message_id = COALESCE(k.request_message_id, k.source_message_id)
+        LEFT JOIN sim_message resp_direct
+               ON resp_direct.message_id = k.response_message_id
+        LEFT JOIN (
+            SELECT r.original_message_id, MAX(r.id) AS max_id
+            FROM sim_message r
+            WHERE r.message_code = 'PKM.002.001'
+              AND r.original_message_id IS NOT NULL
+            GROUP BY r.original_message_id
+        ) resp_fallback_idx
+               ON resp_fallback_idx.original_message_id = COALESCE(k.request_message_id, k.source_message_id)
+        LEFT JOIN sim_message resp_fallback
+               ON resp_fallback.id = resp_fallback_idx.max_id
+    </sql>
+
+    <select id="findAll" resultMap="securityKeyMap">
+        SELECT <include refid="securityKeySelectColumns"/>
+        <include refid="securityKeyFromJoin"/>
+        ORDER BY k.member_id, k.key_type, k.key_version DESC
+    </select>
+
+    <select id="findByMemberAndType" resultMap="securityKeyMap">
+        SELECT <include refid="securityKeySelectColumns"/>
+        <include refid="securityKeyFromJoin"/>
+        WHERE k.member_id = #{memberId}
+          AND k.key_type = #{keyType}
+        ORDER BY k.key_version DESC
+    </select>
+
+    <select id="findActive" resultMap="securityKeyMap">
+        SELECT k.*,
+               NULL AS channel_name,
+               NULL AS request_message_instance_id,
+               NULL AS response_message_instance_id,
+               NULL AS pkm002_message_id,
+               NULL AS pkm002_message_instance_id,
+               NULL AS linked_message_id,
+               NULL AS linked_message_code,
+               NULL AS linked_message_instance_id,
+               NULL AS source_message_instance_id
+        FROM sim_security_key k
+        WHERE k.member_id = #{memberId}
+          AND k.key_type = #{keyType}
+          AND k.key_status = 'ACTIVE'
+        ORDER BY k.key_version DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findMaxVersion" resultType="java.lang.Integer">
+        SELECT COALESCE(MAX(key_version), 0)
+        FROM sim_security_key
+        WHERE member_id = #{memberId}
+          AND key_type = #{keyType}
+    </select>
+
+    <insert id="insert"
+            parameterType="com.finance.billsim.domain.SecurityKeyRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_security_key (
+            member_id, key_type, key_version, key_value, key_status,
+            source_message_id, request_message_id, response_message_id,
+            registered_at, created_at, updated_at
+        ) VALUES (
+            #{memberId}, #{keyType}, #{keyVersion}, #{keyValue}, #{keyStatus},
+            #{requestMessageId}, #{requestMessageId}, #{responseMessageId},
+            #{registeredAt}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="archiveActive">
+        UPDATE sim_security_key
+        SET key_status = 'ARCHIVED',
+            updated_at = CURRENT_TIMESTAMP
+        WHERE member_id = #{memberId}
+          AND key_type = #{keyType}
+          AND key_status = 'ACTIVE'
+    </update>
+
+    <update id="updateDelivery">
+        UPDATE sim_security_key
+        SET source_message_id = #{requestMessageId},
+            request_message_id = #{requestMessageId},
+            response_message_id = #{responseMessageId},
+            registered_at = #{registeredAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateResponseOnly">
+        UPDATE sim_security_key
+        SET response_message_id = #{responseMessageId},
+            registered_at = #{registeredAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findActiveMemberIdsByType" resultType="java.lang.String">
+        SELECT DISTINCT member_id
+        FROM sim_security_key
+        WHERE key_type = #{keyType}
+          AND key_status = 'ACTIVE'
+        ORDER BY member_id
+    </select>
+
+</mapper>

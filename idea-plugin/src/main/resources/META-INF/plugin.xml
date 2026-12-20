@@ -1,0 +1,177 @@
+<idea-plugin>
+    <id>com.finance.cpes.companion</id>
+    <name>CPES Companion</name>
+    <vendor>CPES Bill Simulator Team</vendor>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+    <depends>com.intellij.modules.xml</depends>
+    <!-- IDEA 2026.3+ 将 JCEF 拆分为独立内置插件；声明为 optional 即可同时兼容 2022.1~2025.x（核心自带）与 2026.x -->
+    <depends optional="true" config-file="cpes-jcef.xml">com.intellij.modules.jcef</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- F-15 配置持久化与设置页 -->
+        <applicationService serviceImplementation="com.finance.cpes.companion.config.CpesGlobalEnvironmentsState"/>
+        <projectService serviceImplementation="com.finance.cpes.companion.config.CpesCompanionSettings"/>
+        <projectService serviceImplementation="com.finance.cpes.companion.dictionary.CpesDictionaryService"/>
+        <projectService serviceImplementation="com.finance.cpes.companion.dictionary.CpesOnboardingCacheService"/>
+        <projectService serviceImplementation="com.finance.cpes.companion.client.SimulatorHttpClient"/>
+        <projectService serviceImplementation="com.finance.cpes.companion.notify.CpesSseEventService"/>
+        <projectService serviceImplementation="com.finance.cpes.companion.toolwindow.CpesToolWindowService"/>
+
+        <projectConfigurable
+            parentId="tools"
+            instance="com.finance.cpes.companion.config.CpesCompanionConfigurable"
+            id="com.finance.cpes.companion.settings"
+            displayName="CPES Companion"/>
+
+        <postStartupActivity implementation="com.finance.cpes.companion.config.CpesProjectStartupActivity"/>
+
+        <!-- F-01 & F-16 行内中文翻译（默认 Java + XML，受状态栏一键显隐控制） -->
+        <codeInsight.inlayProvider
+            language="JAVA"
+            implementationClass="com.finance.cpes.companion.editor.CpesJavaInlayHintsProvider"/>
+        <codeInsight.inlayProvider
+            language="XML"
+            implementationClass="com.finance.cpes.companion.editor.CpesXmlInlayHintsProvider"/>
+
+        <!-- F-01 & F-16 Ctrl+Q 悬停文档（覆盖 Java / XML / 通用文本） -->
+        <lang.documentationProvider
+            language="JAVA"
+            implementationClass="com.finance.cpes.companion.editor.CpesDocumentationProvider"
+            order="first"/>
+        <lang.documentationProvider
+            language="XML"
+            implementationClass="com.finance.cpes.companion.editor.CpesDocumentationProvider"
+            order="first"/>
+        <documentationProvider
+            implementation="com.finance.cpes.companion.editor.CpesDocumentationProvider"
+            order="last"/>
+
+        <!-- F-01 CPES 码值与报文号补全 -->
+        <completion.contributor
+            language="JAVA"
+            implementationClass="com.finance.cpes.companion.editor.CpesCompletionContributor"/>
+        <completion.contributor
+            language="XML"
+            implementationClass="com.finance.cpes.companion.editor.CpesCompletionContributor"/>
+
+        <!-- F-02 代码行号旁 ⚡ 小闪电触发器（类/方法内按报文号去重） -->
+        <codeInsight.lineMarkerProvider
+            language="JAVA"
+            implementationClass="com.finance.cpes.companion.editor.CpesJavaLineMarkerProvider"/>
+        <codeInsight.lineMarkerProvider
+            language="XML"
+            implementationClass="com.finance.cpes.companion.editor.CpesXmlLineMarkerProvider"/>
+
+        <!-- F-02 / F-03 Alt+Enter 意图操作 -->
+        <intentionAction>
+            <language>JAVA</language>
+            <className>com.finance.cpes.companion.editor.CpesMessageIntentionAction</className>
+            <category>CPES Companion</category>
+        </intentionAction>
+        <intentionAction>
+            <language>XML</language>
+            <className>com.finance.cpes.companion.editor.CpesMessageIntentionAction</className>
+            <category>CPES Companion</category>
+        </intentionAction>
+
+        <!-- F-04 Console 日志票号 / MsgId / 错误码超链接 -->
+        <consoleFilterProvider implementation="com.finance.cpes.companion.console.CpesConsoleFilterProvider"/>
+
+        <!-- F-18 双击 Shift 全局直查仿真器 -->
+        <searchEverywhereContributor implementation="com.finance.cpes.companion.search.CpesSearchEverywhereContributorFactory"/>
+
+        <!-- 右侧精简 CPES ToolWindow（透视 / 体检 / 场景工厂与调期） -->
+        <toolWindow
+            id="CPES"
+            anchor="right"
+            factoryClass="com.finance.cpes.companion.toolwindow.CpesToolWindowFactory"
+            icon="/icons/cpesToolWindow.svg"/>
+
+        <!-- 底部状态栏常驻业务日 + 行内翻译一键显隐开关 -->
+        <statusBarWidgetFactory
+            id="CpesBusinessDateWidget"
+            implementation="com.finance.cpes.companion.config.CpesBusinessDateWidgetFactory"/>
+        <statusBarWidgetFactory
+            id="CpesHintsToggleWidget"
+            implementation="com.finance.cpes.companion.config.CpesHintsToggleWidgetFactory"/>
+
+        <!-- F-12 防背刺通知组 -->
+        <notificationGroup id="CPES Companion" displayType="BALLOON" isLogByDefault="true"/>
+    </extensions>
+
+    <actions>
+        <!-- F-03 编辑器右键无状态 XSD 预检 & 191B 头体检 -->
+        <action
+            id="com.finance.cpes.companion.PrecheckXmlAction"
+            class="com.finance.cpes.companion.editor.CpesPrecheckXmlAction"
+            text="CPES: 实时 XSD 预检 &amp; 191B 报头体检"
+            description="将选中文本或当前 XML 发送至仿真器执行无状态 XSD 与 191B 报头体检（不落库，支持点击行列跳转与官方样例 Diff）"
+            icon="AllIcons.Actions.Checked">
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+        </action>
+
+        <!-- Batch 3 编辑器右键：一键封 191B 报头真发入站 -->
+        <action
+            id="com.finance.cpes.companion.SendInboundXmlAction"
+            class="com.finance.cpes.companion.editor.CpesSendInboundXmlAction"
+            text="CPES: 封 191B 报头并真发入站 (/exchange/inbound)"
+            description="自动清洗 BOM/缩进、刷新营业日 MsgId、重算 UTF-8 长度与 SHA-256 并发送到仿真器入站接口"
+            icon="AllIcons.Actions.Execute">
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="com.finance.cpes.companion.PrecheckXmlAction"/>
+        </action>
+
+        <!-- Batch 2 编辑器右键：离线拆解 191B 传输报文 -->
+        <action
+            id="com.finance.cpes.companion.Parse191HeaderEditorAction"
+            class="com.finance.cpes.companion.editor.CpesParse191HeaderEditorAction"
+            text="CPES: 拆解 191B 传输报文（12 段报头校验）"
+            description="将选中文本或当前文件中的 191 字节传输报文拆解为 12 段结构化校验表与格式化 XML"
+            icon="AllIcons.Actions.Preview">
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="com.finance.cpes.companion.SendInboundXmlAction"/>
+        </action>
+
+        <!-- F-01/F-16 行内翻译一键显隐快捷键 -->
+        <action
+            id="com.finance.cpes.companion.ToggleHintsAction"
+            class="com.finance.cpes.companion.editor.CpesToggleHintsAction"
+            text="CPES: 切换行内中文翻译显隐"
+            description="一键开启或隐藏 CPES 码值/报文号/XML 标签行内中文提示">
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift C"/>
+        </action>
+
+        <!-- F-05 / Batch 2 Debug 变量/业务对象右键透视仿真器实时票据或 33 位 MsgId -->
+        <action
+            id="com.finance.cpes.companion.DebugInspectBillAction"
+            class="com.finance.cpes.companion.debug.CpesDebugInspectBillAction"
+            text="CPES: 透视实时票据 / 报文（30位票号 / 33位MsgId）"
+            description="自动识别 String 或业务对象内部的 30 位票号与 33 位 MsgId，实时查询仿真器票据主档或实景因果泳道"
+            icon="AllIcons.Actions.Preview">
+            <add-to-group group-id="XDebugger.ValueGroup" anchor="first"/>
+            <add-to-group group-id="XDebugger.Inspect.Tree.Popup" anchor="first"/>
+        </action>
+
+        <!-- F-03 Debug 变量右键预检 XML -->
+        <action
+            id="com.finance.cpes.companion.DebugPrecheckXmlAction"
+            class="com.finance.cpes.companion.debug.CpesDebugPrecheckXmlAction"
+            text="CPES: 预检变量 XML（XSD &amp; 191B）"
+            description="将 Debug 变量中的 XML 或 191B 报文发往仿真器做无状态 XSD 体检"
+            icon="AllIcons.Actions.Checked">
+            <add-to-group group-id="XDebugger.ValueGroup" anchor="after" relative-to-action="com.finance.cpes.companion.DebugInspectBillAction"/>
+            <add-to-group group-id="XDebugger.Inspect.Tree.Popup" anchor="after" relative-to-action="com.finance.cpes.companion.DebugInspectBillAction"/>
+        </action>
+
+        <!-- Batch 2 Debug 变量右键拆解 191B 报文 -->
+        <action
+            id="com.finance.cpes.companion.DebugParse191HeaderAction"
+            class="com.finance.cpes.companion.debug.CpesDebugParse191HeaderAction"
+            text="CPES: 拆解 191B 传输报文（String / byte[]）"
+            description="将 Debug 变量中的 String 或 byte[] 形态 191B 传输报文拆解为 12 段校验表与格式化 XML"
+            icon="AllIcons.Actions.Find">
+            <add-to-group group-id="XDebugger.ValueGroup" anchor="after" relative-to-action="com.finance.cpes.companion.DebugPrecheckXmlAction"/>
+            <add-to-group group-id="XDebugger.Inspect.Tree.Popup" anchor="after" relative-to-action="com.finance.cpes.companion.DebugPrecheckXmlAction"/>
+        </action>
+    </actions>
+</idea-plugin>

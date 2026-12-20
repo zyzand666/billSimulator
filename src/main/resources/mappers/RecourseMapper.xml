@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.RecourseMapper">
+
+    <insert id="insertRecourse"
+            parameterType="com.finance.billsim.domain.RecourseRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_recourse (
+            business_case_id, application_message_instance_id, bill_id,
+            package_no, subrange, recourse_amount, standard_amount,
+            recourse_type, recourser_channel_code, recourser_participant_code,
+            recourser_identifier, recoursee_channel_code,
+            recoursee_participant_code, recoursee_identifier,
+            previous_recourse_id, original_bill_status,
+            original_circulation_flag, recourse_status, version_no,
+            created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{billId},
+            #{packageNo}, #{subrange}, #{recourseAmount}, #{standardAmount},
+            #{recourseType}, #{recourserChannelCode},
+            #{recourserParticipantCode}, #{recourserIdentifier},
+            #{recourseeChannelCode}, #{recourseeParticipantCode},
+            #{recourseeIdentifier}, #{previousRecourseId},
+            #{originalBillStatus}, #{originalCirculationFlag},
+            #{recourseStatus}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findRecourseByApplicationMessageInstanceId"
+            resultType="com.finance.billsim.domain.RecourseRecord">
+        SELECT * FROM sim_recourse
+        WHERE application_message_instance_id = #{applicationMessageInstanceId}
+    </select>
+
+    <select id="findRecourseById"
+            resultType="com.finance.billsim.domain.RecourseRecord">
+        SELECT * FROM sim_recourse WHERE id = #{id}
+    </select>
+
+    <update id="updateRecourseStatus">
+        UPDATE sim_recourse
+        SET recourse_status = #{recourseStatus},
+            response_message_instance_id =
+                COALESCE(#{responseMessageInstanceId}, response_message_instance_id),
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertResponsibility"
+            parameterType="com.finance.billsim.domain.RecourseResponsibilityRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_recourse_responsibility (
+            recourse_id, bill_id, chain_level, party_role, channel_code,
+            participant_code, subject_identifier, liability_status,
+            settled_amount, created_at, updated_at
+        ) VALUES (
+            #{recourseId}, #{billId}, #{chainLevel}, #{partyRole},
+            #{channelCode}, #{participantCode}, #{subjectIdentifier},
+            #{liabilityStatus}, #{settledAmount},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findResponsibilities"
+            resultType="com.finance.billsim.domain.RecourseResponsibilityRecord">
+        SELECT * FROM sim_recourse_responsibility
+        WHERE recourse_id = #{recourseId}
+        ORDER BY chain_level, id
+    </select>
+
+    <update id="updateResponsibilitySettlement">
+        UPDATE sim_recourse_responsibility
+        SET liability_status = #{liabilityStatus},
+            settled_amount = #{settledAmount},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE recourse_id = #{recourseId}
+          AND participant_code = #{participantCode}
+    </update>
+
+    <insert id="insertSettlement"
+            parameterType="com.finance.billsim.domain.RecourseSettlementRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_recourse_settlement (
+            business_case_id, application_message_instance_id, recourse_id,
+            bill_id, package_no, subrange, settlement_amount,
+            standard_amount, settlement_mode, clearing_type, business_date,
+            settlement_date, applicant_channel_code,
+            applicant_participant_code, applicant_identifier,
+            account_name, account_no, account_branch_id,
+            settlement_status, simulated_clearing_outcome,
+            version_no, created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{recourseId},
+            #{billId}, #{packageNo}, #{subrange}, #{settlementAmount},
+            #{standardAmount}, #{settlementMode}, #{clearingType},
+            #{businessDate}, #{settlementDate}, #{applicantChannelCode},
+            #{applicantParticipantCode}, #{applicantIdentifier},
+            #{accountName}, #{accountNo}, #{accountBranchId},
+            #{settlementStatus}, #{simulatedClearingOutcome},
+            0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findSettlementByApplicationMessageInstanceId"
+            resultType="com.finance.billsim.domain.RecourseSettlementRecord">
+        SELECT * FROM sim_recourse_settlement
+        WHERE application_message_instance_id = #{applicationMessageInstanceId}
+    </select>
+
+    <select id="findSettlementByBusinessCaseId"
+            resultType="com.finance.billsim.domain.RecourseSettlementRecord">
+        SELECT * FROM sim_recourse_settlement
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="updateSettlementDecision">
+        UPDATE sim_recourse_settlement
+        SET settlement_status = #{settlementStatus},
+            response_message_instance_id =
+                COALESCE(#{responseMessageInstanceId}, response_message_instance_id),
+            failure_code = #{failureCode},
+            failure_reason = #{failureReason},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateSettlementClearing">
+        UPDATE sim_recourse_settlement
+        SET settlement_status = #{settlementStatus},
+            clearing_message_instance_id = #{clearingMessageInstanceId},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findLatestSettledRecourseForApplicant"
+            resultType="com.finance.billsim.domain.RecourseRecord">
+        SELECT r.*
+        FROM sim_recourse r
+        JOIN sim_recourse_settlement s ON s.recourse_id = r.id
+        WHERE r.bill_id = #{billId}
+          AND s.applicant_participant_code = #{participantCode}
+          AND s.settlement_status IN ('COMPLETED', 'PARTIALLY_SETTLED')
+        ORDER BY s.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRecentRecourses"
+            resultType="com.finance.billsim.domain.RecourseRecord">
+        SELECT * FROM sim_recourse
+        ORDER BY id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findSettlementsByRecourseId"
+            resultType="com.finance.billsim.domain.RecourseSettlementRecord">
+        SELECT * FROM sim_recourse_settlement
+        WHERE recourse_id = #{recourseId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="findRecoursesForApplicant"
+            resultType="com.finance.billsim.domain.RecourseRecord">
+        SELECT * FROM sim_recourse
+        WHERE bill_id = #{billId}
+          AND recourser_participant_code = #{recourserParticipantCode}
+        ORDER BY id DESC
+    </select>
+
+</mapper>

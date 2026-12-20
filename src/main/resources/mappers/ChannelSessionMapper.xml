@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.ChannelSessionMapper">
+
+    <resultMap id="channelSessionMap" type="com.finance.billsim.domain.ChannelSessionRecord">
+        <id property="id" column="id"/>
+        <result property="channelCode" column="channel_code"/>
+        <result property="participantCode" column="participant_code"/>
+        <result property="sessionStatus" column="session_status"/>
+        <result property="lastAction" column="last_action"/>
+        <result property="lastRequestMessageId" column="last_request_message_id"/>
+        <result property="lastRequestInstanceId" column="last_request_instance_id"/>
+        <result property="lastRequestAt" column="last_request_at"/>
+        <result property="lastResponseMessageId" column="last_response_message_id"/>
+        <result property="lastResponseInstanceId" column="last_response_instance_id"/>
+        <result property="lastResponseCode" column="last_response_code"/>
+        <result property="lastResponseMessage" column="last_response_message"/>
+        <result property="loginAt" column="login_at"/>
+        <result property="logoutAt" column="logout_at"/>
+        <result property="forcedOutAt" column="forced_out_at"/>
+        <result property="systemDate" column="system_date"/>
+        <result property="systemStatus" column="system_status"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="channelSessionEventMap"
+               type="com.finance.billsim.domain.ChannelSessionEventRecord">
+        <id property="id" column="id"/>
+        <result property="channelCode" column="channel_code"/>
+        <result property="eventType" column="event_type"/>
+        <result property="actionType" column="action_type"/>
+        <result property="requestInstanceId" column="request_instance_id"/>
+        <result property="responseInstanceId" column="response_instance_id"/>
+        <result property="requestMessageId" column="request_message_id"/>
+        <result property="responseMessageId" column="response_message_id"/>
+        <result property="systemDate" column="system_date"/>
+        <result property="systemStatus" column="system_status"/>
+        <result property="reason" column="reason"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="findByChannel" resultMap="channelSessionMap">
+        SELECT id, channel_code, participant_code, session_status, last_action,
+               last_request_message_id, last_request_instance_id, last_request_at,
+               last_response_message_id, last_response_instance_id,
+               last_response_code, last_response_message,
+               login_at, logout_at, forced_out_at, system_date, system_status,
+               version_no, created_at, updated_at
+        FROM sim_channel_session
+        WHERE channel_code = #{channelCode}
+    </select>
+
+    <select id="lockByChannel" resultMap="channelSessionMap">
+        SELECT id, channel_code, participant_code, session_status, last_action,
+               last_request_message_id, last_request_instance_id, last_request_at,
+               last_response_message_id, last_response_instance_id,
+               last_response_code, last_response_message,
+               login_at, logout_at, forced_out_at, system_date, system_status,
+               version_no, created_at, updated_at
+        FROM sim_channel_session
+        WHERE channel_code = #{channelCode}
+        FOR UPDATE
+    </select>
+
+    <select id="findAll" resultMap="channelSessionMap">
+        SELECT id, channel_code, participant_code, session_status, last_action,
+               last_request_message_id, last_request_instance_id, last_request_at,
+               last_response_message_id, last_response_instance_id,
+               last_response_code, last_response_message,
+               login_at, logout_at, forced_out_at, system_date, system_status,
+               version_no, created_at, updated_at
+        FROM sim_channel_session
+        ORDER BY channel_code
+    </select>
+
+    <insert id="insert" parameterType="com.finance.billsim.domain.ChannelSessionRecord">
+        INSERT INTO sim_channel_session (
+            id, channel_code, participant_code, session_status, last_action,
+            last_request_message_id, last_request_instance_id, last_request_at,
+            last_response_message_id, last_response_instance_id,
+            last_response_code, last_response_message,
+            login_at, logout_at, forced_out_at, system_date, system_status,
+            version_no, created_at, updated_at
+        ) VALUES (
+            #{id}, #{channelCode}, #{participantCode}, #{sessionStatus}, #{lastAction},
+            #{lastRequestMessageId}, #{lastRequestInstanceId}, #{lastRequestAt},
+            #{lastResponseMessageId}, #{lastResponseInstanceId},
+            #{lastResponseCode}, #{lastResponseMessage},
+            #{loginAt}, #{logoutAt}, #{forcedOutAt}, #{systemDate}, #{systemStatus},
+            #{versionNo}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.finance.billsim.domain.ChannelSessionRecord">
+        UPDATE sim_channel_session
+        SET participant_code = #{participantCode},
+            session_status = #{sessionStatus},
+            last_action = #{lastAction},
+            last_request_message_id = #{lastRequestMessageId},
+            last_request_instance_id = #{lastRequestInstanceId},
+            last_request_at = #{lastRequestAt},
+            last_response_message_id = #{lastResponseMessageId},
+            last_response_instance_id = #{lastResponseInstanceId},
+            last_response_code = #{lastResponseCode},
+            last_response_message = #{lastResponseMessage},
+            login_at = #{loginAt},
+            logout_at = #{logoutAt},
+            forced_out_at = #{forcedOutAt},
+            system_date = #{systemDate},
+            system_status = #{systemStatus},
+            updated_at = #{updatedAt},
+            version_no = version_no + 1
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+    </update>
+
+    <insert id="insertEvent" parameterType="com.finance.billsim.domain.ChannelSessionEventRecord">
+        INSERT INTO sim_channel_session_event (
+            id, channel_code, event_type, action_type,
+            request_instance_id, response_instance_id,
+            request_message_id, response_message_id,
+            system_date, system_status, reason, created_at
+        ) VALUES (
+            #{id}, #{channelCode}, #{eventType}, #{actionType},
+            #{requestInstanceId}, #{responseInstanceId},
+            #{requestMessageId}, #{responseMessageId},
+            #{systemDate}, #{systemStatus}, #{reason}, #{createdAt}
+        )
+    </insert>
+
+    <select id="findEvents" resultMap="channelSessionEventMap">
+        SELECT id, channel_code, event_type, action_type,
+               request_instance_id, response_instance_id,
+               request_message_id, response_message_id,
+               system_date, system_status, reason, created_at
+        FROM sim_channel_session_event
+        WHERE channel_code = #{channelCode}
+        ORDER BY created_at DESC, id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countEvents" resultType="long">
+        SELECT COUNT(*) FROM sim_channel_session_event
+        WHERE channel_code = #{channelCode}
+    </select>
+
+    <select id="countLoginSuccessEvents" resultType="long">
+        SELECT COUNT(*) FROM sim_channel_session_event
+        WHERE channel_code = #{channelCode}
+          AND event_type = 'LOGIN_SUCCESS'
+    </select>
+
+    <select id="findLatestForcedLogout" resultMap="channelSessionEventMap">
+        SELECT * FROM sim_channel_session_event
+        WHERE channel_code = #{channelCode} AND event_type = 'FORCED_LOGOUT'
+        ORDER BY created_at DESC, id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+</mapper>

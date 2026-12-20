@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.PaymentMapper">
+
+    <resultMap id="paymentMap" type="com.finance.billsim.domain.PaymentRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="paymentType" column="payment_type"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="paymentAmount" column="payment_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearingType" column="clearing_type"/>
+        <result property="settlementDate" column="settlement_date"/>
+        <result property="payerChannelCode" column="payer_channel_code"/>
+        <result property="payerParticipantCode" column="payer_participant_code"/>
+        <result property="payerSubjectIdentifier" column="payer_subject_identifier"/>
+        <result property="payerSocCode" column="payer_soc_code"/>
+        <result property="payerAccountName" column="payer_account_name"/>
+        <result property="payerAccountNo" column="payer_account_no"/>
+        <result property="payerOpenBranchId" column="payer_open_branch_id"/>
+        <result property="receiverChannelCode" column="receiver_channel_code"/>
+        <result property="receiverParticipantCode" column="receiver_participant_code"/>
+        <result property="receiverSubjectIdentifier" column="receiver_subject_identifier"/>
+        <result property="receiverSocCode" column="receiver_soc_code"/>
+        <result property="receiverAccountName" column="receiver_account_name"/>
+        <result property="receiverAccountNo" column="receiver_account_no"/>
+        <result property="receiverOpenBranchId" column="receiver_open_branch_id"/>
+        <result property="originalBillStatus" column="original_bill_status"/>
+        <result property="originalCirculationFlag" column="original_circulation_flag"/>
+        <result property="paymentStatus" column="payment_status"/>
+        <result property="failureCode" column="failure_code"/>
+        <result property="failureReason" column="failure_reason"/>
+        <result property="clearingRequestId" column="clearing_request_id"/>
+        <result property="clearingStatus" column="clearing_status"/>
+    </resultMap>
+
+    <resultMap id="clearingMap" type="com.finance.billsim.domain.ClearingRequestRecord">
+        <id property="id" column="id"/>
+        <result property="paymentId" column="payment_id"/>
+        <result property="deliveryOrderNo" column="delivery_order_no"/>
+        <result property="requestNo" column="request_no"/>
+        <result property="settlementType" column="settlement_type"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearingType" column="clearing_type"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="debtorParticipantCode" column="debtor_participant_code"/>
+        <result property="creditorParticipantCode" column="creditor_participant_code"/>
+        <result property="clearingStatus" column="clearing_status"/>
+        <result property="resultCode" column="result_code"/>
+        <result property="failureCode" column="failure_code"/>
+        <result property="failureReason" column="failure_reason"/>
+        <result property="queuedAt" column="queued_at"/>
+        <result property="completedAt" column="completed_at"/>
+    </resultMap>
+
+    <sql id="paymentColumns">
+        p.*, c.id AS clearing_request_id, c.clearing_status AS clearing_status
+    </sql>
+
+    <sql id="paymentJoin">
+        FROM sim_payment p
+        LEFT JOIN sim_clearing_request c
+          ON c.payment_id = p.id
+         AND c.id = (
+             SELECT MAX(c2.id) FROM sim_clearing_request c2 WHERE c2.payment_id = p.id
+         )
+    </sql>
+
+    <insert id="insertPayment" parameterType="com.finance.billsim.domain.PaymentRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_payment (
+            business_case_id, application_message_instance_id, response_message_instance_id,
+            payment_type, bill_id, package_no, subrange, payment_amount, standard_amount,
+            settlement_mode, clearing_type, settlement_date,
+            payer_channel_code, payer_participant_code, payer_subject_identifier,
+            payer_soc_code, payer_account_name, payer_account_no, payer_open_branch_id,
+            receiver_channel_code, receiver_participant_code, receiver_subject_identifier,
+            receiver_soc_code, receiver_account_name, receiver_account_no,
+            receiver_open_branch_id, original_bill_status, original_circulation_flag,
+            payment_status, failure_code, failure_reason, version_no,
+            created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{responseMessageInstanceId},
+            #{paymentType}, #{billId}, #{packageNo}, #{subrange}, #{paymentAmount}, #{standardAmount},
+            #{settlementMode}, #{clearingType}, #{settlementDate},
+            #{payerChannelCode}, #{payerParticipantCode}, #{payerSubjectIdentifier},
+            #{payerSocCode}, #{payerAccountName}, #{payerAccountNo}, #{payerOpenBranchId},
+            #{receiverChannelCode}, #{receiverParticipantCode}, #{receiverSubjectIdentifier},
+            #{receiverSocCode}, #{receiverAccountName}, #{receiverAccountNo},
+            #{receiverOpenBranchId}, #{originalBillStatus}, #{originalCirculationFlag},
+            #{paymentStatus}, #{failureCode}, #{failureReason}, 0,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findPaymentById" resultMap="paymentMap">
+        SELECT <include refid="paymentColumns"/>
+        <include refid="paymentJoin"/>
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="findPaymentByIdForUpdate" resultMap="paymentMap">
+        SELECT p.*
+        FROM sim_payment p
+        WHERE p.id = #{id}
+        FOR UPDATE
+    </select>
+
+    <select id="findPaymentByApplication" resultMap="paymentMap">
+        SELECT <include refid="paymentColumns"/>
+        <include refid="paymentJoin"/>
+        WHERE p.application_message_instance_id = #{applicationMessageInstanceId}
+    </select>
+
+    <select id="findPaymentByBusinessCase" resultMap="paymentMap">
+        SELECT <include refid="paymentColumns"/>
+        <include refid="paymentJoin"/>
+        WHERE p.business_case_id = #{businessCaseId}
+        ORDER BY p.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLatestPaymentByBill" resultMap="paymentMap">
+        SELECT <include refid="paymentColumns"/>
+        <include refid="paymentJoin"/>
+        WHERE p.bill_id = #{billId}
+        ORDER BY p.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findActivePaymentByBill" resultMap="paymentMap">
+        SELECT <include refid="paymentColumns"/>
+        <include refid="paymentJoin"/>
+        WHERE p.bill_id = #{billId}
+          AND p.payment_status IN ('APPLIED', 'ACCEPTED', 'CLEARING_QUEUED')
+        ORDER BY p.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findPayments" resultMap="paymentMap">
+        SELECT <include refid="paymentColumns"/>
+        <include refid="paymentJoin"/>
+        ORDER BY p.id DESC
+    </select>
+
+    <select id="findPaymentsFiltered" resultMap="paymentMap">
+        SELECT <include refid="paymentColumns"/>
+        <include refid="paymentJoin"/>
+        <where>
+            <if test="packageNo != null and packageNo != ''">
+                <choose>
+                    <when test="packageNo.length() == 30">
+                        AND p.package_no = #{packageNo}
+                    </when>
+                    <otherwise>
+                        AND p.package_no LIKE CONCAT('%', #{packageNo}, '%')
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="paymentType != null and paymentType != ''">
+                AND p.payment_type = UPPER(#{paymentType})
+            </if>
+        </where>
+        ORDER BY p.id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <update id="updatePaymentStatus">
+        UPDATE sim_payment
+        SET payment_status = #{status},
+            response_message_instance_id =
+                COALESCE(#{responseMessageInstanceId}, response_message_instance_id),
+            failure_code = #{failureCode},
+            failure_reason = #{failureReason},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePaymentClearing">
+        UPDATE sim_payment
+        SET payment_status = #{status},
+            failure_code = #{failureCode},
+            failure_reason = #{failureReason},
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertClearingRequest"
+            parameterType="com.finance.billsim.domain.ClearingRequestRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_clearing_request (
+            payment_id, delivery_order_no, request_no, settlement_type,
+            settlement_mode, clearing_type, settlement_amount, package_no,
+            subrange, debtor_participant_code, creditor_participant_code,
+            clearing_status, result_code, failure_code, failure_reason,
+            queued_at, completed_at, version_no, created_at, updated_at
+        ) VALUES (
+            #{paymentId}, #{deliveryOrderNo}, #{requestNo}, #{settlementType},
+            #{settlementMode}, #{clearingType}, #{settlementAmount}, #{packageNo},
+            #{subrange}, #{debtorParticipantCode}, #{creditorParticipantCode},
+            #{clearingStatus}, #{resultCode}, #{failureCode}, #{failureReason},
+            #{queuedAt}, #{completedAt}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findClearingRequestById" resultMap="clearingMap">
+        SELECT * FROM sim_clearing_request WHERE id = #{id}
+    </select>
+
+    <select id="findClearingRequestByIdForUpdate" resultMap="clearingMap">
+        SELECT * FROM sim_clearing_request WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="findClearingByDeliveryOrderNo" resultMap="clearingMap">
+        SELECT * FROM sim_clearing_request WHERE delivery_order_no = #{deliveryOrderNo}
+    </select>
+
+    <select id="findClearingByPayment" resultMap="clearingMap">
+        SELECT * FROM sim_clearing_request
+        WHERE payment_id = #{paymentId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findClearingRequests" resultMap="clearingMap">
+        SELECT * FROM sim_clearing_request ORDER BY id DESC
+    </select>
+
+    <select id="findClearingRequestsByStatus" resultMap="clearingMap">
+        SELECT *
+        FROM sim_clearing_request
+        WHERE clearing_status = #{status}
+        ORDER BY queued_at DESC, id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findClearingRequestsFiltered" resultMap="clearingMap">
+        SELECT *
+        FROM sim_clearing_request
+        <where>
+            <if test="status != null and status != ''">
+                AND clearing_status = UPPER(#{status})
+            </if>
+            <if test="packageNo != null and packageNo != ''">
+                <choose>
+                    <when test="packageNo.length() == 30">
+                        AND package_no = #{packageNo}
+                    </when>
+                    <otherwise>
+                        AND package_no LIKE CONCAT('%', #{packageNo}, '%')
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="countClearingRequestsByStatus" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_clearing_request
+        WHERE clearing_status = #{status}
+    </select>
+
+    <select id="countAllClearingRequests" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_clearing_request
+    </select>
+
+    <update id="updateClearingStatus">
+        UPDATE sim_clearing_request
+        SET clearing_status = #{status},
+            result_code = #{resultCode},
+            failure_code = #{failureCode},
+            failure_reason = #{failureReason},
+            completed_at = CASE WHEN #{status} IN ('SUCCEEDED', 'FAILED', 'CANCELED')
+                                THEN CURRENT_TIMESTAMP ELSE completed_at END,
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertClearingNotice">
+        INSERT INTO sim_clearing_notice (
+            clearing_request_id, message_instance_id, message_code,
+            result_code, failure_code, created_at
+        ) VALUES (
+            #{clearingRequestId}, #{messageInstanceId}, #{messageCode},
+            #{resultCode}, #{failureCode}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findClearingNotices" resultType="map">
+        SELECT n.*, c.payment_id, c.delivery_order_no
+        FROM sim_clearing_notice n
+        JOIN sim_clearing_request c ON c.id = n.clearing_request_id
+        ORDER BY n.id DESC
+    </select>
+
+    <select id="findClearingNoticesFiltered" resultType="map">
+        SELECT n.*, c.payment_id, c.delivery_order_no
+        FROM sim_clearing_notice n
+        JOIN sim_clearing_request c ON c.id = n.clearing_request_id
+        <where>
+            <if test="packageNo != null and packageNo != ''">
+                <choose>
+                    <when test="packageNo.length() == 30">
+                        AND c.package_no = #{packageNo}
+                    </when>
+                    <otherwise>
+                        AND c.package_no LIKE CONCAT('%', #{packageNo}, '%')
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY n.id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <update id="markBillSettled">
+        UPDATE sim_bill
+        SET settled_flag = 1,
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{billId}
+    </update>
+
+    <update id="prepareMaturedBill">
+        UPDATE sim_bill
+        SET due_date = #{dueDate},
+            bill_status = '已到期',
+            circulation_flag = '可流通',
+            settled_flag = 0,
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE package_no = #{packageNo}
+          AND bill_status <![CDATA[<>]]> '已结清'
+    </update>
+</mapper>

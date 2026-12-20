@@ -1,0 +1,663 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.GraphTraceMapper">
+
+    <resultMap id="traceMessageMap" type="com.finance.billsim.domain.MessageRecord">
+        <id property="id" column="id"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="messageVersion" column="message_version"/>
+        <result property="direction" column="direction"/>
+        <result property="logicalDirection" column="logical_direction"/>
+        <result property="transportMessageId" column="transport_message_id"/>
+        <result property="transportReferenceId" column="transport_reference_id"/>
+        <result property="messageId" column="message_id"/>
+        <result property="messageCreatedAt" column="message_created_at"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="originalMessageCode" column="original_message_code"/>
+        <result property="originalCreatedAt" column="original_created_at"/>
+        <result property="correlationId" column="correlation_id"/>
+        <result property="rootMessageId" column="root_message_id"/>
+        <result property="parentMessageId" column="parent_message_id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="businessKey" column="business_key"/>
+        <result property="businessPackageNo" column="business_package_no"/>
+        <result property="businessSubrange" column="business_subrange"/>
+        <result property="senderParticipantCode" column="sender_participant_code"/>
+        <result property="receiverParticipantCode" column="receiver_participant_code"/>
+        <result property="senderChannelCode" column="sender_channel_code"/>
+        <result property="receiverChannelCode" column="receiver_channel_code"/>
+        <result property="senderDisplayName" column="sender_display_name"/>
+        <result property="receiverDisplayName" column="receiver_display_name"/>
+        <result property="senderShortName" column="sender_short_name"/>
+        <result property="receiverShortName" column="receiver_short_name"/>
+        <result property="businessInitiatorCode" column="business_initiator_code"/>
+        <result property="counterpartyCode" column="counterparty_code"/>
+        <result property="messageOrigin" column="message_origin"/>
+        <result property="processingStatus" column="processing_status"/>
+        <result property="processingResultCode" column="processing_result_code"/>
+        <result property="externalResultCode" column="external_result_code"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="scenarioId" column="scenario_id"/>
+        <result property="receivedAt" column="received_at"/>
+        <result property="processedAt" column="processed_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="traceOutboxMap" type="com.finance.billsim.domain.OutboxRecord">
+        <id property="id" column="id"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="planId" column="plan_id"/>
+        <result property="taskType" column="task_type"/>
+        <result property="priority" column="priority"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="targetParticipantCode" column="target_participant_code"/>
+        <result property="targetKind" column="target_kind"/>
+        <result property="endpointUrl" column="endpoint_url"/>
+        <result property="routeMatchType" column="route_match_type"/>
+        <result property="routeMatchLabel" column="route_match_label"/>
+        <result property="routeOverrideUrl" column="route_override_url"/>
+        <result property="sequenceNo" column="sequence_no"/>
+        <result property="dependsOnOutboxId" column="depends_on_outbox_id"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="scheduledAt" column="scheduled_at"/>
+        <result property="nextRetryAt" column="next_retry_at"/>
+        <result property="retryCount" column="retry_count"/>
+        <result property="maxRetryCount" column="max_retry_count"/>
+        <result property="lastErrorCode" column="last_error_code"/>
+        <result property="lastErrorMessage" column="last_error_message"/>
+        <result property="cancelReason" column="cancel_reason"/>
+        <result property="canceledAt" column="canceled_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="traceAttemptMap" type="com.finance.billsim.domain.DeliveryAttemptRecord">
+        <id property="id" column="id"/>
+        <result property="outboxId" column="outbox_id"/>
+        <result property="attemptNo" column="attempt_no"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="finishedAt" column="finished_at"/>
+        <result property="resultStatus" column="result_status"/>
+        <result property="httpStatus" column="http_status"/>
+        <result property="responseSummary" column="response_summary"/>
+        <result property="errorCode" column="error_code"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="durationMs" column="duration_ms"/>
+        <result property="endpointUrl" column="endpoint_url"/>
+        <result property="routeMatchType" column="route_match_type"/>
+        <result property="routeMatchLabel" column="route_match_label"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="traceFailureMap" type="com.finance.billsim.domain.ProtocolFailureRecord">
+        <id property="id" column="id"/>
+        <result property="correlationId" column="correlation_id"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="messageId" column="message_id"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="businessPackageNo" column="business_package_no"/>
+        <result property="businessSubrange" column="business_subrange"/>
+        <result property="direction" column="direction"/>
+        <result property="transportMessageId" column="transport_message_id"/>
+        <result property="bodyLength" column="body_length"/>
+        <result property="bodySha256" column="body_sha256"/>
+        <result property="rawHeader" column="raw_header"/>
+        <result property="rawXml" column="raw_xml"/>
+        <result property="failureStage" column="failure_stage"/>
+        <result property="errorCode" column="error_code"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="resolutionStatus" column="resolution_status"/>
+        <result property="reprocessCount" column="reprocess_count"/>
+        <result property="lastReprocessedAt" column="last_reprocessed_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="traceEndorsementMap" type="com.finance.billsim.domain.EndorsementRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="subrangeEndNo" column="subrange_end_no"/>
+        <result property="endorsementAmount" column="endorsement_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="endorserParticipantCode" column="endorser_participant_code"/>
+        <result property="endorserParticipantIdentifier" column="endorser_participant_identifier"/>
+        <result property="endorseeParticipantCode" column="endorsee_participant_code"/>
+        <result property="endorseeParticipantIdentifier" column="endorsee_participant_identifier"/>
+        <result property="endorseeChannelCode" column="endorsee_channel_code"/>
+        <result property="applicationStatus" column="application_status"/>
+        <result property="behaviorSeq" column="behavior_seq"/>
+        <result property="acceptanceMessageInstanceId" column="acceptance_message_instance_id"/>
+        <result property="overrideReason" column="override_reason"/>
+        <result property="versionNo" column="version_no"/>
+    </resultMap>
+
+    <resultMap id="tracePledgeMap" type="com.finance.billsim.domain.PledgeRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="pledgeAmount" column="pledge_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="releasedAmount" column="released_amount"/>
+        <result property="pledgorChannelCode" column="pledgor_channel_code"/>
+        <result property="pledgorParticipantCode" column="pledgor_participant_code"/>
+        <result property="pledgorParticipantIdentifier" column="pledgor_participant_identifier"/>
+        <result property="pledgeeChannelCode" column="pledgee_channel_code"/>
+        <result property="pledgeeParticipantCode" column="pledgee_participant_code"/>
+        <result property="pledgeeParticipantIdentifier" column="pledgee_participant_identifier"/>
+        <result property="originalBillStatus" column="original_bill_status"/>
+        <result property="originalCirculationFlag" column="original_circulation_flag"/>
+        <result property="applicationStatus" column="application_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="releasedAt" column="released_at"/>
+    </resultMap>
+
+    <resultMap id="traceGuaranteeMap" type="com.finance.billsim.domain.GuaranteeRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="guaranteeAmount" column="guarantee_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="guaranteedPartyChannelCode" column="guaranteed_party_channel_code"/>
+        <result property="guaranteedPartyParticipantCode" column="guaranteed_party_participant_code"/>
+        <result property="guaranteedPartyParticipantIdentifier" column="guaranteed_party_participant_identifier"/>
+        <result property="guarantorChannelCode" column="guarantor_channel_code"/>
+        <result property="guarantorParticipantCode" column="guarantor_participant_code"/>
+        <result property="guarantorParticipantIdentifier" column="guarantor_participant_identifier"/>
+        <result property="originalBillStatus" column="original_bill_status"/>
+        <result property="originalCirculationFlag" column="original_circulation_flag"/>
+        <result property="applicationStatus" column="application_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+    </resultMap>
+
+    <resultMap id="traceDiscountMap" type="com.finance.billsim.domain.DiscountRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="discountAmount" column="discount_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="businessCategory" column="business_category"/>
+        <result property="discountRate" column="discount_rate"/>
+        <result property="discountInterest" column="discount_interest"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearingType" column="clearing_type"/>
+        <result property="settlementDate" column="settlement_date"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="redemptionOpenDate" column="redemption_open_date"/>
+        <result property="redemptionDueDate" column="redemption_due_date"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="applicantChannelCode" column="applicant_channel_code"/>
+        <result property="applicantParticipantCode" column="applicant_participant_code"/>
+        <result property="applicantParticipantIdentifier" column="applicant_participant_identifier"/>
+        <result property="investorChannelCode" column="investor_channel_code"/>
+        <result property="investorParticipantCode" column="investor_participant_code"/>
+        <result property="investorParticipantIdentifier" column="investor_participant_identifier"/>
+        <result property="originalBillStatus" column="original_bill_status"/>
+        <result property="originalCirculationFlag" column="original_circulation_flag"/>
+        <result property="businessStatus" column="business_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="tracePaymentMap" type="com.finance.billsim.domain.PaymentRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="paymentType" column="payment_type"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="paymentAmount" column="payment_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearingType" column="clearing_type"/>
+        <result property="settlementDate" column="settlement_date"/>
+        <result property="payerChannelCode" column="payer_channel_code"/>
+        <result property="payerParticipantCode" column="payer_participant_code"/>
+        <result property="payerSubjectIdentifier" column="payer_subject_identifier"/>
+        <result property="payerAccountName" column="payer_account_name"/>
+        <result property="receiverChannelCode" column="receiver_channel_code"/>
+        <result property="receiverParticipantCode" column="receiver_participant_code"/>
+        <result property="receiverSubjectIdentifier" column="receiver_subject_identifier"/>
+        <result property="receiverAccountName" column="receiver_account_name"/>
+        <result property="paymentStatus" column="payment_status"/>
+        <result property="failureCode" column="failure_code"/>
+        <result property="failureReason" column="failure_reason"/>
+        <result property="clearingStatus" column="clearing_status"/>
+    </resultMap>
+
+    <resultMap id="traceRecourseMap" type="com.finance.billsim.domain.RecourseRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="recourseAmount" column="recourse_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="recourseType" column="recourse_type"/>
+        <result property="recourserChannelCode" column="recourser_channel_code"/>
+        <result property="recourserParticipantCode" column="recourser_participant_code"/>
+        <result property="recourserIdentifier" column="recourser_identifier"/>
+        <result property="recourseeChannelCode" column="recoursee_channel_code"/>
+        <result property="recourseeParticipantCode" column="recoursee_participant_code"/>
+        <result property="recourseeIdentifier" column="recoursee_identifier"/>
+        <result property="previousRecourseId" column="previous_recourse_id"/>
+        <result property="recourseStatus" column="recourse_status"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+    </resultMap>
+
+    <resultMap id="traceTradeDealMap" type="com.finance.billsim.domain.TradeDealRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="tradeObjectType" column="trade_object_type"/>
+        <result property="tradeObjectId" column="trade_object_id"/>
+        <result property="dealId" column="deal_id"/>
+        <result property="tradeType" column="trade_type"/>
+        <result property="businessType" column="business_type"/>
+        <result property="sellerBranch" column="seller_branch"/>
+        <result property="buyerBranch" column="buyer_branch"/>
+        <result property="sellerUser" column="seller_user"/>
+        <result property="buyerUser" column="buyer_user"/>
+        <result property="dealAmount" column="deal_amount"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="secondSettlementAmount" column="second_settlement_amount"/>
+        <result property="firstSettlementDate" column="first_settlement_date"/>
+        <result property="secondSettlementDate" column="second_settlement_date"/>
+        <result property="tradeRate" column="trade_rate"/>
+        <result property="secondTradeRate" column="second_trade_rate"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="clearType" column="clear_type"/>
+        <result property="secondPayInterest" column="second_pay_interest"/>
+        <result property="clearingStatus" column="clearing_status"/>
+        <result property="dealStatus" column="deal_status"/>
+        <result property="failureReason" column="failure_reason"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+    </resultMap>
+
+    <resultMap id="traceTradeBillMap" type="com.finance.billsim.domain.TradeBillRecord">
+        <id property="id" column="id"/>
+        <result property="tradeObjectType" column="trade_object_type"/>
+        <result property="tradeObjectId" column="trade_object_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="subrange" column="subrange"/>
+        <result property="billType" column="bill_type"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="faceAmount" column="face_amount"/>
+        <result property="settlementAmount" column="settlement_amount"/>
+        <result property="secondSettlementAmount" column="second_settlement_amount"/>
+        <result property="payInterest" column="pay_interest"/>
+        <result property="instrumentStatus" column="instrument_status"/>
+    </resultMap>
+
+    <sql id="traceMessageSelect">
+        SELECT m.*,
+               COALESCE(
+                   NULLIF(m.original_message_code, ''),
+                   CASE WHEN m.original_message_id IS NOT NULL AND m.original_message_id != '' THEN (
+                       SELECT om.message_code
+                       FROM sim_message om
+                       WHERE om.message_id = m.original_message_id
+                       ORDER BY om.id
+                       FETCH FIRST 1 ROWS ONLY
+                   ) END
+               ) AS original_message_code,
+               COALESCE(
+                   NULLIF(m.sender_channel_code, ''),
+                   (
+                       SELECT bp.business_channel_code
+                       FROM sim_branch_participant bp
+                       WHERE bp.participant_code = m.sender_participant_code
+                       ORDER BY bp.id
+                       FETCH FIRST 1 ROWS ONLY
+                   ),
+                   CASE WHEN LENGTH(m.sender_participant_code) = 6 THEN m.sender_participant_code ELSE NULL END
+               ) AS sender_channel_code,
+               COALESCE(
+                   NULLIF(m.receiver_channel_code, ''),
+                   (
+                       SELECT bp.business_channel_code
+                       FROM sim_branch_participant bp
+                       WHERE bp.participant_code = m.receiver_participant_code
+                       ORDER BY bp.id
+                       FETCH FIRST 1 ROWS ONLY
+                   ),
+                   CASE WHEN LENGTH(m.receiver_participant_code) = 6 THEN m.receiver_participant_code ELSE NULL END
+               ) AS receiver_channel_code,
+               COALESCE((
+                   SELECT COALESCE(NULLIF(bp.full_name_zh, ''), NULLIF(bp.short_name_zh, ''), bp.participant_code)
+                   FROM sim_branch_participant bp
+                   WHERE bp.participant_code = m.sender_participant_code
+                   ORDER BY bp.id
+                   FETCH FIRST 1 ROWS ONLY
+               ), (
+                   SELECT NULLIF(bc.channel_name, '')
+                   FROM sim_business_channel bc
+                   WHERE bc.channel_code = COALESCE(NULLIF(m.sender_channel_code, ''), m.sender_participant_code)
+                   FETCH FIRST 1 ROWS ONLY
+               ), m.sender_participant_code) AS sender_display_name,
+               COALESCE((
+                   SELECT COALESCE(NULLIF(bp.full_name_zh, ''), NULLIF(bp.short_name_zh, ''), bp.participant_code)
+                   FROM sim_branch_participant bp
+                   WHERE bp.participant_code = m.receiver_participant_code
+                   ORDER BY bp.id
+                   FETCH FIRST 1 ROWS ONLY
+               ), (
+                   SELECT NULLIF(bc.channel_name, '')
+                   FROM sim_business_channel bc
+                   WHERE bc.channel_code = COALESCE(NULLIF(m.receiver_channel_code, ''), m.receiver_participant_code)
+                   FETCH FIRST 1 ROWS ONLY
+               ), CASE WHEN m.receiver_participant_code IN ('999999', '999999999') THEN '全市场广播' ELSE m.receiver_participant_code END) AS receiver_display_name
+        FROM sim_message m
+    </sql>
+
+    <select id="findEnrichedMessagesByBusinessCaseId" resultMap="traceMessageMap">
+        <include refid="traceMessageSelect"/>
+        WHERE m.business_case_id = #{businessCaseId}
+        ORDER BY COALESCE(m.received_at, m.created_at), m.id
+    </select>
+
+    <select id="findEnrichedMessagesByCorrelationId" resultMap="traceMessageMap">
+        <include refid="traceMessageSelect"/>
+        WHERE m.correlation_id = #{correlationId}
+        ORDER BY COALESCE(m.received_at, m.created_at), m.id
+    </select>
+
+    <select id="findEnrichedMessagesByRootMessageId" resultMap="traceMessageMap">
+        <include refid="traceMessageSelect"/>
+        WHERE m.root_message_id = #{rootMessageId} OR m.id = #{rootMessageId}
+        ORDER BY COALESCE(m.received_at, m.created_at), m.id
+    </select>
+
+    <select id="findEnrichedMessagesByIds" resultMap="traceMessageMap">
+        <include refid="traceMessageSelect"/>
+        WHERE m.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY COALESCE(m.received_at, m.created_at), m.id
+    </select>
+
+    <select id="findEnrichedMessagesByOriginalMessageIds" resultMap="traceMessageMap">
+        <include refid="traceMessageSelect"/>
+        WHERE m.original_message_id IN
+        <foreach collection="originalMessageIds" item="mid" open="(" separator="," close=")">
+            #{mid}
+        </foreach>
+        ORDER BY COALESCE(m.received_at, m.created_at), m.id
+    </select>
+
+    <select id="findEnrichedMessagesByMessageIds" resultMap="traceMessageMap">
+        <include refid="traceMessageSelect"/>
+        WHERE m.message_id IN
+        <foreach collection="messageIds" item="mid" open="(" separator="," close=")">
+            #{mid}
+        </foreach>
+        ORDER BY COALESCE(m.received_at, m.created_at), m.id
+    </select>
+
+    <select id="findPayloadMetaByMessageIds" resultType="java.util.LinkedHashMap">
+        SELECT message_instance_id, body_length, signature_result, encryption_result
+        FROM sim_message_payload
+        WHERE message_instance_id IN
+        <foreach collection="messageIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="findOutboxesByMessageIds" resultMap="traceOutboxMap">
+        SELECT *
+        FROM sim_outbox
+        WHERE message_instance_id IN
+        <foreach collection="messageIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY sequence_no, id
+    </select>
+
+    <select id="findDeliveryAttemptsByOutboxIds" resultMap="traceAttemptMap">
+        SELECT *
+        FROM sim_delivery_attempt
+        WHERE outbox_id IN
+        <foreach collection="outboxIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY outbox_id, id
+    </select>
+
+    <select id="findProtocolFailureById" resultMap="traceFailureMap">
+        SELECT *
+        FROM sim_protocol_failure
+        WHERE id = #{id}
+    </select>
+
+    <select id="findProtocolFailuresByRefs" resultMap="traceFailureMap">
+        SELECT *
+        FROM sim_protocol_failure
+        WHERE 1 = 0
+        <if test="correlationId != null and correlationId != ''">
+            OR correlation_id = #{correlationId}
+        </if>
+        <if test="messageIds != null and messageIds.size() > 0">
+            OR message_id IN
+            <foreach collection="messageIds" item="mid" open="(" separator="," close=")">
+                #{mid}
+            </foreach>
+            OR original_message_id IN
+            <foreach collection="messageIds" item="mid" open="(" separator="," close=")">
+                #{mid}
+            </foreach>
+        </if>
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findEndorsementsByPackageNo" resultMap="traceEndorsementMap">
+        SELECT *
+        FROM sim_endorsement
+        WHERE package_no = #{packageNo}
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findPledgesByPackageNo" resultMap="tracePledgeMap">
+        SELECT *
+        FROM sim_pledge
+        WHERE package_no = #{packageNo}
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findPledgeReleasesByPackageNo" resultType="java.util.LinkedHashMap">
+        SELECT id,
+               business_case_id,
+               application_message_instance_id,
+               pledge_id,
+               package_no,
+               subrange,
+               release_amount,
+               applicant_channel_code,
+               applicant_participant_code,
+               applicant_participant_identifier,
+               original_circulation_flag,
+               release_status,
+               response_message_instance_id,
+               created_at
+        FROM sim_pledge_release
+        WHERE package_no = #{packageNo}
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findGuaranteesByPackageNo" resultMap="traceGuaranteeMap">
+        SELECT *
+        FROM sim_guarantee
+        WHERE package_no = #{packageNo}
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findDiscountsByPackageNo" resultMap="traceDiscountMap">
+        SELECT *
+        FROM sim_discount
+        WHERE package_no = #{packageNo}
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findDiscountRedemptionsByPackageNo" resultType="java.util.LinkedHashMap">
+        SELECT id,
+               business_case_id,
+               application_message_instance_id,
+               discount_id,
+               package_no,
+               subrange,
+               redemption_amount,
+               redemption_rate,
+               redemption_interest,
+               settlement_mode,
+               clearing_type,
+               settlement_date,
+               settlement_amount,
+               applicant_channel_code,
+               applicant_participant_code,
+               applicant_participant_identifier,
+               redemption_status,
+               response_message_instance_id,
+               created_at
+        FROM sim_discount_redemption
+        WHERE package_no = #{packageNo}
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findPaymentsByPackageNo" resultMap="tracePaymentMap">
+        SELECT *
+        FROM sim_payment
+        WHERE package_no = #{packageNo}
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findRecoursesByPackageNo" resultMap="traceRecourseMap">
+        SELECT *
+        FROM sim_recourse
+        WHERE package_no = #{packageNo}
+        ORDER BY created_at, id
+    </select>
+
+    <select id="findTradeDealsWithBillByPackageNo" resultType="java.util.LinkedHashMap">
+        SELECT d.id AS deal_pk,
+               d.business_case_id,
+               d.trade_object_type,
+               d.trade_object_id,
+               d.deal_id,
+               d.trade_type,
+               d.business_type,
+               d.seller_branch,
+               d.buyer_branch,
+               d.deal_amount,
+               d.settlement_amount AS deal_settlement_amount,
+               d.second_settlement_amount AS deal_second_settlement_amount,
+               d.first_settlement_date,
+               d.second_settlement_date,
+               d.trade_rate,
+               d.settlement_mode,
+               d.clear_type,
+               d.clearing_status,
+               d.deal_status,
+               d.response_message_instance_id,
+               d.created_at AS deal_created_at,
+               tb.id AS trade_bill_id,
+               tb.package_no,
+               tb.subrange,
+               tb.face_amount AS bill_face_amount,
+               tb.settlement_amount AS bill_settlement_amount,
+               tb.second_settlement_amount AS bill_second_settlement_amount,
+               tb.pay_interest AS bill_pay_interest,
+               tb.instrument_status
+        FROM sim_trade_deal d
+        JOIN sim_trade_bill tb
+          ON d.trade_object_type = tb.trade_object_type
+         AND d.trade_object_id = tb.trade_object_id
+        WHERE tb.package_no = #{packageNo}
+        ORDER BY d.created_at, d.id, tb.id
+    </select>
+
+    <select id="findRediscountAppliesWithBillByPackageNo" resultType="java.util.LinkedHashMap">
+        SELECT ra.id AS apply_pk,
+               ra.business_case_id,
+               ra.application_message_instance_id,
+               ra.response_message_instance_id,
+               ra.apply_id,
+               ra.business_type,
+               ra.rq_branch,
+               ra.cp_branch,
+               ra.sum_amount,
+               ra.buy_amount,
+               ra.tenor_days,
+               ra.settlement_mode,
+               ra.clear_type,
+               ra.first_settlement_amount,
+               ra.second_settlement_amount,
+               ra.first_settlement_date,
+               ra.second_settlement_date,
+               ra.trade_rate,
+               ra.pay_interest,
+               ra.apply_status,
+               ra.deal_id,
+               ra.created_at AS apply_created_at,
+               tb.id AS trade_bill_id,
+               tb.package_no,
+               tb.subrange,
+               tb.face_amount AS bill_face_amount,
+               tb.settlement_amount AS bill_settlement_amount,
+               tb.second_settlement_amount AS bill_second_settlement_amount
+        FROM sim_rediscount_apply ra
+        JOIN sim_trade_bill tb
+          ON tb.trade_object_type = 'REDISCOUNT_APPLY'
+         AND tb.trade_object_id = ra.id
+        WHERE tb.package_no = #{packageNo}
+        ORDER BY ra.created_at, ra.id, tb.id
+    </select>
+
+    <select id="findTradeDealByDealId" resultMap="traceTradeDealMap">
+        SELECT *
+        FROM sim_trade_deal
+        WHERE deal_id = #{dealId}
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findTradeBillsByObject" resultMap="traceTradeBillMap">
+        SELECT *
+        FROM sim_trade_bill
+        WHERE trade_object_type = #{tradeObjectType}
+          AND trade_object_id = #{tradeObjectId}
+        ORDER BY id
+    </select>
+
+    <select id="findEnterpriseDisplayIndex" resultType="java.util.LinkedHashMap">
+        SELECT customer_name, soc_code, subject_identifier, business_channel_code
+        FROM sim_enterprise_customer
+    </select>
+
+    <select id="findChannelDisplayIndex" resultType="java.util.LinkedHashMap">
+        SELECT channel_code, channel_name, internal_flag
+        FROM sim_business_channel
+    </select>
+
+    <select id="findBranchDisplayIndex" resultType="java.util.LinkedHashMap">
+        SELECT participant_code, business_channel_code, full_name_zh, short_name_zh, branch_type
+        FROM sim_branch_participant
+    </select>
+</mapper>

@@ -1,0 +1,141 @@
+/* ==========================================================================
+ * 33 位 MsgId & 30 位票据包号“显微切片”悬浮卡（Portal 定位，零布局抖动）
+ * ========================================================================== */
+
+.id-micro-trigger {
+  display: inline;
+  cursor: inherit;
+}
+
+.id-micro-trigger.has-underline {
+  text-decoration: underline dotted rgba(30, 90, 168, 0.35);
+  text-underline-offset: 3px;
+}
+
+.id-micro-trigger.has-underline:hover {
+  text-decoration-color: rgba(14, 165, 233, 0.85);
+}
+
+.id-micro-popover {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(600px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(145deg, rgba(13, 21, 36, 0.96) 0%, rgba(19, 31, 52, 0.96) 100%);
+  color: #e2e8f0;
+  box-shadow: 0 16px 36px -8px rgba(2, 6, 23, 0.52), 0 0 0 1px rgba(56, 189, 248, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.id-micro-popover.is-positioned {
+  animation: idMicroFadeIn 0.14s ease-out;
+}
+
+.id-micro-popover.is-positioned[data-placement="bottom"] {
+  animation: idMicroFadeInDown 0.14s ease-out;
+}
+
+@keyframes idMicroFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes idMicroFadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.id-micro-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.id-micro-title {
+  font-weight: 600;
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.id-micro-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+}
+
+.id-micro-warn {
+  color: #fda4af;
+  font-weight: 600;
+}
+
+.id-micro-slices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.id-micro-slice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--slice-border);
+  background: var(--slice-bg);
+  min-width: 0;
+}
+
+.id-micro-slice-val {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.id-micro-slice-meta {
+  font-size: 10.5px;
+  color: var(--slice-label);
+  white-space: nowrap;
+}
+
+.id-micro-subrange {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.id-micro-subrange strong {
+  color: #6ee7b7;
+  font-family: Consolas, "Courier New", monospace;
+}

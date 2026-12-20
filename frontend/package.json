@@ -1,0 +1,22 @@
+{
+  "name": "bill-simulator-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "sync:flow-atlas": "node scripts/export-business-flows-atlas.mjs",
+    "build": "node scripts/export-business-flows-atlas.mjs && vite build",
+    "test": "node --test src/utils/__tests__/*.test.js",
+    "check": "node scripts/check-frontend-quality.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11"
+  }
+}

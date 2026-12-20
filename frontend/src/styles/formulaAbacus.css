@@ -1,0 +1,184 @@
+/* ==========================================================================
+ * 业务金额 & 利率公式“双色实时算盘条”（超紧凑高密度布局，适配单屏交易台与弹窗）
+ * ========================================================================== */
+
+.abacus-card {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid #d4e3f3;
+  background: linear-gradient(135deg, #f8fbff 0%, #f3f9f8 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.abacus-card.is-compact {
+  margin-top: 2px;
+  padding: 5px 9px;
+  gap: 3px;
+}
+
+/* 第 1 行：核心指标 + 试算基准紧凑同排 */
+.abacus-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.abacus-inline-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.abacus-kv {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  color: #52657a;
+}
+
+.abacus-kv strong {
+  font-size: calc(13px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  color: #0f2942;
+  font-variant-numeric: tabular-nums;
+}
+
+.abacus-kv.is-net strong {
+  color: #0f766e;
+}
+
+.abacus-kv.is-int strong {
+  color: #b45309;
+}
+
+.abacus-basis {
+  font-size: calc(10.5px + var(--font-size-offset, 0px));
+  color: #5f7285;
+  white-space: nowrap;
+}
+
+/* 第 2 行：单行双色资金切分比例微条（两侧内联百分比） */
+.abacus-bar-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abacus-pct {
+  font-size: calc(10.5px + var(--font-size-offset, 0px));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.abacus-pct.is-net {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.abacus-pct.is-int {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.abacus-bar-track {
+  display: flex;
+  flex: 1;
+  min-width: 60px;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2ebf5;
+  gap: 2px;
+}
+
+.abacus-bar-net {
+  height: 100%;
+  background: linear-gradient(90deg, #0d9488 0%, #10b981 100%);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 999px 0 0 999px;
+}
+
+.abacus-bar-int {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 0 999px 999px 0;
+}
+
+/* 第 3 行（仅弹窗展示）：交互式公式芯片条（悬停芯片反向点亮对应表单输入框） */
+.abacus-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #d5e2f0;
+  font-size: calc(10.5px + var(--font-size-offset, 0px));
+  color: #52657a;
+}
+
+.abacus-formula.is-compact {
+  padding-top: 3px;
+  gap: 4px;
+  color: #465b70;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abacus-formula.is-compact b {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.abacus-op {
+  font-weight: 600;
+  color: #7c90a4;
+  user-select: none;
+}
+
+.abacus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid #d5e3f2;
+  background: #ffffff;
+  color: #1d3c5c;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: calc(10.5px + var(--font-size-offset, 0px));
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.abacus-chip.is-linkable {
+  cursor: pointer;
+}
+
+.abacus-chip.is-linkable:hover {
+  border-color: #0ea5e9;
+  background: #e0f2fe;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.16);
+}
+
+.abacus-chip-tag {
+  font-size: calc(10px + var(--font-size-offset, 0px));
+  color: #5f7285;
+}
+
+/* 表单对应输入框的反向呼吸高亮环 */
+.abacus-target-highlight {
+  outline: none !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.28) !important;
+  background-color: #f0f9ff !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}

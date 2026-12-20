@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.BusinessDateMapper">
+
+    <resultMap id="stateMap" type="com.finance.billsim.domain.BusinessDateState">
+        <id property="id" column="id"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="previousBusinessDate" column="previous_business_date"/>
+        <result property="systemStatus" column="system_status"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="lastSwitchAt" column="last_switch_at"/>
+        <result property="lastSwitchBy" column="last_switch_by"/>
+        <result property="lastSwitchReason" column="last_switch_reason"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="switchMap" type="com.finance.billsim.domain.BusinessDateSwitchRecord">
+        <id property="id" column="id"/>
+        <result property="fromDate" column="from_date"/>
+        <result property="toDate" column="to_date"/>
+        <result property="fromStatus" column="from_status"/>
+        <result property="toStatus" column="to_status"/>
+        <result property="switchMode" column="switch_mode"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="switchReason" column="switch_reason"/>
+        <result property="dayEndRunIds" column="day_end_run_ids"/>
+        <result property="notificationCount" column="notification_count"/>
+        <result property="notificationStatus" column="notification_status"/>
+        <result property="switchedAt" column="switched_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <select id="findState" resultMap="stateMap">
+        SELECT id,
+               business_date,
+               previous_business_date,
+               system_status,
+               version_no,
+               last_switch_at,
+               last_switch_by,
+               last_switch_reason,
+               created_at,
+               updated_at
+        FROM sim_business_date
+        WHERE id = 1
+    </select>
+
+    <select id="lockState" resultMap="stateMap">
+        SELECT id,
+               business_date,
+               previous_business_date,
+               system_status,
+               version_no,
+               last_switch_at,
+               last_switch_by,
+               last_switch_reason,
+               created_at,
+               updated_at
+        FROM sim_business_date
+        WHERE id = 1
+        FOR UPDATE
+    </select>
+
+    <update id="initializeState">
+        UPDATE sim_business_date
+        SET business_date = #{businessDate},
+            version_no = version_no + 1,
+            updated_at = #{updatedAt}
+        WHERE id = 1
+          AND business_date = CAST('1900-01-01' AS DATE)
+    </update>
+
+    <update id="updateState">
+        UPDATE sim_business_date
+        SET business_date = #{businessDate},
+            previous_business_date = #{previousBusinessDate},
+            system_status = #{systemStatus},
+            version_no = version_no + 1,
+            last_switch_at = #{switchedAt},
+            last_switch_by = #{operatorId},
+            last_switch_reason = #{reason},
+            updated_at = #{switchedAt}
+        WHERE id = 1
+          AND version_no = #{versionNo}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE sim_business_date
+        SET system_status = #{systemStatus},
+            version_no = version_no + 1,
+            last_switch_at = #{changedAt},
+            last_switch_by = #{operatorId},
+            last_switch_reason = #{reason},
+            updated_at = #{changedAt}
+        WHERE id = 1
+          AND version_no = #{versionNo}
+    </update>
+
+    <select id="nextSwitchId" resultType="long">
+        SELECT COALESCE(MAX(id), 0) + 1
+        FROM sim_business_date_switch
+    </select>
+
+    <insert id="insertSwitch">
+        INSERT INTO sim_business_date_switch (
+            id,
+            from_date,
+            to_date,
+            from_status,
+            to_status,
+            switch_mode,
+            operator_id,
+            switch_reason,
+            day_end_run_ids,
+            notification_count,
+            notification_status,
+            switched_at,
+            created_at
+        ) VALUES (
+            #{id},
+            #{fromDate},
+            #{toDate},
+            #{fromStatus},
+            #{toStatus},
+            #{switchMode},
+            #{operatorId},
+            #{switchReason},
+            #{dayEndRunIds},
+            #{notificationCount},
+            #{notificationStatus},
+            #{switchedAt},
+            #{createdAt}
+        )
+    </insert>
+
+    <select id="findSucceededJobCodes" resultType="string">
+        SELECT r.job_code
+        FROM sim_day_end_run r
+        WHERE r.business_date = #{businessDate}
+          AND r.id = (
+              SELECT MAX(latest.id)
+              FROM sim_day_end_run latest
+              WHERE latest.job_code = r.job_code
+                AND latest.business_date = r.business_date
+          )
+          AND r.run_status = 'SUCCEEDED'
+        ORDER BY r.job_code
+    </select>
+
+    <select id="findRecentSwitches" resultMap="switchMap">
+        SELECT id,
+               from_date,
+               to_date,
+               from_status,
+               to_status,
+               switch_mode,
+               operator_id,
+               switch_reason,
+               day_end_run_ids,
+               notification_count,
+               notification_status,
+               switched_at,
+               created_at
+        FROM sim_business_date_switch
+        ORDER BY switched_at DESC, id DESC
+        OFFSET 0 ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+</mapper>

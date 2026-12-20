@@ -1,0 +1,24 @@
+{
+  "simulatorUrl": "http://localhost:8080",
+  "defaultChannelCode": "100596",
+  "environments": [
+    { "name": "本机 8080", "url": "http://localhost:8080", "defaultChannelCode": "100596" },
+    { "name": "内网 DEV（示例）", "url": "http://10.10.20.30:8080", "defaultChannelCode": "100596" },
+    { "name": "内网 ST（示例）", "url": "http://10.10.20.31:8080", "defaultChannelCode": "100597" }
+  ],
+  "availableChannels": [
+    { "code": "100596", "label": "浦江商业银行渠道(100596)" },
+    { "code": "100597", "label": "申城商业银行渠道(100597)" },
+    { "code": "100000", "label": "机构A默认渠道(100000)" }
+  ],
+  "notifications": {
+    "watchGlobalHighRisk": true,
+    "watchChannelEvents": true
+  },
+  "dictionary": {
+    "ignoreTokens": [],
+    "customAliases": {
+      "MY_CUSTOM_FLAG": "项目自定义扩展标志"
+    }
+  }
+}

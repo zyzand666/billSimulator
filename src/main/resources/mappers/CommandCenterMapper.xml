@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.CommandCenterMapper">
+
+    <select id="summarizeMessagesSince" resultType="map">
+        SELECT
+            COUNT(*) AS total_count,
+            COALESCE(SUM(CASE WHEN direction = 'U' THEN 1 ELSE 0 END), 0) AS inbound_count,
+            COALESCE(SUM(CASE WHEN direction = 'D' THEN 1 ELSE 0 END), 0) AS outbound_count,
+            COALESCE(SUM(CASE WHEN processing_status IN ('COMPLETED', 'GENERATED', 'SETTLED', 'PARTIALLY_SETTLED') THEN 1 ELSE 0 END), 0) AS success_count,
+            COALESCE(SUM(CASE WHEN processing_status IN ('RECEIVED', 'APPLICATION_ACCEPTED') THEN 1 ELSE 0 END), 0) AS pending_count,
+            COALESCE(SUM(CASE WHEN processing_status IN ('REJECTED', 'FAILED', 'CLEARING_FAILED') THEN 1 ELSE 0 END), 0) AS rejected_count
+        FROM sim_message
+        WHERE event_time &gt;= #{dayStart}
+    </select>
+
+    <select id="summarizeAllTimeMessages" resultType="map">
+        SELECT
+            COUNT(*) AS total_count,
+            COALESCE(SUM(CASE WHEN processing_status IN ('REJECTED', 'FAILED', 'CLEARING_FAILED') THEN 1 ELSE 0 END), 0) AS rejected_count
+        FROM sim_message
+    </select>
+
+    <select id="summarizeProtocolFailures" resultType="map">
+        SELECT
+            COUNT(*) AS total_count,
+            COALESCE(SUM(CASE WHEN created_at &gt;= #{dayStart} THEN 1 ELSE 0 END), 0) AS today_count,
+            COALESCE(SUM(CASE WHEN resolution_status IN ('OPEN', 'STILL_FAILED', 'FAILED') THEN 1 ELSE 0 END), 0) AS unresolved_count
+        FROM sim_protocol_failure
+    </select>
+
+    <select id="countMessagesByCodeSince" resultType="map">
+        SELECT
+            message_code AS message_code,
+            COUNT(*) AS total_count,
+            COALESCE(SUM(CASE WHEN processing_status IN ('REJECTED', 'FAILED', 'CLEARING_FAILED') THEN 1 ELSE 0 END), 0) AS rejected_count
+        FROM sim_message
+        WHERE event_time &gt;= #{dayStart}
+        GROUP BY message_code
+    </select>
+
+    <select id="countMessagesByCodeAllTime" resultType="map">
+        SELECT
+            message_code AS message_code,
+            COUNT(*) AS total_count,
+            COALESCE(SUM(CASE WHEN processing_status IN ('REJECTED', 'FAILED', 'CLEARING_FAILED') THEN 1 ELSE 0 END), 0) AS rejected_count
+        FROM sim_message
+        GROUP BY message_code
+    </select>
+
+    <select id="findRecentMessagesForTrend" resultType="map">
+        SELECT
+            direction AS direction,
+            processing_status AS processing_status,
+            event_time AS created_at
+        FROM sim_message
+        WHERE event_time &gt;= #{since}
+        ORDER BY event_time DESC, id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="countChannelTrafficSince" resultType="map">
+        SELECT
+            COALESCE(NULLIF(m.sender_channel_code, ''), m.sender_participant_code, '000000') AS sender_channel_code,
+            COALESCE(NULLIF(m.receiver_channel_code, ''), m.receiver_participant_code, '000000') AS receiver_channel_code,
+            COUNT(*) AS msg_count
+        FROM sim_message m
+        WHERE m.event_time &gt;= #{dayStart}
+        GROUP BY
+            COALESCE(NULLIF(m.sender_channel_code, ''), m.sender_participant_code, '000000'),
+            COALESCE(NULLIF(m.receiver_channel_code, ''), m.receiver_participant_code, '000000')
+    </select>
+
+    <select id="summarizeBillPortfolio" resultType="map">
+        SELECT
+            COUNT(*) AS total_count,
+            COALESCE(SUM(face_amount), 0) AS total_amount,
+            COALESCE(SUM(CASE WHEN settled_flag = 0 AND bill_status NOT IN ('已结清', '已终止') THEN 1 ELSE 0 END), 0) AS active_count,
+            COALESCE(SUM(CASE WHEN settled_flag = 0 AND bill_status NOT IN ('已结清', '已终止') THEN face_amount ELSE 0 END), 0) AS active_amount,
+            COALESCE(SUM(CASE WHEN circulation_flag = '已质押' THEN 1 ELSE 0 END), 0) AS pledged_count,
+            COALESCE(SUM(CASE WHEN circulation_flag = '已质押' THEN face_amount ELSE 0 END), 0) AS pledged_amount,
+            COALESCE(SUM(CASE WHEN settled_flag = 1 OR bill_status = '已结清' THEN 1 ELSE 0 END), 0) AS settled_count,
+            COALESCE(SUM(CASE WHEN settled_flag = 1 OR bill_status = '已结清' THEN face_amount ELSE 0 END), 0) AS settled_amount,
+            COALESCE(SUM(CASE WHEN frozen_flag = 1 OR stop_payment_flag = 1 OR (risk_status IS NOT NULL AND risk_status != 'RS00') THEN 1 ELSE 0 END), 0) AS risk_count
+        FROM sim_bill
+    </select>
+
+    <select id="summarizePaymentSettlements" resultType="map">
+        SELECT
+            COUNT(*) AS payment_count,
+            COALESCE(SUM(payment_amount), 0) AS payment_amount
+        FROM sim_payment
+        WHERE settlement_date = #{businessDate}
+          AND payment_status IN ('SETTLED', 'COMPLETED')
+    </select>
+
+    <select id="summarizeTradeDeals" resultType="map">
+        SELECT
+            COUNT(*) AS deal_count,
+            COALESCE(SUM(deal_amount), 0) AS deal_amount,
+            COALESCE(SUM(COALESCE(settlement_amount, deal_amount)), 0) AS settlement_amount
+        FROM sim_trade_deal
+        WHERE first_settlement_date = #{businessDate}
+          AND deal_status = 'COMPLETED'
+    </select>
+
+    <select id="summarizeOutboxHealth" resultType="map">
+        SELECT
+            COALESCE(SUM(CASE WHEN send_status IN ('PENDING', 'CLAIMED') THEN 1 ELSE 0 END), 0) AS pending_count,
+            COALESCE(SUM(CASE WHEN send_status = 'RETRY_WAIT' THEN 1 ELSE 0 END), 0) AS retry_count,
+            COALESCE(SUM(CASE WHEN send_status = 'FAILED' THEN 1 ELSE 0 END), 0) AS failed_count,
+            COALESCE(SUM(CASE WHEN send_status = 'SENT' AND updated_at &gt;= #{dayStart} THEN 1 ELSE 0 END), 0) AS sent_today_count
+        FROM sim_outbox
+    </select>
+
+    <select id="countOpenApprovals" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_approval_task
+        WHERE action_status IN ('PENDING', 'SCHEDULED', 'WAITING_RESPONSE')
+    </select>
+
+    <select id="findTopProtocolFailureErrors" resultType="map">
+        SELECT
+            error_code AS error_code,
+            failure_stage AS failure_stage,
+            COUNT(*) AS hit_count
+        FROM sim_protocol_failure
+        WHERE error_code IS NOT NULL
+        GROUP BY error_code, failure_stage
+        ORDER BY COUNT(*) DESC, error_code ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findTopRejectedMessageCodes" resultType="map">
+        SELECT
+            processing_result_code AS error_code,
+            COUNT(*) AS hit_count
+        FROM sim_message
+        WHERE processing_status IN ('REJECTED', 'FAILED', 'CLEARING_FAILED')
+          AND processing_result_code IS NOT NULL
+          AND processing_result_code != ''
+        GROUP BY processing_result_code
+        ORDER BY COUNT(*) DESC, processing_result_code ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findRecentMessageFeed" resultType="map">
+        SELECT
+            m.id AS id,
+            m.message_code AS message_code,
+            m.message_id AS message_id,
+            m.direction AS direction,
+            m.business_package_no AS package_no,
+            m.business_subrange AS subrange,
+            m.processing_status AS processing_status,
+            m.processing_result_code AS processing_result_code,
+            COALESCE(m.event_time, m.created_at) AS created_at,
+            COALESCE(NULLIF(m.sender_channel_code, ''), m.sender_participant_code, '000000') AS source_channel,
+            COALESCE(NULLIF(m.receiver_channel_code, ''), m.receiver_participant_code, '000000') AS target_channel
+        FROM sim_message m
+        ORDER BY m.id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findFeaturedSplitPackageNo" resultType="string">
+        SELECT package_no
+        FROM sim_bill
+        WHERE parent_bill_id IS NOT NULL
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLatestActivePackageNo" resultType="string">
+        SELECT package_no
+        FROM sim_bill
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findGenealogyEventsByPackageNo" resultType="map">
+        SELECT
+            e.id AS event_id,
+            e.bill_id AS bill_id,
+            b.range_start_no AS range_start_no,
+            b.range_end_no AS range_end_no,
+            b.face_amount AS face_amount,
+            e.business_case_id AS business_case_id,
+            e.trigger_message_instance_id AS trigger_message_instance_id,
+            tm.message_code AS trigger_message_code,
+            tm.message_id AS trigger_message_id,
+            e.event_type AS event_type,
+            e.old_bill_status AS old_bill_status,
+            e.new_bill_status AS new_bill_status,
+            e.old_circulation_flag AS old_circulation_flag,
+            e.new_circulation_flag AS new_circulation_flag,
+            e.old_holder_participant_code AS old_holder_participant_code,
+            e.new_holder_participant_code AS new_holder_participant_code,
+            e.event_time AS event_time
+        FROM sim_bill_state_event e
+        JOIN sim_bill b ON b.id = e.bill_id
+        LEFT JOIN sim_message tm ON tm.id = e.trigger_message_instance_id
+        WHERE b.package_no = #{packageNo}
+        ORDER BY e.event_time ASC, e.id ASC
+    </select>
+
+</mapper>

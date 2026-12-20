@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.ScenarioFactoryMapper">
+
+    <resultMap id="scenarioRunMap" type="com.finance.billsim.domain.ScenarioFactoryRunRecord">
+        <id property="id" column="id"/>
+        <result property="presetCode" column="preset_code"/>
+        <result property="runName" column="run_name"/>
+        <result property="runStatus" column="run_status"/>
+        <result property="externalPolicy" column="external_policy"/>
+        <result property="externalSyncMode" column="external_sync_mode"/>
+        <result property="targetChannelCode" column="target_channel_code"/>
+        <result property="claimWorkstationId" column="claim_workstation_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="rootBillId" column="root_bill_id"/>
+        <result property="requestJson" column="request_json"/>
+        <result property="summaryJson" column="summary_json"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="triggerSource" column="trigger_source"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="scenarioStepMap" type="com.finance.billsim.domain.ScenarioFactoryStepRecord">
+        <id property="id" column="id"/>
+        <result property="runId" column="run_id"/>
+        <result property="stepOrder" column="step_order"/>
+        <result property="stepCode" column="step_code"/>
+        <result property="stepName" column="step_name"/>
+        <result property="stepStatus" column="step_status"/>
+        <result property="proxySigned" column="proxy_signed"/>
+        <result property="targetBillId" column="target_bill_id"/>
+        <result property="subrangeText" column="subrange_text"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="detailMessage" column="detail_message"/>
+        <result property="elapsedMs" column="elapsed_ms"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="insertRun" parameterType="com.finance.billsim.domain.ScenarioFactoryRunRecord">
+        INSERT INTO sim_scenario_run (
+            id, preset_code, run_name, run_status,
+            external_policy, external_sync_mode,
+            target_channel_code, claim_workstation_id,
+            package_no, root_bill_id,
+            request_json, summary_json, error_message, trigger_source,
+            created_at, updated_at
+        ) VALUES (
+            #{id}, #{presetCode}, #{runName}, #{runStatus},
+            #{externalPolicy}, #{externalSyncMode},
+            #{targetChannelCode}, #{claimWorkstationId},
+            #{packageNo}, #{rootBillId},
+            #{requestJson}, #{summaryJson}, #{errorMessage}, #{triggerSource},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateRun" parameterType="com.finance.billsim.domain.ScenarioFactoryRunRecord">
+        UPDATE sim_scenario_run
+        SET run_status = #{runStatus},
+            target_channel_code = #{targetChannelCode},
+            claim_workstation_id = #{claimWorkstationId},
+            package_no = #{packageNo},
+            root_bill_id = #{rootBillId},
+            summary_json = #{summaryJson},
+            error_message = #{errorMessage},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findRunById" resultMap="scenarioRunMap">
+        SELECT *
+        FROM sim_scenario_run
+        WHERE id = #{id}
+    </select>
+
+    <select id="findRuns" resultMap="scenarioRunMap">
+        SELECT *
+        FROM sim_scenario_run
+        <where>
+            <if test="runStatus != null and runStatus != ''">
+                AND run_status = #{runStatus}
+            </if>
+            <if test="presetCode != null and presetCode != ''">
+                AND preset_code = #{presetCode}
+            </if>
+            <if test="packageNo != null and packageNo != ''">
+                AND package_no LIKE #{packageNo}
+            </if>
+        </where>
+        ORDER BY id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countRuns" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_scenario_run
+        <where>
+            <if test="runStatus != null and runStatus != ''">
+                AND run_status = #{runStatus}
+            </if>
+            <if test="presetCode != null and presetCode != ''">
+                AND preset_code = #{presetCode}
+            </if>
+            <if test="packageNo != null and packageNo != ''">
+                AND package_no LIKE #{packageNo}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertStep" parameterType="com.finance.billsim.domain.ScenarioFactoryStepRecord">
+        INSERT INTO sim_scenario_step (
+            id, run_id, step_order, step_code, step_name, step_status,
+            proxy_signed, target_bill_id, subrange_text,
+            message_instance_id, business_case_id, detail_message, elapsed_ms,
+            created_at, updated_at
+        ) VALUES (
+            #{id}, #{runId}, #{stepOrder}, #{stepCode}, #{stepName}, #{stepStatus},
+            #{proxySigned}, #{targetBillId}, #{subrangeText},
+            #{messageInstanceId}, #{businessCaseId}, #{detailMessage}, #{elapsedMs},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateStep" parameterType="com.finance.billsim.domain.ScenarioFactoryStepRecord">
+        UPDATE sim_scenario_step
+        SET step_status = #{stepStatus},
+            proxy_signed = #{proxySigned},
+            target_bill_id = #{targetBillId},
+            subrange_text = #{subrangeText},
+            message_instance_id = #{messageInstanceId},
+            business_case_id = #{businessCaseId},
+            detail_message = #{detailMessage},
+            elapsed_ms = #{elapsedMs},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findStepsByRunId" resultMap="scenarioStepMap">
+        SELECT *
+        FROM sim_scenario_step
+        WHERE run_id = #{runId}
+        ORDER BY step_order ASC, id ASC
+    </select>
+
+    <select id="findBillsByPackageNo"
+            resultMap="com.finance.billsim.persistence.mapper.BusinessMapper.billMap">
+        SELECT *
+        FROM sim_bill
+        WHERE package_no = #{packageNo}
+        ORDER BY id ASC
+    </select>
+
+    <select id="findActiveUnsettledBills"
+            resultMap="com.finance.billsim.persistence.mapper.BusinessMapper.billMap">
+        SELECT *
+        FROM sim_bill
+        WHERE settled_flag = 0
+          AND bill_status NOT IN ('已结清', '已终止', '已作废', '已撤票')
+          AND circulation_flag NOT IN ('已结束', '已终止')
+        <if test="keywordPattern != null and keywordPattern != ''">
+          <choose>
+              <when test="exactKeyword != null and exactKeyword.length() == 30">
+                  AND package_no = #{exactKeyword}
+              </when>
+              <when test="revPrefix != null and revPrefix != ''">
+                  AND (
+                      package_no_rev LIKE #{revPrefix}
+                      OR current_holder_channel_code = #{exactKeyword}
+                      OR current_holder_participant_identifier = #{exactKeyword}
+                  )
+              </when>
+              <otherwise>
+                  AND (
+                      package_no LIKE #{keywordPattern}
+                      OR current_holder_channel_code LIKE #{keywordPattern}
+                      OR current_holder_participant_identifier LIKE #{keywordPattern}
+                  )
+              </otherwise>
+          </choose>
+        </if>
+        ORDER BY id DESC
+        OFFSET 0 ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <update id="updateBillDatesByPackageNo">
+        UPDATE sim_bill
+        SET issue_date = #{issueDate},
+            due_date = #{dueDate},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE package_no = #{packageNo}
+    </update>
+
+    <update id="updateBillDatesById">
+        UPDATE sim_bill
+        SET issue_date = #{issueDate},
+            due_date = #{dueDate},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{billId}
+    </update>
+
+    <select id="findActiveRepoDiscountsByPackageNo"
+            resultMap="com.finance.billsim.persistence.mapper.DiscountMapper.discountMap">
+        SELECT *
+        FROM sim_discount
+        WHERE package_no = #{packageNo}
+          AND business_category = 'BC09'
+          AND business_status = 'ACTIVE'
+        ORDER BY id DESC
+    </select>
+
+    <select id="findActiveRepoDiscountsByPackageNos"
+            resultMap="com.finance.billsim.persistence.mapper.DiscountMapper.discountMap">
+        SELECT *
+        FROM sim_discount
+        WHERE package_no IN
+        <foreach collection="packageNos" item="pkg" open="(" separator="," close=")">
+            #{pkg}
+        </foreach>
+          AND business_category = 'BC09'
+          AND business_status = 'ACTIVE'
+        ORDER BY id DESC
+    </select>
+
+    <update id="updateRepoDiscountDates">
+        UPDATE sim_discount
+        SET redemption_open_date = #{redemptionOpenDate},
+            redemption_due_date = #{redemptionDueDate},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{discountId}
+    </update>
+
+</mapper>

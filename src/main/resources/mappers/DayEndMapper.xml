@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.DayEndMapper">
+
+    <resultMap id="runMap" type="com.finance.billsim.domain.DayEndRunRecord">
+        <id property="id" column="id"/>
+        <result property="jobCode" column="job_code"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="runNo" column="run_no"/>
+        <result property="runMode" column="run_mode"/>
+        <result property="runStatus" column="run_status"/>
+        <result property="sourceRunId" column="source_run_id"/>
+        <result property="autoKey" column="auto_key"/>
+        <result property="totalCount" column="total_count"/>
+        <result property="successCount" column="success_count"/>
+        <result property="skippedCount" column="skipped_count"/>
+        <result property="failedCount" column="failed_count"/>
+        <result property="cancelRequested" column="cancel_requested"/>
+        <result property="triggerReason" column="trigger_reason"/>
+        <result property="lastError" column="last_error"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="finishedAt" column="finished_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="itemMap" type="com.finance.billsim.domain.DayEndItemRecord">
+        <id property="id" column="id"/>
+        <result property="runId" column="run_id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="businessKey" column="business_key"/>
+        <result property="billId" column="bill_id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="itemStatus" column="item_status"/>
+        <result property="resultCode" column="result_code"/>
+        <result property="resultMessage" column="result_message"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="attemptCount" column="attempt_count"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="candidateMap" type="com.finance.billsim.domain.DayEndCandidate">
+        <constructor>
+            <arg column="business_type" javaType="string"/>
+            <arg column="business_key" javaType="string"/>
+            <arg column="bill_id" javaType="long"/>
+            <arg column="business_case_id" javaType="long"/>
+        </constructor>
+    </resultMap>
+
+    <resultMap id="billMap" type="com.finance.billsim.domain.BillRecord">
+        <id property="id" column="id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="originalPackageNo" column="original_package_no"/>
+        <result property="parentBillId" column="parent_bill_id"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="billType" column="bill_type"/>
+        <result property="billSource" column="bill_source"/>
+        <result property="faceAmount" column="face_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="issueDate" column="issue_date"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="billStatus" column="bill_status"/>
+        <result property="circulationFlag" column="circulation_flag"/>
+        <result property="riskStatus" column="risk_status"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="currentHolderParticipantCode" column="current_holder_participant_code"/>
+        <result property="currentHolderParticipantIdentifier" column="current_holder_participant_identifier"/>
+        <result property="currentHolderChannelCode" column="current_holder_channel_code"/>
+        <result property="drawerParticipantCode" column="drawer_participant_code"/>
+        <result property="drawerParticipantIdentifier" column="drawer_participant_identifier"/>
+        <result property="drawerChannelCode" column="drawer_channel_code"/>
+        <result property="acceptorParticipantCode" column="acceptor_participant_code"/>
+        <result property="acceptorParticipantIdentifier" column="acceptor_participant_identifier"/>
+        <result property="acceptorChannelCode" column="acceptor_channel_code"/>
+        <result property="payeeParticipantCode" column="payee_participant_code"/>
+        <result property="payeeParticipantIdentifier" column="payee_participant_identifier"/>
+        <result property="payeeChannelCode" column="payee_channel_code"/>
+        <result property="splitFlag" column="split_flag"/>
+        <result property="frozenFlag" column="frozen_flag"/>
+        <result property="stopPaymentFlag" column="stop_payment_flag"/>
+        <result property="settledFlag" column="settled_flag"/>
+        <result property="overdueFlag" column="overdue_flag"/>
+        <result property="overdueDate" column="overdue_date"/>
+        <result property="versionNo" column="version_no"/>
+    </resultMap>
+
+    <insert id="insertRun"
+            parameterType="com.finance.billsim.domain.DayEndRunRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_day_end_run (
+            job_code, business_date, run_no, run_mode, run_status,
+            source_run_id, auto_key, total_count, success_count,
+            skipped_count, failed_count, cancel_requested, trigger_reason,
+            created_at, updated_at
+        ) VALUES (
+            #{jobCode}, #{businessDate}, #{runNo}, #{runMode}, 'CREATED',
+            #{sourceRunId}, #{autoKey}, 0, 0, 0, 0, 0, #{triggerReason},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findRunById" resultMap="runMap">
+        SELECT * FROM sim_day_end_run WHERE id = #{id}
+    </select>
+
+    <select id="findRunByIdForUpdate" resultMap="runMap">
+        SELECT * FROM sim_day_end_run WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="findRunByAutoKey" resultMap="runMap">
+        SELECT * FROM sim_day_end_run WHERE auto_key = #{autoKey}
+    </select>
+
+    <select id="findNextRunNo" resultType="int">
+        SELECT COALESCE(MAX(run_no), 0) + 1
+        FROM sim_day_end_run
+        WHERE job_code = #{jobCode}
+          AND business_date = #{businessDate}
+    </select>
+
+    <sql id="runFilter">
+        <where>
+            <if test="jobCode != null and jobCode != ''">
+                AND job_code = #{jobCode}
+            </if>
+            <if test="businessDate != null">
+                AND business_date = #{businessDate}
+            </if>
+            <if test="runStatus != null and runStatus != ''">
+                AND run_status = #{runStatus}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    CAST(run_no AS VARCHAR(20)) LIKE '%' || #{keyword} || '%'
+                    OR trigger_reason LIKE '%' || #{keyword} || '%'
+                    OR last_error LIKE '%' || #{keyword} || '%'
+                )
+            </if>
+            <if test="attention">
+                AND run_status IN ('FAILED', 'PARTIAL_FAILED')
+            </if>
+        </where>
+    </sql>
+
+    <select id="findRuns" resultMap="runMap">
+        SELECT * FROM sim_day_end_run
+        <include refid="runFilter"/>
+        ORDER BY business_date DESC, id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countRuns" resultType="long">
+        SELECT COUNT(*) FROM sim_day_end_run
+        <include refid="runFilter"/>
+    </select>
+
+    <select id="findLatestRunsForBusinessDate" resultMap="runMap">
+        SELECT * FROM sim_day_end_run r
+        WHERE r.business_date = #{businessDate}
+          AND r.id = (
+              SELECT MAX(r2.id)
+              FROM sim_day_end_run r2
+              WHERE r2.business_date = r.business_date
+                AND r2.job_code = r.job_code
+          )
+        ORDER BY r.job_code
+    </select>
+
+    <update id="startRun">
+        UPDATE sim_day_end_run
+        SET run_status = 'RUNNING',
+            started_at = #{startedAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND run_status = 'CREATED'
+    </update>
+
+    <update id="updateRunTotal">
+        UPDATE sim_day_end_run
+        SET total_count = #{totalCount},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="refreshRunCounts">
+        UPDATE sim_day_end_run
+        SET success_count = (
+                SELECT COUNT(*) FROM sim_day_end_item
+                WHERE run_id = #{id} AND item_status = 'SUCCEEDED'
+            ),
+            skipped_count = (
+                SELECT COUNT(*) FROM sim_day_end_item
+                WHERE run_id = #{id} AND item_status = 'SKIPPED'
+            ),
+            failed_count = (
+                SELECT COUNT(*) FROM sim_day_end_item
+                WHERE run_id = #{id} AND item_status = 'FAILED'
+            ),
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="finishRun">
+        UPDATE sim_day_end_run
+        SET run_status = #{status},
+            last_error = #{lastError},
+            finished_at = #{finishedAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="requestCancel">
+        UPDATE sim_day_end_run
+        SET cancel_requested = 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND run_status IN ('CREATED', 'RUNNING')
+    </update>
+
+    <select id="findCancelRequested" resultType="int">
+        SELECT cancel_requested FROM sim_day_end_run WHERE id = #{id}
+    </select>
+
+    <insert id="insertItem"
+            parameterType="com.finance.billsim.domain.DayEndItemRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_day_end_item (
+            run_id, business_type, business_key, bill_id, business_case_id,
+            item_status, attempt_count, created_at, updated_at
+        ) VALUES (
+            #{runId}, #{businessType}, #{businessKey}, #{billId},
+            #{businessCaseId}, 'PENDING', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findItems" resultMap="itemMap">
+        SELECT i.*, b.package_no, b.range_start_no, b.range_end_no
+        FROM sim_day_end_item i
+        LEFT JOIN sim_bill b ON b.id = i.bill_id
+        WHERE i.run_id = #{runId}
+        ORDER BY i.id
+    </select>
+
+    <select id="findItemsPage" resultMap="itemMap">
+        SELECT i.*, b.package_no, b.range_start_no, b.range_end_no
+        FROM sim_day_end_item i
+        LEFT JOIN sim_bill b ON b.id = i.bill_id
+        WHERE i.run_id = #{runId}
+        ORDER BY i.id
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countItems" resultType="long">
+        SELECT COUNT(*) FROM sim_day_end_item WHERE run_id = #{runId}
+    </select>
+
+    <select id="findRetryItems" resultMap="itemMap">
+        SELECT * FROM sim_day_end_item
+        WHERE run_id = #{runId}
+          AND item_status IN ('FAILED', 'PENDING', 'PROCESSING', 'RETRY_WAIT')
+        ORDER BY id
+    </select>
+
+    <update id="claimItem">
+        UPDATE sim_day_end_item
+        SET item_status = 'PROCESSING',
+            attempt_count = attempt_count + 1,
+            started_at = #{startedAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND item_status IN ('PENDING', 'RETRY_WAIT')
+    </update>
+
+    <update id="completeItem">
+        UPDATE sim_day_end_item
+        SET item_status = #{status},
+            result_code = #{resultCode},
+            result_message = #{resultMessage},
+            message_instance_id = #{messageInstanceId},
+            completed_at = #{completedAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND item_status = 'PROCESSING'
+    </update>
+
+    <select id="findDueBillCandidates" resultMap="candidateMap">
+        SELECT 'BILL' AS business_type,
+               package_no AS business_key,
+               id AS bill_id,
+               NULL AS business_case_id
+        FROM sim_bill
+        WHERE (
+                due_date &lt;= #{businessDate}
+                OR (
+                    due_date &gt; #{businessDate}
+                    AND due_date &lt;= #{expiryDueDate}
+                    AND bill_status IN ('已出票', '已承兑')
+                    AND circulation_flag = '待收票'
+                )
+              )
+          AND settled_flag = 0
+          AND frozen_flag = 0
+          AND stop_payment_flag = 0
+          AND overdue_flag = 0
+          AND circulation_flag != '处理中'
+          AND bill_status NOT IN (
+              '处理中', '已结清', '已结束', '已终止', '已取消',
+              '已撤销', '已作废', '已拒付'
+          )
+        ORDER BY due_date, id
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findPromptPaymentCandidates" resultMap="candidateMap">
+        SELECT 'BILL' AS business_type,
+               b.package_no AS business_key,
+               b.id AS bill_id,
+               NULL AS business_case_id
+        FROM sim_bill b
+        WHERE b.due_date &lt;= #{businessDate}
+          AND b.settled_flag = 0
+          AND b.frozen_flag = 0
+          AND b.stop_payment_flag = 0
+          AND b.bill_status IN ('已收票', '已到期', '已拒付')
+          AND b.current_holder_channel_code IS NOT NULL
+          AND b.current_holder_participant_identifier IS NOT NULL
+          AND NOT EXISTS (
+              SELECT 1 FROM sim_payment p
+              WHERE p.bill_id = b.id
+                AND p.payment_status IN ('APPLIED', 'ACCEPTED', 'CLEARING_QUEUED')
+          )
+        ORDER BY b.due_date, b.id
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findMaturityPromptCandidates" resultMap="candidateMap">
+        SELECT 'BILL' AS business_type,
+               b.package_no AS business_key,
+               b.id AS bill_id,
+               NULL AS business_case_id
+        FROM sim_bill b
+        WHERE b.due_date &lt;= #{businessDate}
+          AND b.settled_flag = 0
+          AND b.overdue_flag = 0
+          AND b.bill_status IN ('已收票', '已到期')
+          AND b.circulation_flag NOT IN ('处理中', '待赎回', '追索中', '已结束')
+          AND b.current_holder_channel_code IS NOT NULL
+          AND b.current_holder_participant_identifier IS NOT NULL
+          AND NOT EXISTS (
+              SELECT 1 FROM sim_payment p
+              WHERE p.bill_id = b.id
+                AND p.payment_status IN ('APPLIED', 'ACCEPTED', 'CLEARING_QUEUED')
+          )
+        ORDER BY b.id
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findQueuedClearingCandidates" resultMap="candidateMap">
+        SELECT 'CLEARING' AS business_type,
+               CONCAT('clearing:', c.id) AS business_key,
+               p.bill_id,
+               p.business_case_id
+        FROM sim_clearing_request c
+        JOIN sim_payment p ON p.id = c.payment_id
+        WHERE c.clearing_status = 'QUEUED'
+        ORDER BY c.queued_at, c.id
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findPromptPaymentAutoRejectCandidates" resultMap="candidateMap">
+        SELECT 'PROMPT_PAYMENT' AS business_type,
+               CONCAT('prompt-payment:', p.id) AS business_key,
+               p.bill_id,
+               p.business_case_id
+        FROM sim_payment p
+        JOIN sim_business_case c ON c.id = p.business_case_id
+        WHERE c.business_type = 'PROMPT_PAYMENT'
+          AND c.business_status IN ('ACCEPTANCE_PENDING', 'APPLICATION_ACCEPTED')
+          AND p.payment_status = 'APPLIED'
+          AND p.settlement_date &lt;= #{businessDate}
+        ORDER BY p.settlement_date, p.id
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findPendingBusinessCandidates" resultMap="candidateMap">
+        SELECT c.business_type,
+               CONCAT('business-case:', c.id) AS business_key,
+               (SELECT MIN(b2.id) FROM sim_bill b2 WHERE b2.package_no = m.business_package_no) AS bill_id,
+               c.id AS business_case_id
+        FROM sim_business_case c
+        JOIN sim_message m ON m.id = c.root_message_instance_id
+        WHERE c.business_status IN ('ACCEPTANCE_PENDING', 'WAIT_EXTERNAL_RESPONSE')
+          AND c.business_type IN (
+              'ACCEPTANCE', 'COLLECTION', 'ENDORSEMENT',
+              'GUARANTEE', 'PLEDGE', 'PLEDGE_RELEASE',
+              'DISCOUNT', 'DISCOUNT_REDEMPTION', 'TRANSFERABILITY_REVOKE', 'RECOURSE'
+          )
+          AND (
+              EXISTS (
+                  SELECT 1 FROM sim_bill b
+                  WHERE b.package_no = m.business_package_no
+                    AND b.due_date &gt; #{businessDate}
+                    AND b.due_date &lt;= #{expiryDueDate}
+              )
+              OR c.created_at &lt; #{nextDayStart}
+          )
+        ORDER BY c.id
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findBillByIdForUpdate" resultMap="billMap">
+        SELECT * FROM sim_bill WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <update id="markBillMaturedAndOverdue">
+        UPDATE sim_bill
+        SET overdue_flag = 1,
+            overdue_date = due_date,
+            bill_status = CASE
+                WHEN bill_status = '已到期' THEN bill_status
+                ELSE '已到期'
+            END,
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+          AND overdue_flag = 0
+          AND settled_flag = 0
+    </update>
+</mapper>

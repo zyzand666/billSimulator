@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.PublicControlNumberMapper">
+    <resultMap id="PublicControlNumberResult"
+               type="com.finance.billsim.domain.PublicControlNumberRecord">
+        <id property="id" column="id"/>
+        <result property="channelCode" column="channel_code"/>
+        <result property="numberType" column="number_type"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="numberValue" column="number_value"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert"
+            parameterType="com.finance.billsim.domain.PublicControlNumberRecord">
+        INSERT INTO sim_public_control_number (
+            id, channel_code, number_type, business_date,
+            number_value, message_instance_id, created_at
+        ) VALUES (
+            #{id}, #{channelCode}, #{numberType}, #{businessDate},
+            #{numberValue}, #{messageInstanceId}, #{createdAt}
+        )
+    </insert>
+
+    <select id="findByNumber" resultMap="PublicControlNumberResult">
+        SELECT id, channel_code, number_type, business_date,
+               number_value, message_instance_id, created_at
+        FROM sim_public_control_number
+        WHERE channel_code = #{channelCode}
+          AND number_type = #{numberType}
+          AND business_date = #{businessDate}
+          AND number_value = #{numberValue}
+    </select>
+
+    <select id="findByChannelDateAndNumber" resultMap="PublicControlNumberResult">
+        SELECT id, channel_code, number_type, business_date,
+               number_value, message_instance_id, created_at
+        FROM sim_public_control_number
+        WHERE channel_code = #{channelCode}
+          AND business_date = #{businessDate}
+          AND number_value = #{numberValue}
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+</mapper>

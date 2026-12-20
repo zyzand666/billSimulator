@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.RediscountMapper">
+
+    <resultMap id="rediscountApplyMap" type="com.finance.billsim.domain.RediscountApplyRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="applicationMessageInstanceId" column="application_message_instance_id"/>
+        <result property="lastMessageInstanceId" column="last_message_instance_id"/>
+        <result property="responseMessageInstanceId" column="response_message_instance_id"/>
+        <result property="applyId" column="apply_id"/>
+        <result property="applyRelId" column="apply_rel_id"/>
+        <result property="actType" column="act_type"/>
+        <result property="businessType" column="business_type"/>
+        <result property="rqBranch" column="rq_branch"/>
+        <result property="rqUser" column="rq_user"/>
+        <result property="confirmUser" column="confirm_user"/>
+        <result property="cpBranch" column="cp_branch"/>
+        <result property="billType" column="bill_type"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="draftNumber" column="draft_number"/>
+        <result property="sumAmount" column="sum_amount"/>
+        <result property="buyAmount" column="buy_amount"/>
+        <result property="tenorDays" column="tenor_days"/>
+        <result property="settlementSpeed" column="settlement_speed"/>
+        <result property="clearType" column="clear_type"/>
+        <result property="settlementMode" column="settlement_mode"/>
+        <result property="firstSettlementAmount" column="first_settlement_amount"/>
+        <result property="secondSettlementAmount" column="second_settlement_amount"/>
+        <result property="firstSettlementDate" column="first_settlement_date"/>
+        <result property="secondSettlementDate" column="second_settlement_date"/>
+        <result property="tradeRate" column="trade_rate"/>
+        <result property="payInterest" column="pay_interest"/>
+        <result property="applyStatus" column="apply_status"/>
+        <result property="dealId" column="deal_id"/>
+        <result property="dealTime" column="deal_time"/>
+        <result property="apprResult" column="appr_result"/>
+        <result property="acptUsrId" column="acpt_usr_id"/>
+        <result property="acptUsrName" column="acpt_usr_name"/>
+        <result property="acptUsrNote" column="acpt_usr_note"/>
+        <result property="completeUsrId" column="complete_usr_id"/>
+        <result property="completeUsrName" column="complete_usr_name"/>
+        <result property="completeUsrNote" column="complete_usr_note"/>
+        <result property="approvalUsrId" column="approval_usr_id"/>
+        <result property="approvalUsrName" column="approval_usr_name"/>
+        <result property="approvalUsrNote" column="approval_usr_note"/>
+        <result property="voidNote" column="void_note"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="insertApply" parameterType="com.finance.billsim.domain.RediscountApplyRecord">
+        INSERT INTO sim_rediscount_apply (
+            id, business_case_id, application_message_instance_id,
+            last_message_instance_id, response_message_instance_id,
+            apply_id, apply_rel_id, act_type, business_type,
+            rq_branch, rq_user, confirm_user, cp_branch,
+            bill_type, media_code, draft_number, sum_amount, buy_amount,
+            tenor_days, settlement_speed, clear_type, settlement_mode,
+            first_settlement_amount, second_settlement_amount,
+            first_settlement_date, second_settlement_date,
+            trade_rate, pay_interest, apply_status,
+            deal_id, deal_time, appr_result,
+            acpt_usr_id, acpt_usr_name, acpt_usr_note,
+            complete_usr_id, complete_usr_name, complete_usr_note,
+            approval_usr_id, approval_usr_name, approval_usr_note,
+            void_note, version_no, created_at, updated_at
+        ) VALUES (
+            #{id}, #{businessCaseId}, #{applicationMessageInstanceId},
+            #{lastMessageInstanceId}, #{responseMessageInstanceId},
+            #{applyId}, #{applyRelId}, #{actType}, #{businessType},
+            #{rqBranch}, #{rqUser}, #{confirmUser}, #{cpBranch},
+            #{billType}, #{mediaCode}, #{draftNumber}, #{sumAmount}, #{buyAmount},
+            #{tenorDays}, #{settlementSpeed}, #{clearType}, #{settlementMode},
+            #{firstSettlementAmount}, #{secondSettlementAmount},
+            #{firstSettlementDate}, #{secondSettlementDate},
+            #{tradeRate}, #{payInterest}, #{applyStatus},
+            #{dealId}, #{dealTime}, #{apprResult},
+            #{acptUsrId}, #{acptUsrName}, #{acptUsrNote},
+            #{completeUsrId}, #{completeUsrName}, #{completeUsrNote},
+            #{approvalUsrId}, #{approvalUsrName}, #{approvalUsrNote},
+            #{voidNote}, #{versionNo}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findApplyByApplyId" resultMap="rediscountApplyMap">
+        SELECT * FROM sim_rediscount_apply
+        WHERE apply_id = #{applyId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findApplyById" resultMap="rediscountApplyMap">
+        SELECT * FROM sim_rediscount_apply
+        WHERE id = #{id}
+    </select>
+
+    <select id="findApplyByBusinessCaseId" resultMap="rediscountApplyMap">
+        SELECT * FROM sim_rediscount_apply
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findRecentApplies" resultMap="rediscountApplyMap">
+        SELECT * FROM sim_rediscount_apply
+        ORDER BY id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+
+    <select id="findOpenApplies" resultMap="rediscountApplyMap">
+        SELECT * FROM sim_rediscount_apply
+        WHERE apply_status IN ('ABNORMAL', 'RETURNED')
+        ORDER BY id ASC
+    </select>
+
+    <select id="findOpenAppliesLimited" resultMap="rediscountApplyMap">
+        SELECT * FROM sim_rediscount_apply
+        WHERE apply_status IN ('ABNORMAL', 'RETURNED')
+        ORDER BY id ASC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="sumActiveRediscountBalance" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(a.sum_amount), 0)
+        FROM sim_rediscount_apply a
+        WHERE a.rq_branch = #{branchCode}
+          AND a.apply_status IN ('PENDING_ACCEPT', 'RETURNED', 'DEAL_DONE')
+          AND NOT EXISTS (
+              SELECT 1
+              FROM sim_trade_deal d
+              WHERE d.deal_id = a.deal_id
+                AND d.deal_status = 'MATURED'
+          )
+          <if test="excludeApplyId != null and excludeApplyId != ''">
+              AND a.apply_id &lt;&gt; #{excludeApplyId}
+          </if>
+    </select>
+
+    <select id="sumMonthlyRediscountVolume" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(a.sum_amount), 0)
+        FROM sim_rediscount_apply a
+        WHERE a.rq_branch = #{branchCode}
+          AND a.apply_status IN ('PENDING_ACCEPT', 'RETURNED', 'DEAL_DONE')
+          AND a.first_settlement_date &gt;= #{monthStart}
+          AND a.first_settlement_date &lt;= #{monthEnd}
+          <if test="excludeApplyId != null and excludeApplyId != ''">
+              AND a.apply_id &lt;&gt; #{excludeApplyId}
+          </if>
+    </select>
+
+    <update id="updateApply" parameterType="com.finance.billsim.domain.RediscountApplyRecord">
+        UPDATE sim_rediscount_apply
+        SET last_message_instance_id = #{lastMessageInstanceId},
+            response_message_instance_id = #{responseMessageInstanceId},
+            apply_rel_id = #{applyRelId},
+            act_type = #{actType},
+            draft_number = #{draftNumber},
+            sum_amount = #{sumAmount},
+            buy_amount = #{buyAmount},
+            tenor_days = #{tenorDays},
+            settlement_mode = #{settlementMode},
+            first_settlement_amount = #{firstSettlementAmount},
+            second_settlement_amount = #{secondSettlementAmount},
+            first_settlement_date = #{firstSettlementDate},
+            second_settlement_date = #{secondSettlementDate},
+            trade_rate = #{tradeRate},
+            pay_interest = #{payInterest},
+            apply_status = #{applyStatus},
+            deal_id = #{dealId},
+            deal_time = #{dealTime},
+            appr_result = #{apprResult},
+            acpt_usr_id = #{acptUsrId},
+            acpt_usr_name = #{acptUsrName},
+            acpt_usr_note = #{acptUsrNote},
+            complete_usr_id = #{completeUsrId},
+            complete_usr_name = #{completeUsrName},
+            complete_usr_note = #{completeUsrNote},
+            approval_usr_id = #{approvalUsrId},
+            approval_usr_name = #{approvalUsrName},
+            approval_usr_note = #{approvalUsrNote},
+            void_note = #{voidNote},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+    </update>
+
+    <resultMap id="rediscountCreditMap" type="com.finance.billsim.domain.RediscountCreditRecord">
+        <id property="id" column="id"/>
+        <result property="branchCode" column="branch_code"/>
+        <result property="authType" column="auth_type"/>
+        <result property="authAmount" column="auth_amount"/>
+        <result property="isValid" column="is_valid"/>
+        <result property="lastMessageInstanceId" column="last_message_instance_id"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findCreditByKey" resultMap="rediscountCreditMap">
+        SELECT * FROM sim_rediscount_credit
+        WHERE branch_code = #{branchCode}
+          AND auth_type = #{authType}
+    </select>
+
+    <select id="findValidCreditsByBranch" resultMap="rediscountCreditMap">
+        SELECT * FROM sim_rediscount_credit
+        WHERE branch_code = #{branchCode}
+          AND is_valid = '1'
+        ORDER BY auth_type
+    </select>
+
+    <select id="findAllCredits" resultMap="rediscountCreditMap">
+        SELECT * FROM sim_rediscount_credit
+        ORDER BY updated_at DESC, id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+
+    <insert id="insertCredit" parameterType="com.finance.billsim.domain.RediscountCreditRecord">
+        INSERT INTO sim_rediscount_credit (
+            id, branch_code, auth_type, auth_amount, is_valid,
+            last_message_instance_id, created_at, updated_at
+        ) VALUES (
+            #{id}, #{branchCode}, #{authType}, #{authAmount}, #{isValid},
+            #{lastMessageInstanceId}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateCredit" parameterType="com.finance.billsim.domain.RediscountCreditRecord">
+        UPDATE sim_rediscount_credit
+        SET auth_amount = #{authAmount},
+            is_valid = #{isValid},
+            last_message_instance_id = #{lastMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <resultMap id="rediscountRelationMap" type="com.finance.billsim.domain.RediscountRelationRecord">
+        <id property="id" column="id"/>
+        <result property="cpBranchCode" column="cp_branch_code"/>
+        <result property="branchCode" column="branch_code"/>
+        <result property="relationStatus" column="relation_status"/>
+        <result property="lastMessageInstanceId" column="last_message_instance_id"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findRelationByKey" resultMap="rediscountRelationMap">
+        SELECT * FROM sim_rediscount_relation
+        WHERE cp_branch_code = #{cpBranchCode}
+          AND branch_code = #{branchCode}
+    </select>
+
+    <select id="findRelationsByBranch" resultMap="rediscountRelationMap">
+        SELECT * FROM sim_rediscount_relation
+        WHERE branch_code = #{branchCode}
+        ORDER BY id DESC
+    </select>
+
+    <select id="findAllRelations" resultMap="rediscountRelationMap">
+        SELECT * FROM sim_rediscount_relation
+        ORDER BY updated_at DESC, id DESC
+        FETCH FIRST 100 ROWS ONLY
+    </select>
+
+    <insert id="insertRelation" parameterType="com.finance.billsim.domain.RediscountRelationRecord">
+        INSERT INTO sim_rediscount_relation (
+            id, cp_branch_code, branch_code, relation_status,
+            last_message_instance_id, created_at, updated_at
+        ) VALUES (
+            #{id}, #{cpBranchCode}, #{branchCode}, #{relationStatus},
+            #{lastMessageInstanceId}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateRelation" parameterType="com.finance.billsim.domain.RediscountRelationRecord">
+        UPDATE sim_rediscount_relation
+        SET relation_status = #{relationStatus},
+            last_message_instance_id = #{lastMessageInstanceId},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+</mapper>

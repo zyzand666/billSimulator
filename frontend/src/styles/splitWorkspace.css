@@ -1,0 +1,703 @@
+/* ==========================================================================
+   双屏磁吸分屏工作台（Magnetic Split Workspace）
+   ========================================================================== */
+
+body.is-split-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+.split-topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.split-topbar-btn.is-active {
+  background: #1e5aa8;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(30, 90, 168, 0.28);
+}
+
+.split-topbar-btn.is-active:hover {
+  background: #184b8c;
+  color: #ffffff;
+}
+
+/* 顶栏黄金组合快选弹层 */
+.split-preset-popover {
+  position: fixed;
+  z-index: 1650;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid #cddcea;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 20px 48px rgba(15, 27, 44, 0.2),
+    0 4px 12px rgba(30, 90, 168, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.split-preset-head strong {
+  display: block;
+  font-size: 13.5px;
+  color: #162536;
+}
+
+.split-preset-head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #5f7285;
+}
+
+.split-preset-quick {
+  display: flex;
+  gap: 8px;
+}
+
+.split-preset-quick button {
+  flex: 1;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.split-preset-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7f94;
+  letter-spacing: 0.04em;
+}
+
+.split-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 310px;
+  overflow-y: auto;
+}
+
+.split-preset-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #dbe6f2;
+  background: #f8fbff;
+  color: #172033;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition:
+    border-color 130ms ease,
+    background-color 130ms ease,
+    box-shadow 130ms ease;
+}
+
+.split-preset-item:hover {
+  border-color: #6fa7d8;
+  background: #edf5ff;
+  transform: none;
+}
+
+.split-preset-item.is-current {
+  border-color: #1e5aa8;
+  background: #e9f3ff;
+  box-shadow: 0 0 0 2px rgba(30, 90, 168, 0.14);
+}
+
+.split-preset-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.split-preset-item strong {
+  font-size: 12.5px;
+  color: #162536;
+}
+
+.split-preset-item small {
+  font-size: 11px;
+  color: #5f7285;
+  line-height: 1.35;
+}
+
+.split-preset-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #1e5aa8;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* 双屏模式下 app-shell 固定吃满视口高度 */
+.app-frame.is-split-frame {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-shell.is-split-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 10px;
+}
+
+.split-workspace-shell {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* 双屏模式下打开全局侧滑抽屉（如异步下行报文抽屉、贸易/撤销详情抽屉）浮层覆于右缘，避免双向挤压左右分屏窗格 */
+body.drawer-open .app-frame.is-split-frame {
+  padding-right: 0;
+}
+
+body.drawer-open .app-frame.is-split-frame .topbar-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+body.drawer-open .app-frame.is-split-frame .topbar-search-slot .global-search {
+  width: 220px;
+}
+
+/* 拖动中顶部磁吸刻度线 */
+.split-snap-ruler {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  height: 24px;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.split-snap-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #bcd2ea;
+  background: rgba(255, 255, 255, 0.94);
+  color: #4b6580;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  transition: all 100ms ease;
+}
+
+.split-snap-tick.is-snapped {
+  border-color: #1e5aa8;
+  background: #1e5aa8;
+  color: #ffffff;
+  transform: translateX(-50%) scale(1.1);
+  box-shadow: 0 3px 10px rgba(30, 90, 168, 0.34);
+}
+
+/* 左右独立窗格 */
+.split-pane {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1px solid #d4e1ef;
+  background: #f4f7fb;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(15, 27, 44, 0.05);
+}
+
+.split-pane.is-right {
+  border-color: #c7d9ee;
+}
+
+.split-pane-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+  border-bottom: 1px solid #dce6f2;
+  min-width: 0;
+}
+
+.split-pane-badge {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.split-pane-badge.is-left {
+  background: #e8f1fb;
+  color: #1e5aa8;
+}
+
+.split-pane-badge.is-right {
+  background: #e6f7f5;
+  color: #0f766e;
+}
+
+.split-pane-combobox {
+  flex: 0 1 180px;
+  min-width: 132px;
+}
+
+.split-pane-desc {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #6b7f94;
+  font-size: 11.5px;
+}
+
+.split-pane-bar-actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.split-pane-close-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.split-pane-body {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.split-pane-body > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 列表型核心工作台（报文/票据/异常/异步下行）：窗格内锁高，列表区独立滚动，详情面板作为本窗格右侧滑出抽屉即时呈现 */
+.split-pane-body:has(
+    > .message-query-page,
+    > .bill-query-page,
+    > .workspace.downlink-workspace,
+    > .workspace.exception-workspace
+  ) {
+  overflow: hidden;
+  padding: 8px;
+}
+
+.split-pane-body > .message-query-page,
+.split-pane-body > .bill-query-page {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.split-pane-body .bill-return-bar {
+  flex: 0 0 auto;
+  position: static;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+
+.split-pane-body .bill-return-main {
+  flex: 1 1 180px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.split-pane-body .bill-return-text {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.split-pane-body .bill-return-text small {
+  display: none;
+}
+
+.split-pane-body > .workspace,
+.split-pane-body > .message-query-page > .workspace,
+.split-pane-body > .bill-query-page > .workspace {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+  gap: 0;
+}
+
+.split-pane-body .workspace > .panel.message-panel,
+.split-pane-body .workspace > .panel.bill-ledger-panel {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.split-pane-body .workspace > .panel > *:not(.table-wrap):not(.downlink-routing-panel) {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.split-pane-body .workspace > .panel > .table-wrap,
+.split-pane-body .workspace > .panel > .downlink-routing-panel {
+  flex: 1 1 0;
+  min-height: 120px;
+  max-height: none;
+  overflow: auto;
+}
+
+.split-pane-body .workspace.detail-collapsed > .detail-panel {
+  display: none;
+}
+
+@keyframes split-detail-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.split-pane-body .workspace:not(.detail-collapsed) > .detail-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(calc(100% - 24px), 460px);
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  z-index: 25;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #ffffff;
+  border: 1px solid #a8c4e4;
+  border-radius: 12px;
+  box-shadow:
+    -14px 0 36px rgba(15, 27, 44, 0.22),
+    0 2px 10px rgba(30, 90, 168, 0.1);
+  animation: split-detail-slide-in 170ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 窗格内头部、快筛芯片、筛选栏、分页条紧凑适配，避免半宽时横向溢出或按钮裁切 */
+.split-pane-body .panel-title {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.split-pane-body .panel-title h2 {
+  font-size: calc(15px + var(--font-size-offset, 0px));
+  line-height: 1.3;
+}
+
+.split-pane-body .panel-title p {
+  display: none;
+}
+
+.split-pane-body .bill-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 100%;
+}
+
+.split-workspace-shell .split-pane-body .message-filter-bar,
+.split-workspace-shell .split-pane-body .filter-grid {
+  padding: 8px 12px;
+  gap: 7px 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.split-workspace-shell .split-pane-body .message-filter-bar > .filter-field,
+.split-workspace-shell .split-pane-body .filter-grid > .filter-field {
+  min-width: 0;
+  max-width: none;
+}
+
+.split-workspace-shell .split-pane-body .message-filter-bar > .subrange-filter-field,
+.split-workspace-shell .split-pane-body .filter-grid > .subrange-filter-field {
+  grid-column: 1 / -1;
+  min-width: 0;
+  max-width: none;
+}
+
+.split-workspace-shell .split-pane-body .message-filter-bar > .filter-bar-actions,
+.split-workspace-shell .split-pane-body .message-filter-bar.downlink-filter-bar:not(.is-expanded) > .filter-bar-actions,
+.split-workspace-shell .split-pane-body .message-filter-bar.failure-filter-bar:not(.is-expanded) > .filter-bar-actions,
+.split-workspace-shell .split-pane-body .message-filter-bar.cancellation-filter-bar:not(.is-expanded) > .filter-bar-actions {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  min-height: 0;
+}
+
+.split-workspace-shell .split-pane-body .downlink-toolbar-row,
+.split-workspace-shell .split-pane-body .downlink-status-strip,
+.split-workspace-shell .split-pane-body .sr-task-ribbon {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.split-pane-body .detail-hint {
+  margin: 5px 12px;
+  padding: 4px 10px;
+}
+
+.split-pane-body .pagination-bar {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 12px;
+}
+
+.split-pane-body .downlink-title-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.split-pane-body .downlink-view-switch {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.split-pane-body .downlink-view-tab {
+  height: 30px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.split-pane-body .downlink-view-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 转贴现 / 再贴现交易台在分屏窗格内恢复自然滚动并单列堆叠双席位，避免 0px 塌陷与横向挤压 */
+.split-workspace-shell .split-pane-body .trade-console-page {
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.split-workspace-shell .split-pane-body .arena-root {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  gap: 10px;
+}
+
+.split-workspace-shell .split-pane-body .arena-command-ribbon {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+}
+
+.split-workspace-shell .split-pane-body .arena-floor-grid {
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  overflow: visible;
+  gap: 10px;
+}
+
+.split-workspace-shell .split-pane-body .arena-desk {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.split-workspace-shell .split-pane-body .arena-desk-body,
+.split-workspace-shell .split-pane-body .arena-pool-section,
+.split-workspace-shell .split-pane-body .arena-bill-table {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.split-workspace-shell .split-pane-body .arena-bill-table-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* 其他多栏页面（业务发起、日终批处理、场景造票）在半宽分屏内自适应单列排布 */
+.split-workspace-shell .split-pane-body .initiation-groups.is-quadrant,
+.split-workspace-shell .split-pane-body .day-end-workspace,
+.split-workspace-shell .split-pane-body .day-end-bottom-grid,
+.split-workspace-shell .split-pane-body .sf-workspace-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 中央磁吸分隔轨 */
+.split-divider {
+  position: relative;
+  flex: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  outline: none;
+  z-index: 15;
+}
+
+.split-divider-rail {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 999px;
+  background: #cddbe9;
+  transition: background-color 140ms ease, width 140ms ease, box-shadow 140ms ease;
+}
+
+.split-divider:hover .split-divider-rail,
+.split-divider:focus-visible .split-divider-rail,
+.split-divider.is-dragging .split-divider-rail {
+  width: 3px;
+  background: #1e5aa8;
+  box-shadow: 0 0 0 3px rgba(30, 90, 168, 0.14);
+}
+
+.split-divider.is-snapped .split-divider-rail {
+  background: #0f766e;
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.22);
+}
+
+.split-divider-grip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 3px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #c5d6e8;
+  box-shadow: 0 2px 6px rgba(15, 27, 44, 0.08);
+}
+
+.split-divider-grip span {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: #6b84a0;
+}
+
+.split-divider.is-dragging .split-divider-grip {
+  border-color: #1e5aa8;
+  background: #eef5ff;
+}
+
+.split-divider-swap {
+  position: relative;
+  z-index: 2;
+  margin-top: 8px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid #c5d6e8;
+  background: #ffffff;
+  color: #1e5aa8;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(15, 27, 44, 0.08);
+  opacity: 0.72;
+  transition: opacity 130ms ease, background-color 130ms ease, color 130ms ease;
+}
+
+.split-divider:hover .split-divider-swap,
+.split-divider-swap:focus-visible {
+  opacity: 1;
+}
+
+.split-divider-swap:hover {
+  background: #1e5aa8;
+  border-color: #1e5aa8;
+  color: #ffffff;
+  transform: none;
+}
+
+.split-ratio-pill {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #0f1b2c;
+  color: #e6f2ff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(15, 27, 44, 0.3);
+  pointer-events: none;
+  z-index: 30;
+}

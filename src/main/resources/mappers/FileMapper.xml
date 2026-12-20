@@ -1,0 +1,942 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.FileMapper">
+
+    <resultMap id="definitionMap"
+               type="com.finance.billsim.domain.FileDefinitionRecord">
+        <id property="fileType" column="file_type"/>
+        <result property="fileNamePrefix" column="file_name_prefix"/>
+        <result property="fileExtension" column="file_extension"/>
+        <result property="formatVersion" column="format_version"/>
+        <result property="specificationRef" column="specification_ref"/>
+        <result property="displayName" column="display_name"/>
+        <result property="requiredFlag" column="required_flag"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="enabled" column="enabled"/>
+    </resultMap>
+
+    <resultMap id="jobMap" type="com.finance.billsim.domain.FileJobRecord">
+        <id property="id" column="id"/>
+        <result property="fileType" column="file_type"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="formatVersion" column="format_version"/>
+        <result property="sequenceNo" column="sequence_no"/>
+        <result property="runMode" column="run_mode"/>
+        <result property="jobStatus" column="job_status"/>
+        <result property="generationReason" column="generation_reason"/>
+        <result property="artifactId" column="artifact_id"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="fileName" column="file_name"/>
+        <result property="contentSha256" column="content_sha256"/>
+        <result property="byteSize" column="byte_size"/>
+        <result property="recordCount" column="record_count"/>
+        <result property="totalAmount" column="artifact_total_amount"/>
+        <result property="artifactStatus" column="artifact_status"/>
+        <result property="generatedAt" column="generated_at"/>
+        <result property="availableAt" column="available_at"/>
+        <result property="createdAt" column="job_created_at"/>
+        <result property="updatedAt" column="job_updated_at"/>
+    </resultMap>
+
+    <resultMap id="artifactMetaMap"
+               type="com.finance.billsim.domain.FileArtifactRecord">
+        <id property="id" column="id"/>
+        <result property="fileJobId" column="file_job_id"/>
+        <result property="fileType" column="file_type"/>
+        <result property="formatVersion" column="format_version"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="sequenceNo" column="sequence_no"/>
+        <result property="fileName" column="file_name"/>
+        <result property="storageKind" column="storage_kind"/>
+        <result property="contentSha256" column="content_sha256"/>
+        <result property="byteSize" column="byte_size"/>
+        <result property="recordCount" column="record_count"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="artifactStatus" column="artifact_status"/>
+        <result property="generatedAt" column="generated_at"/>
+        <result property="availableAt" column="available_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="artifactFullMap" extends="artifactMetaMap"
+               type="com.finance.billsim.domain.FileArtifactRecord">
+        <result property="content" column="content" jdbcType="VARBINARY"/>
+    </resultMap>
+
+    <resultMap id="transferMap"
+               type="com.finance.billsim.domain.FileTransferRecord">
+        <id property="id" column="id"/>
+        <result property="artifactId" column="artifact_id"/>
+        <result property="transferType" column="transfer_type"/>
+        <result property="targetParticipant" column="target_participant"/>
+        <result property="transferNo" column="transfer_no"/>
+        <result property="transferStatus" column="transfer_status"/>
+        <result property="contentSha256" column="content_sha256"/>
+        <result property="resultMessage" column="result_message"/>
+        <result property="transferredAt" column="transferred_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="reconciliationRunMap"
+               type="com.finance.billsim.domain.ReconciliationRunRecord">
+        <id property="id" column="id"/>
+        <result property="reconType" column="recon_type"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="localFileId" column="local_file_id"/>
+        <result property="externalFileId" column="external_file_id"/>
+        <result property="reconStatus" column="recon_status"/>
+        <result property="localRecordCount" column="local_record_count"/>
+        <result property="externalRecordCount" column="external_record_count"/>
+        <result property="differenceCount" column="difference_count"/>
+        <result property="localFileName" column="local_file_name"/>
+        <result property="externalFileName" column="external_file_name"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="finishedAt" column="finished_at"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="reconciliationDetailMap"
+               type="com.finance.billsim.domain.ReconciliationDetailRecord">
+        <id property="id" column="id"/>
+        <result property="reconciliationRunId" column="reconciliation_run_id"/>
+        <result property="businessKey" column="business_key"/>
+        <result property="differenceType" column="difference_type"/>
+        <result property="differenceFields" column="difference_fields"/>
+        <result property="localSummary" column="local_summary"/>
+        <result property="externalSummary" column="external_summary"/>
+        <result property="handleStatus" column="handle_status"/>
+        <result property="handleReason" column="handle_reason"/>
+        <result property="handledAt" column="handled_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findDefinitions" resultMap="definitionMap">
+        SELECT * FROM sim_file_definition
+        WHERE enabled = 1
+        ORDER BY sort_order, file_type
+    </select>
+
+    <select id="findDefinition" resultMap="definitionMap">
+        SELECT * FROM sim_file_definition WHERE file_type = #{fileType}
+    </select>
+
+    <select id="findNextSequence" resultType="int">
+        SELECT COALESCE(MAX(sequence_no), 0) + 1
+        FROM sim_file_job
+        WHERE file_type = #{fileType}
+          AND business_date = #{businessDate}
+          AND format_version = #{formatVersion}
+    </select>
+
+    <insert id="insertJob"
+            parameterType="com.finance.billsim.domain.FileJobRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_file_job (
+            file_type, business_date, format_version, sequence_no,
+            run_mode, job_status, generation_reason, created_at, updated_at
+        ) VALUES (
+            #{fileType}, #{businessDate}, #{formatVersion}, #{sequenceNo},
+            #{runMode}, #{jobStatus}, #{generationReason},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateJob">
+        UPDATE sim_file_job
+        SET job_status = #{status},
+            artifact_id = #{artifactId},
+            error_message = #{errorMessage},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <sql id="jobFilter">
+        <where>
+            <if test="businessDate != null">
+                AND j.business_date = #{businessDate}
+            </if>
+            <if test="fileType != null and fileType != ''">
+                AND j.file_type = #{fileType}
+            </if>
+            <if test="jobStatus != null and jobStatus != ''">
+                AND j.job_status = #{jobStatus}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="jobSelect">
+        SELECT j.id, j.file_type, j.business_date, j.format_version,
+               j.sequence_no, j.run_mode, j.job_status,
+               j.generation_reason, j.artifact_id, j.error_message,
+               j.created_at AS job_created_at,
+               j.updated_at AS job_updated_at,
+               a.file_name, a.content_sha256, a.byte_size, a.record_count,
+               a.total_amount AS artifact_total_amount,
+               a.artifact_status, a.generated_at, a.available_at
+        FROM sim_file_job j
+        LEFT JOIN sim_file_artifact a ON a.id = j.artifact_id
+    </sql>
+
+    <select id="findJobs" resultMap="jobMap">
+        <include refid="jobSelect"/>
+        <include refid="jobFilter"/>
+        ORDER BY j.business_date DESC, j.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countJobs" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_file_job j
+        <include refid="jobFilter"/>
+    </select>
+
+    <select id="findJobById" resultMap="jobMap">
+        <include refid="jobSelect"/>
+        WHERE j.id = #{id}
+    </select>
+
+    <insert id="linkDayEndFileJob">
+        INSERT INTO sim_day_end_file_job (run_id, file_job_id)
+        SELECT #{runId}, j.id FROM sim_file_job j
+        WHERE j.id = #{jobId}
+          AND NOT EXISTS (
+              SELECT 1 FROM sim_day_end_file_job l
+              WHERE l.run_id = #{runId} AND l.file_job_id = j.id
+          )
+    </insert>
+
+    <select id="findDayEndFileJobs" resultMap="jobMap">
+        <include refid="jobSelect"/>
+        LEFT JOIN sim_day_end_file_job l
+            ON l.file_job_id = j.id AND l.run_id = #{runId}
+        WHERE j.business_date = #{businessDate}
+          AND (l.file_job_id IS NOT NULL OR
+               (j.run_mode IN ('BATCH', 'AUTO') AND j.generation_reason = #{reason}))
+        ORDER BY CASE WHEN l.file_job_id IS NULL THEN 1 ELSE 0 END, j.id DESC
+    </select>
+
+    <sql id="artifactMetaColumns">
+        id, file_job_id, file_type, format_version, business_date,
+        sequence_no, file_name, storage_kind, content_sha256,
+        byte_size, record_count, total_amount, artifact_status,
+        generated_at, available_at, created_at, updated_at
+    </sql>
+
+    <select id="findAvailableArtifact" resultMap="artifactMetaMap">
+        SELECT <include refid="artifactMetaColumns"/>
+        FROM sim_file_artifact
+        WHERE file_type = #{fileType}
+          AND business_date = #{businessDate}
+          AND artifact_status = 'AVAILABLE'
+          AND storage_kind = 'DATABASE'
+        ORDER BY sequence_no DESC, id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findImportedArtifactByHash" resultMap="artifactMetaMap">
+        SELECT <include refid="artifactMetaColumns"/>
+        FROM sim_file_artifact
+        WHERE file_type = #{fileType}
+          AND business_date = #{businessDate}
+          AND content_sha256 = #{contentSha256}
+          AND storage_kind = 'IMPORTED_DB'
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <insert id="insertArtifact"
+            parameterType="com.finance.billsim.domain.FileArtifactRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_file_artifact (
+            file_job_id, file_type, format_version, business_date,
+            sequence_no, file_name, storage_kind, content, content_sha256,
+            byte_size, record_count, total_amount, artifact_status,
+            generated_at, available_at, created_at, updated_at
+        ) VALUES (
+            #{fileJobId}, #{fileType}, #{formatVersion}, #{businessDate},
+            #{sequenceNo}, #{fileName}, #{storageKind},
+            #{content,jdbcType=VARBINARY}, #{contentSha256},
+            #{byteSize}, #{recordCount}, #{totalAmount}, #{artifactStatus},
+            #{generatedAt}, #{availableAt}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findArtifactById" resultMap="artifactFullMap">
+        SELECT * FROM sim_file_artifact WHERE id = #{id}
+    </select>
+
+    <select id="findArtifactMetaById" resultMap="artifactMetaMap">
+        SELECT <include refid="artifactMetaColumns"/>
+        FROM sim_file_artifact
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insertTransfer"
+            parameterType="com.finance.billsim.domain.FileTransferRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_file_transfer (
+            artifact_id, transfer_type, target_participant, transfer_no,
+            transfer_status, content_sha256, result_message, transferred_at,
+            created_at
+        ) VALUES (
+            #{artifactId}, #{transferType}, #{targetParticipant}, #{transferNo},
+            #{transferStatus}, #{contentSha256}, #{resultMessage},
+            #{transferredAt}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findTransfers" resultMap="transferMap">
+        SELECT * FROM sim_file_transfer
+        WHERE artifact_id = #{artifactId}
+        ORDER BY transferred_at DESC, id DESC
+    </select>
+
+    <select id="countTransfers" resultType="int">
+        SELECT COUNT(*) FROM sim_file_transfer
+        WHERE artifact_id = #{artifactId}
+    </select>
+
+    <select id="countSuccessfulTransfers" resultType="int">
+        SELECT COUNT(*) FROM sim_file_transfer
+        WHERE artifact_id = #{artifactId}
+          AND transfer_type = #{transferType}
+          AND transfer_status = 'SUCCEEDED'
+    </select>
+
+    <insert id="insertReconciliationRun"
+            parameterType="com.finance.billsim.domain.ReconciliationRunRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_reconciliation_run (
+            recon_type, business_date, local_file_id, external_file_id,
+            recon_status, started_at, created_at, updated_at
+        ) VALUES (
+            #{reconType}, #{businessDate}, #{localFileId}, #{externalFileId},
+            'RUNNING', #{startedAt}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateReconciliationRun">
+        UPDATE sim_reconciliation_run
+        SET recon_status = #{status},
+            local_record_count = #{localCount},
+            external_record_count = #{externalCount},
+            difference_count = #{differenceCount},
+            error_message = #{errorMessage},
+            finished_at = #{finishedAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <sql id="reconciliationSelect">
+        SELECT r.*,
+               l.file_name AS local_file_name,
+               e.file_name AS external_file_name
+        FROM sim_reconciliation_run r
+        LEFT JOIN sim_file_artifact l ON l.id = r.local_file_id
+        LEFT JOIN sim_file_artifact e ON e.id = r.external_file_id
+    </sql>
+
+    <select id="findReconciliationRun" resultMap="reconciliationRunMap">
+        <include refid="reconciliationSelect"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="findReconciliationByExternalFile" resultMap="reconciliationRunMap">
+        <include refid="reconciliationSelect"/>
+        WHERE r.external_file_id = #{externalFileId}
+        ORDER BY r.id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <sql id="reconciliationFilter">
+        <where>
+            <if test="businessDate != null">
+                AND r.business_date = #{businessDate}
+            </if>
+            <if test="reconStatus != null and reconStatus != ''">
+                AND r.recon_status = #{reconStatus}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findReconciliationRuns" resultMap="reconciliationRunMap">
+        <include refid="reconciliationSelect"/>
+        <include refid="reconciliationFilter"/>
+        ORDER BY r.business_date DESC, r.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countReconciliationRuns" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_reconciliation_run r
+        <include refid="reconciliationFilter"/>
+    </select>
+
+    <insert id="insertReconciliationDetail"
+            parameterType="com.finance.billsim.domain.ReconciliationDetailRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_reconciliation_detail (
+            reconciliation_run_id, business_key, difference_type,
+            difference_fields, local_summary, external_summary,
+            handle_status, created_at, updated_at
+        ) VALUES (
+            #{reconciliationRunId}, #{businessKey}, #{differenceType},
+            #{differenceFields}, #{localSummary}, #{externalSummary},
+            'OPEN', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findReconciliationDetails" resultMap="reconciliationDetailMap">
+        SELECT * FROM sim_reconciliation_detail
+        WHERE reconciliation_run_id = #{runId}
+        ORDER BY id
+    </select>
+
+    <select id="findReconciliationDetailsPage" resultMap="reconciliationDetailMap">
+        SELECT * FROM sim_reconciliation_detail
+        WHERE reconciliation_run_id = #{runId}
+        ORDER BY id
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countReconciliationDetails" resultType="long">
+        SELECT COUNT(*) FROM sim_reconciliation_detail
+        WHERE reconciliation_run_id = #{runId}
+    </select>
+
+    <select id="findReconciliationDetail" resultMap="reconciliationDetailMap">
+        SELECT * FROM sim_reconciliation_detail WHERE id = #{id}
+    </select>
+
+    <update id="handleReconciliationDetail">
+        UPDATE sim_reconciliation_detail
+        SET handle_status = #{status},
+            handle_reason = #{reason},
+            handled_at = #{handledAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND handle_status = 'OPEN'
+    </update>
+
+    <update id="handleReconciliationDetailsBatch">
+        UPDATE sim_reconciliation_detail
+        SET handle_status = #{status},
+            handle_reason = #{reason},
+            handled_at = #{handledAt},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE reconciliation_run_id = #{runId}
+          AND handle_status = 'OPEN'
+          AND id IN
+          <foreach collection="ids" item="diffId" open="(" separator="," close=")">
+              #{diffId}
+          </foreach>
+    </update>
+
+    <select id="findMessageReconciliationData" resultType="map">
+        SELECT message_code,
+               message_id,
+               direction,
+               message_created_at,
+               channel_code
+        FROM (
+            SELECT m.message_code,
+                   m.message_id,
+                   m.direction,
+                   m.message_created_at,
+                   CASE WHEN m.direction = 'U'
+                        THEN CASE WHEN m.sender_channel_code IS NOT NULL
+                                       AND LENGTH(TRIM(m.sender_channel_code)) &gt; 0
+                                  THEN m.sender_channel_code
+                                  ELSE COALESCE(
+                                      (SELECT bp.business_channel_code
+                                       FROM sim_branch_participant bp
+                                       WHERE bp.participant_code = m.sender_participant_code
+                                       ORDER BY bp.id
+                                       FETCH FIRST 1 ROWS ONLY),
+                                      m.sender_participant_code)
+                             END
+                        ELSE CASE WHEN m.receiver_channel_code IS NOT NULL
+                                       AND LENGTH(TRIM(m.receiver_channel_code)) &gt; 0
+                                  THEN m.receiver_channel_code
+                                  ELSE COALESCE(
+                                      (SELECT bp.business_channel_code
+                                       FROM sim_branch_participant bp
+                                       WHERE bp.participant_code = m.receiver_participant_code
+                                       ORDER BY bp.id
+                                       FETCH FIRST 1 ROWS ONLY),
+                                      m.receiver_participant_code)
+                             END
+                   END AS channel_code
+            FROM sim_message m
+            WHERE (
+                    m.processing_status = 'COMPLETED'
+                    OR (
+                        m.direction = 'D'
+                        AND EXISTS (
+                            SELECT 1
+                            FROM sim_outbox o
+                            WHERE o.message_instance_id = m.id
+                              AND o.send_status = 'SENT'
+                        )
+                    )
+                  )
+              AND m.message_created_at &gt;= #{start}
+              AND m.message_created_at &lt; #{end}
+              AND m.direction IN ('U', 'D')
+              AND m.message_code NOT IN (
+                  'PKM.001.001', 'PKM.002.001', 'PKM.003.001', 'PKM.004.001',
+                  'CCM.004.002', 'CCM.005.002', 'CCM.006.002', 'CCM.007.002',
+                  'CCM.008.002', 'CCM.011.002', 'CCM.012.002', 'CCM.013.002', 'CCM.014.002',
+                  'CIM.001.002',
+                  'MEM.008.001', 'MEM.009.001', 'MEM.011.001', 'MEM.012.001'
+              )
+              AND COALESCE(m.receiver_participant_code, '') &lt;&gt; '999999'
+        ) messages
+        ORDER BY channel_code, direction, message_id, message_code
+    </select>
+
+    <select id="findClearingSettlementData" resultType="map">
+        SELECT c.delivery_order_no,
+               c.settlement_type,
+               c.settlement_mode,
+               c.clearing_type,
+               c.settlement_amount,
+               c.debtor_participant_code,
+               c.creditor_participant_code,
+               COALESCE(
+                   (SELECT bp.business_channel_code
+                    FROM sim_branch_participant bp
+                    WHERE bp.participant_code = c.debtor_participant_code
+                    ORDER BY bp.id
+                    FETCH FIRST 1 ROWS ONLY),
+                   c.debtor_participant_code) AS debtor_channel_code,
+               COALESCE(
+                   (SELECT bp.business_channel_code
+                    FROM sim_branch_participant bp
+                    WHERE bp.participant_code = c.creditor_participant_code
+                    ORDER BY bp.id
+                    FETCH FIRST 1 ROWS ONLY),
+                   c.creditor_participant_code) AS creditor_channel_code,
+               CASE WHEN c.clearing_status = 'SUCCEEDED' THEN 'R20'
+                    WHEN c.clearing_status = 'FAILED' THEN 'R21'
+                    WHEN c.clearing_status = 'CANCELED' THEN 'R23'
+                    ELSE 'R21' END AS stl_result
+        FROM sim_clearing_request c
+        WHERE c.created_at &gt;= #{start}
+          AND c.created_at &lt; #{end}
+        ORDER BY c.delivery_order_no
+    </select>
+
+    <select id="findPromptPaymentUnpaidData" resultType="map">
+        SELECT b.id AS bill_id,
+               b.package_no,
+               b.range_start_no,
+               b.range_end_no,
+               b.face_amount,
+               b.standard_amount,
+               b.media_code,
+               b.bill_type,
+               b.bill_source,
+               b.issue_date,
+               b.due_date,
+               b.current_holder_channel_code,
+               b.current_holder_participant_identifier,
+               b.current_holder_participant_code,
+               b.updated_at
+        FROM sim_bill b
+        WHERE (
+            b.bill_status = '已拒付'
+            OR (b.bill_status = '已到期' AND b.circulation_flag IN ('托收在途', '追索中'))
+        )
+          AND b.due_date &lt;= #{businessDate}
+          AND b.settled_flag = 0
+        ORDER BY b.package_no, b.range_start_no, b.id
+    </select>
+
+    <select id="findBatchClearingPredictionData" resultType="map">
+        SELECT c.debtor_participant_code,
+               c.creditor_participant_code,
+               c.settlement_amount,
+               COALESCE(
+                   (SELECT bp.business_channel_code
+                    FROM sim_branch_participant bp
+                    WHERE bp.participant_code = c.debtor_participant_code
+                    ORDER BY bp.id
+                    FETCH FIRST 1 ROWS ONLY),
+                   c.debtor_participant_code) AS debtor_channel_code,
+               COALESCE(
+                   (SELECT bp.business_channel_code
+                    FROM sim_branch_participant bp
+                    WHERE bp.participant_code = c.creditor_participant_code
+                    ORDER BY bp.id
+                    FETCH FIRST 1 ROWS ONLY),
+                   c.creditor_participant_code) AS creditor_channel_code
+        FROM sim_clearing_request c
+        WHERE c.created_at &gt;= #{start}
+          AND c.created_at &lt; #{end}
+          AND c.clearing_status = 'QUEUED'
+        ORDER BY c.delivery_order_no
+    </select>
+
+    <select id="findArtifactByChannel" resultMap="artifactMetaMap">
+        SELECT <include refid="artifactMetaColumns"/>
+        FROM sim_file_artifact
+        WHERE file_type = #{fileType}
+          AND business_date = #{businessDate}
+          AND artifact_status = 'AVAILABLE'
+          AND file_name LIKE #{pattern}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findDueAcceptorChannels" resultType="map">
+        SELECT b.acceptor_channel_code AS channel_code,
+               MIN(b.acceptor_participant_code) AS participant_code,
+               MIN(b.acceptor_participant_identifier) AS participant_identifier
+        FROM sim_bill b
+        WHERE b.due_date = #{businessDate}
+          AND b.acceptor_channel_code IS NOT NULL
+        GROUP BY b.acceptor_channel_code
+        ORDER BY b.acceptor_channel_code
+    </select>
+
+    <select id="findAcceptedMaturityHistoryForChannel" resultType="map">
+        SELECT e.id AS event_id,
+               e.business_case_id,
+               e.event_type,
+               e.event_time,
+               e.old_bill_status,
+               e.new_bill_status,
+               e.old_circulation_flag,
+               e.new_circulation_flag,
+               e.operator_type,
+               e.operator_id,
+               b.package_no,
+               b.range_start_no,
+               b.range_end_no,
+               b.face_amount,
+               b.standard_amount,
+               b.media_code,
+               b.bill_type,
+               b.bill_source,
+               b.issue_date,
+               b.due_date,
+               b.transferability_mark,
+               b.drawer_channel_code,
+               b.drawer_participant_code,
+               b.drawer_participant_identifier,
+               b.acceptor_channel_code,
+               b.acceptor_participant_code,
+               b.acceptor_participant_identifier
+        FROM sim_bill_state_event e
+        JOIN sim_bill b ON b.id = e.bill_id
+        WHERE b.due_date = #{businessDate}
+          AND b.acceptor_channel_code = #{channelCode}
+        ORDER BY b.package_no, b.range_start_no, e.event_time, e.id
+    </select>
+
+    <select id="findArtifactByFileName" resultMap="artifactMetaMap">
+        SELECT <include refid="artifactMetaColumns"/>
+        FROM sim_file_artifact
+        WHERE file_name = #{fileName}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findSettledBillSettlementData" resultType="map">
+        SELECT b.id AS bill_id,
+               b.package_no,
+               b.range_start_no,
+               b.range_end_no,
+               b.face_amount,
+               b.standard_amount,
+               p.payer_channel_code,
+               p.receiver_channel_code,
+               CASE WHEN EXISTS (
+                   SELECT 1 FROM sim_discount d
+                   WHERE d.bill_id = b.id
+                     AND d.business_status IN ('COMPLETED', 'SETTLED')
+               ) THEN 1 ELSE 0 END AS discounted
+        FROM sim_bill b
+        JOIN sim_payment p ON p.bill_id = b.id
+        WHERE b.settled_flag = 1
+          AND p.payment_status = 'COMPLETED'
+          AND p.settlement_date = #{businessDate}
+        UNION ALL
+        SELECT b.id AS bill_id,
+               b.package_no,
+               b.range_start_no,
+               b.range_end_no,
+               b.face_amount,
+               b.standard_amount,
+               b.acceptor_channel_code AS payer_channel_code,
+               b.current_holder_channel_code AS receiver_channel_code,
+               CASE WHEN EXISTS (
+                   SELECT 1 FROM sim_discount d
+                   WHERE d.bill_id = b.id
+                     AND d.business_status IN ('COMPLETED', 'SETTLED')
+               ) THEN 1 ELSE 0 END AS discounted
+        FROM sim_bill b
+        JOIN sim_recourse_settlement rs ON rs.bill_id = b.id
+        WHERE b.settled_flag = 1
+          AND rs.settlement_status = 'COMPLETED'
+          AND rs.business_date = #{businessDate}
+        UNION ALL
+        SELECT b.id AS bill_id,
+               b.package_no,
+               b.range_start_no,
+               b.range_end_no,
+               b.face_amount,
+               b.standard_amount,
+               b.acceptor_channel_code AS payer_channel_code,
+               b.current_holder_channel_code AS receiver_channel_code,
+               CASE WHEN EXISTS (
+                   SELECT 1 FROM sim_discount d
+                   WHERE d.bill_id = b.id
+                     AND d.business_status IN ('COMPLETED', 'SETTLED')
+               ) THEN 1 ELSE 0 END AS discounted
+        FROM sim_bill b
+        WHERE b.settled_flag = 1
+          AND b.updated_at &gt;= #{start}
+          AND b.updated_at &lt; #{end}
+          AND NOT EXISTS (
+              SELECT 1 FROM sim_payment p
+              WHERE p.bill_id = b.id
+                AND p.payment_status = 'COMPLETED'
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM sim_recourse_settlement rs
+              WHERE rs.bill_id = b.id
+                AND rs.settlement_status = 'COMPLETED'
+          )
+        ORDER BY package_no, range_start_no, range_end_no
+    </select>
+
+    <select id="findBillNotificationParties" resultType="map">
+        SELECT channel_code, party_role
+        FROM (
+            SELECT b.drawer_channel_code AS channel_code,
+                   'DRAWER' AS party_role
+            FROM sim_bill b
+            WHERE b.id = #{billId}
+            UNION
+            SELECT b.acceptor_channel_code,
+                   'ACCEPTOR'
+            FROM sim_bill b
+            WHERE b.id = #{billId}
+            UNION
+            SELECT b.current_holder_channel_code,
+                   'HOLDER'
+            FROM sim_bill b
+            WHERE b.id = #{billId}
+            UNION
+            SELECT g.guarantor_channel_code,
+                   'GUARANTOR'
+            FROM sim_guarantee g
+            WHERE g.bill_id = #{billId}
+              AND g.application_status IN ('ACCEPTED', 'COMPLETED')
+            UNION
+            SELECT g.guaranteed_party_channel_code,
+                   'GUARANTEED'
+            FROM sim_guarantee g
+            WHERE g.bill_id = #{billId}
+              AND g.application_status IN ('ACCEPTED', 'COMPLETED')
+            UNION
+            SELECT e.endorsee_channel_code,
+                   'ENDORSEE'
+            FROM sim_endorsement e
+            WHERE e.bill_id = #{billId}
+              AND e.application_status IN ('ACCEPTED', 'COMPLETED')
+            UNION
+            SELECT bp.business_channel_code,
+                   'ENDORSER'
+            FROM sim_endorsement e
+            JOIN sim_branch_participant bp
+              ON bp.participant_code = e.endorser_participant_code
+            WHERE e.bill_id = #{billId}
+              AND e.application_status IN ('ACCEPTED', 'COMPLETED')
+            UNION
+            SELECT p.pledgor_channel_code,
+                   'PLEDGOR'
+            FROM sim_pledge p
+            WHERE p.bill_id = #{billId}
+              AND p.application_status IN ('ACCEPTED', 'RELEASED', 'COMPLETED')
+            UNION
+            SELECT p.pledgee_channel_code,
+                   'PLEDGEE'
+            FROM sim_pledge p
+            WHERE p.bill_id = #{billId}
+              AND p.application_status IN ('ACCEPTED', 'RELEASED', 'COMPLETED')
+            UNION
+            SELECT d.applicant_channel_code,
+                   'DISCOUNT_APPLICANT'
+            FROM sim_discount d
+            WHERE d.bill_id = #{billId}
+              AND d.business_status IN ('COMPLETED', 'SETTLED')
+            UNION
+            SELECT d.investor_channel_code,
+                   'DISCOUNT_INVESTOR'
+            FROM sim_discount d
+            WHERE d.bill_id = #{billId}
+              AND d.business_status IN ('COMPLETED', 'SETTLED')
+            UNION
+            SELECT d.guarantee_enhancer_channel_code,
+                   'DISCOUNT_ENHANCER'
+            FROM sim_discount d
+            WHERE d.bill_id = #{billId}
+              AND d.business_status IN ('COMPLETED', 'SETTLED')
+            UNION
+            SELECT d.discount_guarantor_channel_code,
+                   'DISCOUNT_GUARANTOR'
+            FROM sim_discount d
+            WHERE d.bill_id = #{billId}
+              AND d.business_status IN ('COMPLETED', 'SETTLED')
+            UNION
+            SELECT r.recourser_channel_code,
+                   'RECOURSER'
+            FROM sim_recourse r
+            WHERE r.bill_id = #{billId}
+              AND r.recourse_status NOT IN ('REJECTED', 'CANCELLED', 'CANCELED', 'FAILED')
+            UNION
+            SELECT r.recoursee_channel_code,
+                   'RECOURSEE'
+            FROM sim_recourse r
+            WHERE r.bill_id = #{billId}
+              AND r.recourse_status NOT IN ('REJECTED', 'CANCELLED', 'CANCELED', 'FAILED')
+        ) party_channels
+        WHERE channel_code IS NOT NULL
+          AND LENGTH(TRIM(channel_code)) &gt; 0
+    </select>
+
+    <select id="findBillNotificationPartiesBatch" resultType="map">
+        SELECT bill_id, channel_code, party_role
+        FROM (
+            SELECT b.id AS bill_id, b.drawer_channel_code AS channel_code, 'DRAWER' AS party_role
+            FROM sim_bill b
+            WHERE b.id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+            UNION
+            SELECT b.id, b.acceptor_channel_code, 'ACCEPTOR'
+            FROM sim_bill b
+            WHERE b.id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+            UNION
+            SELECT b.id, b.current_holder_channel_code, 'HOLDER'
+            FROM sim_bill b
+            WHERE b.id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+            UNION
+            SELECT g.bill_id, g.guarantor_channel_code, 'GUARANTOR'
+            FROM sim_guarantee g
+            WHERE g.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND g.application_status IN ('ACCEPTED', 'COMPLETED')
+            UNION
+            SELECT g.bill_id, g.guaranteed_party_channel_code, 'GUARANTEED'
+            FROM sim_guarantee g
+            WHERE g.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND g.application_status IN ('ACCEPTED', 'COMPLETED')
+            UNION
+            SELECT e.bill_id, e.endorsee_channel_code, 'ENDORSEE'
+            FROM sim_endorsement e
+            WHERE e.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND e.application_status IN ('ACCEPTED', 'COMPLETED')
+            UNION
+            SELECT e.bill_id, bp.business_channel_code, 'ENDORSER'
+            FROM sim_endorsement e
+            JOIN sim_branch_participant bp
+              ON bp.participant_code = e.endorser_participant_code
+            WHERE e.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND e.application_status IN ('ACCEPTED', 'COMPLETED')
+            UNION
+            SELECT p.bill_id, p.pledgor_channel_code, 'PLEDGOR'
+            FROM sim_pledge p
+            WHERE p.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND p.application_status IN ('ACCEPTED', 'RELEASED', 'COMPLETED')
+            UNION
+            SELECT p.bill_id, p.pledgee_channel_code, 'PLEDGEE'
+            FROM sim_pledge p
+            WHERE p.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND p.application_status IN ('ACCEPTED', 'RELEASED', 'COMPLETED')
+            UNION
+            SELECT d.bill_id, d.applicant_channel_code, 'DISCOUNT_APPLICANT'
+            FROM sim_discount d
+            WHERE d.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND d.business_status IN ('COMPLETED', 'SETTLED')
+            UNION
+            SELECT d.bill_id, d.investor_channel_code, 'DISCOUNT_INVESTOR'
+            FROM sim_discount d
+            WHERE d.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND d.business_status IN ('COMPLETED', 'SETTLED')
+            UNION
+            SELECT d.bill_id, d.guarantee_enhancer_channel_code, 'DISCOUNT_ENHANCER'
+            FROM sim_discount d
+            WHERE d.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND d.business_status IN ('COMPLETED', 'SETTLED')
+            UNION
+            SELECT d.bill_id, d.discount_guarantor_channel_code, 'DISCOUNT_GUARANTOR'
+            FROM sim_discount d
+            WHERE d.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND d.business_status IN ('COMPLETED', 'SETTLED')
+            UNION
+            SELECT r.bill_id, r.recourser_channel_code, 'RECOURSER'
+            FROM sim_recourse r
+            WHERE r.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND r.recourse_status NOT IN ('REJECTED', 'CANCELLED', 'CANCELED', 'FAILED')
+            UNION
+            SELECT r.bill_id, r.recoursee_channel_code, 'RECOURSEE'
+            FROM sim_recourse r
+            WHERE r.bill_id IN <foreach collection="billIds" item="bid" open="(" separator="," close=")">#{bid}</foreach>
+              AND r.recourse_status NOT IN ('REJECTED', 'CANCELLED', 'CANCELED', 'FAILED')
+        ) party_channels
+        WHERE channel_code IS NOT NULL
+          AND LENGTH(TRIM(channel_code)) &gt; 0
+    </select>
+
+    <select id="findEnterpriseParty" resultType="map">
+        SELECT e.business_channel_code,
+               e.customer_name,
+               e.soc_code,
+               MIN(ta.account_no) AS ticket_account_no,
+               MIN(sa.account_name) AS bank_account_name,
+               MIN(sa.account_no) AS bank_account_no,
+               MIN(bp.participant_code) AS open_bank_participant_code
+        FROM sim_enterprise_customer e
+        LEFT JOIN sim_enterprise_ticket_account ta
+          ON ta.enterprise_id = e.id
+         AND ta.account_status = 'ACTIVE'
+        LEFT JOIN sim_enterprise_settlement_account sa
+          ON sa.enterprise_id = e.id
+         AND sa.account_status = 'ACTIVE'
+        LEFT JOIN sim_branch_participant bp
+          ON bp.system_bank_code = sa.open_bank_id
+        WHERE e.customer_status = 'ACTIVE'
+          AND (
+              e.subject_identifier = #{identifier}
+              OR e.soc_code = #{identifier}
+              OR ta.account_no = #{identifier}
+              OR sa.account_no = #{identifier}
+          )
+          <if test="channelCode != null and channelCode != ''">
+              AND e.business_channel_code = #{channelCode}
+          </if>
+        GROUP BY e.business_channel_code, e.customer_name, e.soc_code
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findPartyChannel" resultType="string">
+        SELECT MIN(channel_code)
+        FROM (
+            SELECT bp.business_channel_code AS channel_code
+            FROM sim_branch_participant bp
+            WHERE bp.participant_code = #{participantCode}
+            UNION ALL
+            SELECT e.business_channel_code
+            FROM sim_enterprise_customer e
+            WHERE e.subject_identifier = #{identifier}
+        ) party_channels
+    </select>
+
+</mapper>

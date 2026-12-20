@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    # 内网部署由同目录 config/application-gaussdb.yml 覆盖；这里只是缺省值。
+    url: ${DB_URL:jdbc:opengauss://localhost:5432/postgres}
+    driver-class-name: ${DB_DRIVER:org.opengauss.Driver}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-init-sql: SET search_path TO ${DB_SCHEMA:bill_simulator},public
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+    schemas: ${DB_SCHEMA:bill_simulator}
+    baseline-on-migrate: true
+
+simulator:
+  database:
+    vendor: gaussdb
+    schema: ${DB_SCHEMA:bill_simulator}

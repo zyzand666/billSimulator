@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.BillFreezeMapper">
+    <insert id="insert"
+            parameterType="com.finance.billsim.domain.BillFreezeRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_bill_freeze (
+            bill_id, package_no, subrange, application_message_instance_id,
+            maintainer_channel_code, maintainer_participant_code,
+            maintainer_identifier, registration_type, freeze_action,
+            event_date, record_status, created_at
+        ) VALUES (
+            #{billId}, #{packageNo}, #{subrange}, #{applicationMessageInstanceId},
+            #{maintainerChannelCode}, #{maintainerParticipantCode},
+            #{maintainerIdentifier}, #{registrationType}, #{freezeAction},
+            #{eventDate}, #{recordStatus}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findByBillId"
+            resultType="com.finance.billsim.domain.BillFreezeRecord">
+        SELECT * FROM sim_bill_freeze
+        WHERE bill_id = #{billId}
+        ORDER BY id
+    </select>
+
+    <select id="findLatestActive"
+            resultType="com.finance.billsim.domain.BillFreezeRecord">
+        SELECT * FROM sim_bill_freeze
+        WHERE bill_id = #{billId}
+          AND freeze_action = 'FREEZE'
+          AND record_status = 'ACTIVE'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="markActiveReleased">
+        UPDATE sim_bill_freeze
+        SET record_status = 'RELEASED'
+        WHERE bill_id = #{billId}
+          AND freeze_action = 'FREEZE'
+          AND record_status = 'ACTIVE'
+    </update>
+</mapper>

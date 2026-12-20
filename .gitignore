@@ -1,0 +1,72 @@
+# ============================================================
+# Build & Package Outputs
+# ============================================================
+target/
+*.jar
+*.war
+*.ear
+!idea-plugin/gradle/wrapper/gradle-wrapper.jar
+
+# ============================================================
+# Frontend (React / Vite)
+# ============================================================
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ============================================================
+# IntelliJ IDEA Companion Plugin (Gradle)
+# ============================================================
+idea-plugin/.gradle/
+idea-plugin/build/
+idea-plugin/.intellijPlatform/
+idea-plugin/.kotlin/
+idea-plugin/demo-java-project/.idea/
+idea-plugin/demo-java-project/target/
+idea-plugin-repo/
+
+# ============================================================
+# IDE & OS Files
+# ============================================================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# Python Tooling Cache
+# ============================================================
+__pycache__/
+*.py[cod]
+
+# ============================================================
+# Logs, Temp & Environment Variables
+# ============================================================
+.tmp/
+*.log
+.env
+.env.*
+
+# ============================================================
+# Runtime Generated Keys & Legacy Local Properties
+# ============================================================
+runtime-keys/
+runtime-automation.properties
+runtime-parameters.properties
+
+# ============================================================
+# Local Secrets, DB Backups, Debug Artifacts & Offline Bundles
+# ============================================================
+本地环境与数据库连接配置.md
+项目调试产物/
+backup/
+backups/
+*.dump
+*.backup
+内网达梦部署/
+内网gaussdb部署/
+scripts/
+部署说明.md

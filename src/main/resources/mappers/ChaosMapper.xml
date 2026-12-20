@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.ChaosMapper">
+
+    <resultMap id="chaosRuleMap" type="com.finance.billsim.domain.ChaosRuleRecord">
+        <id property="id" column="id"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="direction" column="direction"/>
+        <result property="faultType" column="fault_type"/>
+        <result property="ruleStatus" column="rule_status"/>
+        <result property="targetChannelCode" column="target_channel_code"/>
+        <result property="targetWorkstationId" column="target_workstation_id"/>
+        <result property="targetPackageNo" column="target_package_no"/>
+        <result property="messageCodePattern" column="message_code_pattern"/>
+        <result property="configJson" column="config_json"/>
+        <result property="ttlSeconds" column="ttl_seconds"/>
+        <result property="maxHits" column="max_hits"/>
+        <result property="hitCount" column="hit_count"/>
+        <result property="expiresAt" column="expires_at"/>
+        <result property="triggerSource" column="trigger_source"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="chaosEventMap" type="com.finance.billsim.domain.ChaosEventRecord">
+        <id property="id" column="id"/>
+        <result property="ruleId" column="rule_id"/>
+        <result property="ruleName" column="rule_name"/>
+        <result property="direction" column="direction"/>
+        <result property="faultType" column="fault_type"/>
+        <result property="channelCode" column="channel_code"/>
+        <result property="workstationId" column="workstation_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="outboxTaskId" column="outbox_task_id"/>
+        <result property="actionSummary" column="action_summary"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insertRule" parameterType="com.finance.billsim.domain.ChaosRuleRecord">
+        INSERT INTO sim_chaos_rule (
+            id, rule_name, direction, fault_type, rule_status,
+            target_channel_code, target_workstation_id, target_package_no,
+            message_code_pattern, config_json,
+            ttl_seconds, max_hits, hit_count, expires_at,
+            trigger_source, remark, created_at, updated_at
+        ) VALUES (
+            #{id}, #{ruleName}, #{direction}, #{faultType}, #{ruleStatus},
+            #{targetChannelCode}, #{targetWorkstationId}, #{targetPackageNo},
+            #{messageCodePattern}, #{configJson},
+            #{ttlSeconds}, #{maxHits}, #{hitCount}, #{expiresAt},
+            #{triggerSource}, #{remark}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <select id="findRuleById" resultMap="chaosRuleMap">
+        SELECT *
+        FROM sim_chaos_rule
+        WHERE id = #{id}
+    </select>
+
+    <select id="findRules" resultMap="chaosRuleMap">
+        SELECT *
+        FROM sim_chaos_rule
+        <where>
+            <if test="ruleStatus != null and ruleStatus != ''">
+                AND rule_status = #{ruleStatus}
+            </if>
+            <if test="direction != null and direction != ''">
+                AND direction = #{direction}
+            </if>
+            <if test="faultType != null and faultType != ''">
+                AND fault_type = #{faultType}
+            </if>
+            <if test="targetChannelCode != null and targetChannelCode != ''">
+                AND target_channel_code = #{targetChannelCode}
+            </if>
+            <if test="targetPackageNo != null and targetPackageNo != ''">
+                AND target_package_no = #{targetPackageNo}
+            </if>
+        </where>
+        ORDER BY CASE WHEN rule_status = 'ACTIVE' THEN 0 ELSE 1 END ASC, id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countRules" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_chaos_rule
+        <where>
+            <if test="ruleStatus != null and ruleStatus != ''">
+                AND rule_status = #{ruleStatus}
+            </if>
+            <if test="direction != null and direction != ''">
+                AND direction = #{direction}
+            </if>
+            <if test="faultType != null and faultType != ''">
+                AND fault_type = #{faultType}
+            </if>
+            <if test="targetChannelCode != null and targetChannelCode != ''">
+                AND target_channel_code = #{targetChannelCode}
+            </if>
+            <if test="targetPackageNo != null and targetPackageNo != ''">
+                AND target_package_no = #{targetPackageNo}
+            </if>
+        </where>
+    </select>
+
+    <select id="findActiveRulesByDirection" resultMap="chaosRuleMap">
+        SELECT *
+        FROM sim_chaos_rule
+        WHERE rule_status = 'ACTIVE'
+          AND direction = #{direction}
+          AND expires_at &gt; #{now}
+          AND hit_count &lt; max_hits
+        ORDER BY id ASC
+    </select>
+
+    <select id="countActiveRules" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_chaos_rule
+        WHERE rule_status = 'ACTIVE'
+          AND expires_at &gt; #{now}
+          AND hit_count &lt; max_hits
+    </select>
+
+    <update id="disableRule">
+        UPDATE sim_chaos_rule
+        SET rule_status = 'DISABLED',
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND rule_status = 'ACTIVE'
+    </update>
+
+    <update id="disableAllActive">
+        UPDATE sim_chaos_rule
+        SET rule_status = 'DISABLED',
+            updated_at = #{now}
+        WHERE rule_status = 'ACTIVE'
+    </update>
+
+    <update id="expireDueRules">
+        UPDATE sim_chaos_rule
+        SET rule_status = 'EXPIRED',
+            updated_at = #{now}
+        WHERE rule_status = 'ACTIVE'
+          AND expires_at &lt;= #{now}
+    </update>
+
+    <update id="incrementHitCount">
+        UPDATE sim_chaos_rule
+        SET hit_count = hit_count + 1,
+            rule_status = CASE WHEN hit_count + 1 &gt;= max_hits THEN 'EXHAUSTED' ELSE rule_status END,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND rule_status = 'ACTIVE'
+          AND expires_at &gt; #{now}
+          AND hit_count &lt; max_hits
+    </update>
+
+    <insert id="insertEvent" parameterType="com.finance.billsim.domain.ChaosEventRecord">
+        INSERT INTO sim_chaos_event (
+            id, rule_id, rule_name, direction, fault_type,
+            channel_code, workstation_id, package_no,
+            message_code, message_instance_id, outbox_task_id,
+            action_summary, created_at
+        ) VALUES (
+            #{id}, #{ruleId}, #{ruleName}, #{direction}, #{faultType},
+            #{channelCode}, #{workstationId}, #{packageNo},
+            #{messageCode}, #{messageInstanceId}, #{outboxTaskId},
+            #{actionSummary}, #{createdAt}
+        )
+    </insert>
+
+    <select id="findEvents" resultMap="chaosEventMap">
+        SELECT *
+        FROM sim_chaos_event
+        <where>
+            <if test="ruleId != null">
+                AND rule_id = #{ruleId}
+            </if>
+            <if test="faultType != null and faultType != ''">
+                AND fault_type = #{faultType}
+            </if>
+            <if test="direction != null and direction != ''">
+                AND direction = #{direction}
+            </if>
+            <if test="channelCode != null and channelCode != ''">
+                AND channel_code = #{channelCode}
+            </if>
+            <if test="packageNo != null and packageNo != ''">
+                AND package_no = #{packageNo}
+            </if>
+            <if test="messageInstanceId != null">
+                AND message_instance_id = #{messageInstanceId}
+            </if>
+        </where>
+        ORDER BY id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countEvents" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_chaos_event
+        <where>
+            <if test="ruleId != null">
+                AND rule_id = #{ruleId}
+            </if>
+            <if test="faultType != null and faultType != ''">
+                AND fault_type = #{faultType}
+            </if>
+            <if test="direction != null and direction != ''">
+                AND direction = #{direction}
+            </if>
+            <if test="channelCode != null and channelCode != ''">
+                AND channel_code = #{channelCode}
+            </if>
+            <if test="packageNo != null and packageNo != ''">
+                AND package_no = #{packageNo}
+            </if>
+            <if test="messageInstanceId != null">
+                AND message_instance_id = #{messageInstanceId}
+            </if>
+        </where>
+    </select>
+
+    <select id="countEventsSince" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_chaos_event
+        WHERE created_at &gt;= #{since}
+    </select>
+
+    <select id="countEventsByRuleAndOutbox" resultType="int">
+        SELECT COUNT(*)
+        FROM sim_chaos_event
+        WHERE rule_id = #{ruleId}
+          AND outbox_task_id = #{outboxTaskId}
+    </select>
+
+    <select id="findEventsByMessageIds" resultMap="chaosEventMap">
+        SELECT *
+        FROM sim_chaos_event
+        WHERE message_instance_id IN
+        <foreach collection="messageIds" item="mid" open="(" separator="," close=")">
+            #{mid}
+        </foreach>
+        ORDER BY id ASC
+    </select>
+
+    <select id="findEventsByOutboxIds" resultMap="chaosEventMap">
+        SELECT *
+        FROM sim_chaos_event
+        WHERE outbox_task_id IN
+        <foreach collection="outboxIds" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+        ORDER BY id ASC
+    </select>
+
+</mapper>

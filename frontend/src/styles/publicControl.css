@@ -1,0 +1,704 @@
+/* 双 Tab 数据区 */
+.public-control-tab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 20px 0;
+  border-bottom: 1px solid #e1e9f3;
+}
+
+.public-control-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.public-control-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: #526579;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.public-control-tab:hover {
+  transform: none;
+  color: #172033;
+  background: #f4f8fd;
+}
+
+.public-control-tab.is-active {
+  color: #1e5aa8;
+  border-bottom-color: #1e5aa8;
+  background: transparent;
+}
+
+.public-control-tab-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eaf1f9;
+  color: #4b5e73;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 700;
+}
+
+.public-control-tab.is-active .public-control-tab-count {
+  background: #e3f0fd;
+  color: #164f8a;
+}
+
+.public-control-tab-tools {
+  padding-bottom: 8px;
+}
+
+.public-control-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #e6edf6;
+  background: #f8fbfe;
+}
+
+.public-control-chip {
+  padding: 4px 10px;
+  border: 1px solid #d4dfec;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #526579;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.public-control-chip:hover {
+  transform: none;
+  border-color: #7caae0;
+  color: #172033;
+}
+
+.public-control-chip.is-active {
+  border-color: #1e5aa8;
+  background: #1e5aa8;
+  color: #ffffff;
+}
+
+.public-control-chip-reset {
+  margin-left: auto;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+}
+
+.public-control-cell-sub {
+  display: block;
+  margin-top: 2px;
+  color: #5f7285;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+}
+
+.public-control-cert-code {
+  font-weight: 700;
+  color: #172033;
+}
+
+.public-control-row-actions {
+  white-space: nowrap;
+}
+
+.public-control-row-actions > button + button {
+  margin-left: 10px;
+}
+
+.public-control-certs-pane {
+  padding-bottom: 6px;
+}
+
+.certificate-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 1180px) {
+  .ccm-action-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .ccm-action-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 公共控制页的数字证书面板。*/
+.certificate-toolbar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.certificate-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #52647c;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+}
+
+.certificate-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 16px 20px 0;
+}
+
+.certificate-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid #e1e9f3;
+  border-radius: 14px;
+  background: #f8fbfe;
+}
+
+.certificate-card--exchange {
+  background: linear-gradient(135deg, #f2f8ff, #f8fbfe);
+}
+
+.certificate-card-label {
+  color: #61728a;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.certificate-card > strong {
+  color: #1e2c3d;
+  font-size: calc(14px + var(--font-size-offset, 0px));
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.certificate-card > p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.certificate-meta {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 5px 10px;
+  margin: 0;
+}
+
+.certificate-meta dt {
+  color: #7a899c;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+}
+
+.certificate-meta dd {
+  margin: 0;
+  color: #1e2c3d;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.certificate-metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.certificate-metric-row.is-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.public-control-certs-pane .message-filter-bar {
+  margin-top: 14px;
+  border-top: 1px solid #e6edf6;
+}
+
+.public-control-channel-filter-grid {
+  grid-template-columns: minmax(170px, 1.3fr) repeat(3, minmax(120px, 1fr)) auto;
+  align-items: end;
+}
+
+.public-control-raw-filter-grid {
+  grid-template-columns: minmax(220px, 1.4fr) minmax(160px, 1fr) auto;
+  align-items: end;
+}
+
+.public-control-channel-filter-grid .security-filter-actions,
+.public-control-raw-filter-grid .security-filter-actions {
+  grid-column: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.public-control-channel-table-wrap {
+  margin: 0;
+}
+
+.public-control-channel-name {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-control-drawer-fp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.public-control-history-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+
+@media (max-width: 980px) {
+  .public-control-channel-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .certificate-metric-row.is-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .public-control-channel-filter-grid,
+  .public-control-raw-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.certificate-metric-row > div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid #e1e9f3;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.certificate-metric-row span {
+  color: #7a899c;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+}
+
+.certificate-metric-row strong {
+  color: #1e2c3d;
+  font-size: calc(18px + var(--font-size-offset, 0px));
+  line-height: 1.1;
+}
+
+.certificate-table-wrap {
+  max-height: 420px;
+  margin: 14px 20px 20px;
+  border: 1px solid #e6edf6;
+  border-radius: 12px;
+}
+
+.certificate-table-wrap table {
+  width: 100%;
+}
+
+.certificate-fingerprint {
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.certificate-subject {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.certificate-internal {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: #52647c;
+  background: #eef3f9;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+}
+
+.certificate-message-link {
+  padding: 4px 10px;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+}
+
+/* CCM013 弹窗：双向页签、证书预览和上送结果。*/
+.certificate-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 4px;
+  padding: 4px;
+  border: 1px solid #e1e9f3;
+  border-radius: 12px;
+  background: #f5f8fc;
+}
+
+.certificate-tabs button {
+  flex: 1 1 220px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: #52647c;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+  font-weight: 650;
+  background: transparent;
+}
+
+.certificate-tabs button.active {
+  color: #1e5aa8;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(30, 90, 168, 0.12);
+}
+
+.certificate-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  margin-top: 12px;
+}
+
+.certificate-form-grid .dialog-field {
+  margin-top: 0;
+}
+
+.certificate-current {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  padding: 12px 14px;
+  border: 1px solid #e1e9f3;
+  border-radius: 12px;
+  background: #f8fbfe;
+}
+
+.certificate-current > span {
+  color: #61728a;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  font-weight: 700;
+}
+
+.certificate-current > strong {
+  color: #1e2c3d;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+  word-break: break-all;
+}
+
+.certificate-current > small {
+  color: #7a899c;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  line-height: 1.5;
+}
+
+.certificate-current--signature {
+  margin-top: 12px;
+}
+
+.certificate-scope-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.certificate-scope-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  padding: 11px 12px;
+  border: 1px solid #e1e9f3;
+  border-radius: 12px;
+  background: #fbfdff;
+  cursor: pointer;
+}
+
+.certificate-scope-option.is-selected {
+  border-color: #8fb9e8;
+  background: #f0f7ff;
+  box-shadow: 0 0 0 2px rgba(47, 118, 200, 0.1);
+}
+
+.certificate-scope-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.certificate-scope-option strong {
+  color: #1e2c3d;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+}
+
+.certificate-scope-option small {
+  grid-column: 1 / -1;
+  color: #7a899c;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  line-height: 1.45;
+}
+
+.dialog-warning {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid #f0d6a8;
+  border-radius: 9px;
+  color: #7a5415;
+  background: #fff9ec;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  line-height: 1.6;
+}
+
+.certificate-result {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid #e1e9f3;
+  border-radius: 12px;
+  background: #f8fbfe;
+}
+
+.certificate-result.is-success {
+  border-color: #bfe0cc;
+  background: #f2fbf5;
+}
+
+.certificate-result.is-failure {
+  border-color: #efc9c2;
+  background: #fff6f4;
+}
+
+.certificate-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.certificate-result-head strong {
+  color: #1e2c3d;
+  font-size: calc(14px + var(--font-size-offset, 0px));
+}
+
+.certificate-result-actions {
+  margin-top: 10px;
+}
+
+/* 证书状态复用公共胶囊，补充已撤销/已替换颜色。*/
+.status-revoked {
+  color: #a12b29;
+  background: #fde8e7;
+}
+
+.status-replaced {
+  color: #5f6b7a;
+  background: #edf1f6;
+}
+
+@media (max-width: 900px) {
+  .certificate-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .certificate-scope-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .certificate-metric-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 面板内的提示条统一内缩 20px，不贴白色面板边缘。*/
+.public-control-workspace .panel > .public-control-error,
+.public-control-workspace .panel > .public-control-notice {
+  margin: 12px 20px 0;
+}
+
+.dialog-card.public-control-dialog {
+  width: min(1120px, 100%);
+}
+
+.public-control-rows {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.public-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: 12px;
+  border: 1px solid #e3eaf3;
+  border-radius: 12px;
+  background: #fbfdff;
+}
+
+.public-control-row .dialog-field {
+  flex: 1 1 150px;
+  min-width: 150px;
+  margin-top: 0;
+}
+
+.public-control-row .dialog-field.is-wide {
+  flex: 2 1 260px;
+}
+
+.public-control-row-remove {
+  flex: 0 0 auto;
+  height: 40px;
+  white-space: nowrap;
+}
+
+.public-control-row--data {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.95fr) minmax(170px, 1.15fr) minmax(0, 1.15fr);
+  align-items: end;
+  position: relative;
+  padding-right: 78px;
+}
+
+.public-control-row--data .date-picker-trigger {
+  padding-left: 9px;
+  padding-right: 9px;
+  gap: 6px;
+}
+
+.public-control-row--data .dialog-field {
+  min-width: 0;
+}
+
+.public-control-row--data .dialog-field.is-wide {
+  grid-column: span 2;
+}
+
+.public-control-row--data .public-control-row-remove {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  height: 36px;
+}
+
+.public-control-row-note {
+  grid-column: 1 / -1;
+  color: #7a899c;
+  font-size: calc(11px + var(--font-size-offset, 0px));
+  line-height: 1.5;
+}
+
+.public-control-row-tools {
+  align-items: center;
+  margin-top: 10px;
+}
+
+@media (max-width: 980px) {
+  .public-control-row--data {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-right: 12px;
+  }
+
+  .public-control-row--data .public-control-row-remove {
+    position: static;
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 760px) {
+  .dialog-card.public-control-dialog {
+    width: min(100%, 100%);
+  }
+
+  .public-control-row .dialog-field {
+    flex-basis: 100%;
+  }
+
+  .public-control-row--data {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .public-control-row--data .dialog-field.is-wide {
+    grid-column: auto;
+  }
+
+  .public-control-row--data .public-control-row-remove {
+    grid-column: 1;
+    justify-self: start;
+  }
+}
+
+
+
+/* CCM 弹窗规范要素回显与内联选项 */
+.ccm-inline-checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #46586a;
+  line-height: 1.5;
+  cursor: pointer;
+  margin: 4px 0 6px;
+}
+
+.ccm-inline-checkbox input[type="checkbox"] {
+  margin-top: 2px;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.ccm010-original-preview {
+  margin-top: 10px;
+}
+
+.ccm010-original-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.public-control-row-note.is-warn {
+  color: #b45309;
+}
+
+
+

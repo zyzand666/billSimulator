@@ -1,0 +1,111 @@
+/* ==========================================================================
+   核心应用壳层补充：ErrorBoundary、按需加载占位与全局减弱动效保护
+   ========================================================================== */
+
+.page-suspense-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 240px;
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  background: rgba(248, 250, 252, 0.72);
+  color: #475569;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+}
+
+.page-suspense-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  border-top-color: #1e5aa8;
+  animation: pageSuspenseSpin 0.75s linear infinite;
+}
+
+@keyframes pageSuspenseSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-boundary-card {
+  margin: 16px 0;
+  padding: 20px 22px;
+  border-radius: 12px;
+  border: 1px solid #fecaca;
+  background: #fff8f8;
+  color: #7f1d1d;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.error-boundary-card.is-compact {
+  margin: 8px 0;
+  padding: 14px 16px;
+}
+
+.error-boundary-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.error-boundary-head h3 {
+  margin: 0;
+  font-size: calc(15px + var(--font-size-offset, 0px));
+  color: #991b1b;
+}
+
+.error-boundary-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.error-boundary-desc {
+  margin: 0;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+  color: #991b1b;
+}
+
+.error-boundary-message {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  color: #7f1d1d;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow: auto;
+  max-height: 200px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.error-boundary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 全局尊重系统「减弱动态效果」偏好，降低后台合成层与 GPU 开销 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

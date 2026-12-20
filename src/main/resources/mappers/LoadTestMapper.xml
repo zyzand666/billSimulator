@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.LoadTestMapper">
+
+    <resultMap id="loadTestRunMap" type="com.finance.billsim.domain.LoadTestRunRecord">
+        <id property="id" column="id"/>
+        <result property="runName" column="run_name"/>
+        <result property="mode" column="mode"/>
+        <result property="templateCode" column="template_code"/>
+        <result property="fireMode" column="fire_mode"/>
+        <result property="runStatus" column="run_status"/>
+        <result property="targetChannelCode" column="target_channel_code"/>
+        <result property="targetParticipantCode" column="target_participant_code"/>
+        <result property="targetUrl" column="target_url"/>
+        <result property="targetCount" column="target_count"/>
+        <result property="targetTps" column="target_tps"/>
+        <result property="concurrency" column="concurrency"/>
+        <result property="preparedBills" column="prepared_bills"/>
+        <result property="preparedMessages" column="prepared_messages"/>
+        <result property="sentCount" column="sent_count"/>
+        <result property="successCount" column="success_count"/>
+        <result property="failedCount" column="failed_count"/>
+        <result property="actualTps" column="actual_tps"/>
+        <result property="avgLatencyMs" column="avg_latency_ms"/>
+        <result property="p95LatencyMs" column="p95_latency_ms"/>
+        <result property="p99LatencyMs" column="p99_latency_ms"/>
+        <result property="maxLatencyMs" column="max_latency_ms"/>
+        <result property="requestJson" column="request_json"/>
+        <result property="metricsJson" column="metrics_json"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="prepareStartedAt" column="prepare_started_at"/>
+        <result property="prepareFinishedAt" column="prepare_finished_at"/>
+        <result property="fireStartedAt" column="fire_started_at"/>
+        <result property="fireFinishedAt" column="fire_finished_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="loadTestItemMap" type="com.finance.billsim.domain.LoadTestItemRecord">
+        <id property="id" column="id"/>
+        <result property="runId" column="run_id"/>
+        <result property="seqNo" column="seq_no"/>
+        <result property="itemKind" column="item_kind"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="messageId" column="message_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="billId" column="bill_id"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="outboxId" column="outbox_id"/>
+        <result property="targetChannelCode" column="target_channel_code"/>
+        <result property="endpointUrl" column="endpoint_url"/>
+        <result property="itemStatus" column="item_status"/>
+        <result property="httpStatus" column="http_status"/>
+        <result property="latencyMs" column="latency_ms"/>
+        <result property="errorCode" column="error_code"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="responseSummary" column="response_summary"/>
+        <result property="sentAt" column="sent_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="insertRun" parameterType="com.finance.billsim.domain.LoadTestRunRecord">
+        INSERT INTO sim_load_test_run (
+            id, run_name, mode, template_code, fire_mode, run_status,
+            target_channel_code, target_participant_code, target_url,
+            target_count, target_tps, concurrency,
+            prepared_bills, prepared_messages, sent_count, success_count, failed_count,
+            actual_tps, avg_latency_ms, p95_latency_ms, p99_latency_ms, max_latency_ms,
+            request_json, metrics_json, error_message,
+            prepare_started_at, prepare_finished_at, fire_started_at, fire_finished_at,
+            created_at, updated_at
+        ) VALUES (
+            #{id}, #{runName}, #{mode}, #{templateCode}, #{fireMode}, #{runStatus},
+            #{targetChannelCode}, #{targetParticipantCode}, #{targetUrl},
+            #{targetCount}, #{targetTps}, #{concurrency},
+            #{preparedBills}, #{preparedMessages}, #{sentCount}, #{successCount}, #{failedCount},
+            #{actualTps}, #{avgLatencyMs}, #{p95LatencyMs}, #{p99LatencyMs}, #{maxLatencyMs},
+            #{requestJson}, #{metricsJson}, #{errorMessage},
+            #{prepareStartedAt}, #{prepareFinishedAt}, #{fireStartedAt}, #{fireFinishedAt},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="updateRun" parameterType="com.finance.billsim.domain.LoadTestRunRecord">
+        UPDATE sim_load_test_run
+        SET run_status = #{runStatus},
+            target_url = #{targetUrl},
+            target_tps = #{targetTps},
+            concurrency = #{concurrency},
+            prepared_bills = #{preparedBills},
+            prepared_messages = #{preparedMessages},
+            sent_count = #{sentCount},
+            success_count = #{successCount},
+            failed_count = #{failedCount},
+            actual_tps = #{actualTps},
+            avg_latency_ms = #{avgLatencyMs},
+            p95_latency_ms = #{p95LatencyMs},
+            p99_latency_ms = #{p99LatencyMs},
+            max_latency_ms = #{maxLatencyMs},
+            metrics_json = #{metricsJson},
+            error_message = #{errorMessage},
+            prepare_started_at = #{prepareStartedAt},
+            prepare_finished_at = #{prepareFinishedAt},
+            fire_started_at = #{fireStartedAt},
+            fire_finished_at = #{fireFinishedAt},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findRunById" resultMap="loadTestRunMap">
+        SELECT *
+        FROM sim_load_test_run
+        WHERE id = #{id}
+    </select>
+
+    <select id="findRuns" resultMap="loadTestRunMap">
+        SELECT id, run_name, mode, template_code, fire_mode, run_status,
+               target_channel_code, target_participant_code, target_url,
+               target_count, target_tps, concurrency,
+               prepared_bills, prepared_messages, sent_count, success_count, failed_count,
+               actual_tps, avg_latency_ms, p95_latency_ms, p99_latency_ms, max_latency_ms,
+               error_message, prepare_started_at, prepare_finished_at,
+               fire_started_at, fire_finished_at, created_at, updated_at
+        FROM sim_load_test_run
+        WHERE 1 = 1
+        <if test="mode != null and mode != ''">
+            AND mode = #{mode}
+        </if>
+        <if test="runStatus != null and runStatus != ''">
+            AND run_status = #{runStatus}
+        </if>
+        ORDER BY created_at DESC, id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countRuns" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_load_test_run
+        WHERE 1 = 1
+        <if test="mode != null and mode != ''">
+            AND mode = #{mode}
+        </if>
+        <if test="runStatus != null and runStatus != ''">
+            AND run_status = #{runStatus}
+        </if>
+    </select>
+
+    <insert id="insertItem" parameterType="com.finance.billsim.domain.LoadTestItemRecord">
+        INSERT INTO sim_load_test_item (
+            id, run_id, seq_no, item_kind, message_code, message_id,
+            package_no, bill_id, message_instance_id, outbox_id,
+            target_channel_code, endpoint_url, item_status,
+            http_status, latency_ms, error_code, error_message, response_summary,
+            sent_at, created_at, updated_at
+        ) VALUES (
+            #{id}, #{runId}, #{seqNo}, #{itemKind}, #{messageCode}, #{messageId},
+            #{packageNo}, #{billId}, #{messageInstanceId}, #{outboxId},
+            #{targetChannelCode}, #{endpointUrl}, #{itemStatus},
+            #{httpStatus}, #{latencyMs}, #{errorCode}, #{errorMessage}, #{responseSummary},
+            #{sentAt}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="updateItemResult">
+        UPDATE sim_load_test_item
+        SET endpoint_url = #{endpointUrl},
+            item_status = #{itemStatus},
+            http_status = #{httpStatus},
+            latency_ms = #{latencyMs},
+            error_code = #{errorCode},
+            error_message = #{errorMessage},
+            response_summary = #{responseSummary},
+            sent_at = #{sentAt},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findItems" resultMap="loadTestItemMap">
+        SELECT *
+        FROM sim_load_test_item
+        WHERE run_id = #{runId}
+        <if test="itemStatus != null and itemStatus != ''">
+            AND item_status = #{itemStatus}
+        </if>
+        ORDER BY seq_no ASC, id ASC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countItems" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_load_test_item
+        WHERE run_id = #{runId}
+        <if test="itemStatus != null and itemStatus != ''">
+            AND item_status = #{itemStatus}
+        </if>
+    </select>
+
+    <select id="findItemsByRunAndStatus" resultMap="loadTestItemMap">
+        SELECT *
+        FROM sim_load_test_item
+        WHERE run_id = #{runId}
+          AND item_status = #{itemStatus}
+        ORDER BY seq_no ASC, id ASC
+    </select>
+
+    <update id="cancelPendingItemsByRunId">
+        UPDATE sim_load_test_item
+        SET item_status = 'CANCELED',
+            updated_at = #{updatedAt}
+        WHERE run_id = #{runId}
+          AND item_status = 'READY'
+    </update>
+
+    <delete id="deleteItemsByRunId">
+        DELETE FROM sim_load_test_item
+        WHERE run_id = #{runId}
+    </delete>
+
+    <delete id="deleteRunById">
+        DELETE FROM sim_load_test_run
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

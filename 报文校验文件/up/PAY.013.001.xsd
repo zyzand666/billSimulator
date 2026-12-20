@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="Document">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="MainBody" />
+				<xs:element name="PtcptSgntr" type="Signature" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="MainBody">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="MsgId"/>
+				<xs:element ref="OrdrInf"/>
+				<xs:element ref="OrdrAddtnlInf" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="ContInf" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="InvInf" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="RskWrnInf" minOccurs="0" maxOccurs="1" />
+				<xs:element ref="OthVouInf" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="ExtInfs" minOccurs="0" maxOccurs="1" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="MsgId">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Id" type="Max35AlphaNumericText"/>
+				<xs:element name="CreDtTm" type="ISODateTime"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="OrdrInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="PltfrmId" type="Max10NumericText"/>
+				<xs:element name="OrdrId" type="Max35AlphaNumericText" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="OrdrAddtnlInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="OrdrStsInf" minOccurs="1" maxOccurs="1" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="OrdrStsInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="OrdrSts" type="OrdrStsCode" minOccurs="1" maxOccurs="1"/>
+				<xs:element name="OrdrDscrb" type="Max256Text" minOccurs="1" maxOccurs="1" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="RskWrnInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="SspcsMk" type="SspcsMkCode"/>
+				<xs:element name="SspcsCntnt" type="Max256Text" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="ContInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="TraInfTyp" type="TraInfTp" />
+				<xs:element name="TraMod" type="TraMod" />
+				<xs:element name="ContNo" type="Max32AlphaNumericText" />
+				<xs:element name="Dt" type="ISODate" />
+				<xs:element name="ContAmt" type="CurrencyAndAmount" />
+				<xs:element ref="AnxNos" minOccurs="0" maxOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="AnxNos">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="AnxNo" type="Max32AlphaNumericText" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="InvInf">
+		<xs:complexType>
+			<xs:sequence>
+			    <!--modify by kfcs-xieth 2023-02-09 业务字段必输项修改 begin-->
+				<xs:element name="InvNum" type="Max100NumericText" minOccurs="1" maxOccurs="1"/>
+				<xs:element name="InvCd" type="Max100NumericText" minOccurs="1" maxOccurs="1"/>
+				<xs:element name="InvAmt" type="CurrencyAndAmount" minOccurs="1" maxOccurs="1"/>
+				<xs:element name="InvTyp" type="InvTpe" minOccurs="1" maxOccurs="1"/>
+				<!--modify by kfcs-xieth 2023-02-09 业务字段必输项修改 begin-->
+				<xs:element ref="InvAnxNos" minOccurs="0" maxOccurs="1"/>
+				<xs:element name="Note" type="Max256Text" minOccurs="0" maxOccurs="1" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="InvAnxNos">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="InvAnxNo" type="Max32AlphaNumericText" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="OthVouInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="OthVouNum" type="Max32AlphaNumericText" />
+				<xs:element name="OthVouPur" type="Max500Text" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="OthVouNos" minOccurs="0" maxOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="OthVouNos">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="OthVouNo" type="Max32AlphaNumericText" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:element name="ExtInfs">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ExtInf" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	
+	<xs:element name="ExtInf">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Name" type="Max150Text"/>
+				<xs:element name="Value"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+	<xs:simpleType name="Max10NumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="10"/>
+			<xs:pattern value="[0-9]{1,10}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max256Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="256"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="SspcsMkCode">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="SM00"/>
+			<xs:enumeration value="SM01"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="TraInfTp">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="TIT01"/>
+			<xs:enumeration value="TIT02"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="TraMod">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="TM01"/>
+			<xs:enumeration value="TM02"/>
+			<xs:enumeration value="TM03"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="OrdrStsCode">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="OS00"/>
+			<xs:enumeration value="OS01"/>
+			<xs:enumeration value="OS02"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max100NumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="100"/>
+			<xs:pattern value="[0-9]{1,100}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max10AlphaNumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="10"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,10}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:complexType name="CurrencyAndAmount">
+		<xs:simpleContent>
+			<xs:extension base="CurrencyAndAmount_SimpleType">
+				<xs:attribute name="Ccy" type="CurrencyCode" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<xs:simpleType name="CurrencyAndAmount_SimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:pattern value="(\d{1,16})|(\d{1,16}\.\d{1,2})"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="CurrencyCode">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="CNY" />
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max35AlphaNumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="35"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="ISODateTime">
+		<xs:restriction base="xs:dateTime"/>
+	</xs:simpleType>
+
+	<xs:simpleType name="ISODate">
+		<xs:restriction base="xs:date"/>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max500Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="500"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max150Text">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="150"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Max32AlphaNumericText">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="32"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,32}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Signature">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="2000"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<!--modify by kfcs-xieth 2023-02-09 增加发票种类值枚举 IT01增值税专用发票、IT02增值税普通发票 begin-->
+	<xs:simpleType name="InvTpe">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="IT01"/>
+			<xs:enumeration value="IT02"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<!--modify by kfcs-xieth 2023-02-09 增加发票种类值枚举  end-->
+
+</xs:schema>

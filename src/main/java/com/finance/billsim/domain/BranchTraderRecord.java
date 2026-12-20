@@ -1,0 +1,30 @@
+package com.finance.billsim.domain;
+
+import lombok.Data;
+
+/**
+ * 机构参与者交易员主数据记录。
+ *
+ * <p><b>职责契约：</b>数据载体边界：本类只保存数据库、Jackson 或内部调用传递的字段，通过 Lombok 提供访问器；跨字段金额、子票区间、状态和权属判断由业务服务统一完成。
+ * <p><b>结构说明：</b>持久化/传输字段包括 `businessChannelCode`、`participantCode`、`userId`、`userType`、`userRole`、`userName`、`userStatus`、`productId`、`address`、`telephone`、个性化签名和备注等；字段默认值和必输性由 SQL 表结构、报文 XSD 或构造调用方共同保证。
+ * <p><b>关键不变量：</b>金额和区间字段由服务层按 0.01 元单位校验，状态和权属不得由 DTO 自动推导。
+ */
+@Data
+public class BranchTraderRecord {
+    private String businessChannelCode;
+    private String participantCode;
+    private String userId;
+    private String userType;
+    private String userRole;
+    private String userName;
+    private String userStatus;
+    private String productId;
+    private String address;
+    private String telephone;
+    private String mobilePublicFlag;
+    private String mobile;
+    private String email;
+    private String personalized;
+    private String note1;
+    private String note2;
+}

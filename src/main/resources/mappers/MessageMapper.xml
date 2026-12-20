@@ -1,0 +1,1071 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.MessageMapper">
+
+    <resultMap id="messageMap" type="com.finance.billsim.domain.MessageRecord">
+        <id property="id" column="id"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="messageVersion" column="message_version"/>
+        <result property="direction" column="direction"/>
+        <result property="logicalDirection" column="logical_direction"/>
+        <result property="transportMessageId" column="transport_message_id"/>
+        <result property="transportReferenceId" column="transport_reference_id"/>
+        <result property="messageId" column="message_id"/>
+        <result property="messageCreatedAt" column="message_created_at"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="originalMessageCode" column="original_message_code"/>
+        <result property="originalCreatedAt" column="original_created_at"/>
+        <result property="correlationId" column="correlation_id"/>
+        <result property="rootMessageId" column="root_message_id"/>
+        <result property="parentMessageId" column="parent_message_id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="businessKey" column="business_key"/>
+        <result property="businessPackageNo" column="business_package_no"/>
+        <result property="businessSubrange" column="business_subrange"/>
+        <result property="billType" column="bill_type"/>
+        <result property="subrangeStartNo" column="subrange_start_no"/>
+        <result property="subrangeEndNo" column="subrange_end_no"/>
+        <result property="senderParticipantCode" column="sender_participant_code"/>
+        <result property="receiverParticipantCode" column="receiver_participant_code"/>
+        <result property="senderChannelCode" column="sender_channel_code"/>
+        <result property="receiverChannelCode" column="receiver_channel_code"/>
+        <result property="businessResultStatus" column="business_result_status"/>
+        <result property="businessSubtype" column="business_subtype"/>
+        <result property="isBroadcast" column="is_broadcast"/>
+        <result property="packageNoRev" column="package_no_rev"/>
+        <result property="messageIdRev" column="message_id_rev"/>
+        <result property="originalMessageIdRev" column="original_message_id_rev"/>
+        <result property="businessInitiatorCode" column="business_initiator_code"/>
+        <result property="counterpartyCode" column="counterparty_code"/>
+        <result property="messageOrigin" column="message_origin"/>
+        <result property="processingStatus" column="processing_status"/>
+        <result property="processingResultCode" column="processing_result_code"/>
+        <result property="externalResultCode" column="external_result_code"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="deliveryEndpointUrl" column="delivery_endpoint_url"/>
+        <result property="deliveryRouteMatchType" column="delivery_route_match_type"/>
+        <result property="deliveryRouteMatchLabel" column="delivery_route_match_label"/>
+        <result property="deliveryTargetCount" column="delivery_target_count"/>
+        <result property="deliveryMode" column="delivery_mode"/>
+        <result property="scenarioId" column="scenario_id"/>
+        <result property="eventTime" column="event_time"/>
+        <result property="receivedAt" column="received_at"/>
+        <result property="processedAt" column="processed_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="payloadMap" type="com.finance.billsim.domain.MessagePayloadRecord">
+        <id property="messageInstanceId" column="message_instance_id"/>
+        <result property="rawTransportBytes" column="raw_transport_bytes" jdbcType="VARBINARY"/>
+        <result property="rawHeader" column="raw_header"/>
+        <result property="rawXml" column="raw_xml"/>
+        <result property="normalizedXml" column="normalized_xml"/>
+        <result property="bodyLength" column="body_length"/>
+        <result property="bodySha256" column="body_sha256"/>
+        <result property="signatureResult" column="signature_result"/>
+        <result property="encryptionResult" column="encryption_result"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.finance.billsim.domain.MessageRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_message (
+            message_code, message_version, direction, logical_direction,
+            transport_message_id, transport_reference_id, message_id,
+            message_created_at, original_message_id, original_message_code,
+            original_created_at, correlation_id, root_message_id, parent_message_id,
+            business_case_id, business_key, business_package_no,
+            business_subrange, bill_type, subrange_start_no, subrange_end_no,
+            sender_participant_code, receiver_participant_code,
+            sender_channel_code, receiver_channel_code,
+            business_result_status, business_subtype, is_broadcast,
+            delivery_status, delivery_mode, delivery_endpoint_url,
+            delivery_route_match_type, delivery_route_match_label, delivery_target_count,
+            package_no_rev, message_id_rev, original_message_id_rev,
+            business_initiator_code, counterparty_code, message_origin,
+            processing_status, processing_result_code, external_result_code,
+            scenario_id, event_time, received_at, processed_at, completed_at,
+            version_no, created_at, updated_at
+        ) VALUES (
+            #{messageCode}, #{messageVersion}, #{direction}, #{logicalDirection},
+            #{transportMessageId}, #{transportReferenceId}, #{messageId},
+            #{messageCreatedAt}, #{originalMessageId}, #{originalMessageCode},
+            #{originalCreatedAt}, #{correlationId}, #{rootMessageId}, #{parentMessageId},
+            #{businessCaseId}, #{businessKey}, #{businessPackageNo},
+            #{businessSubrange}, #{billType}, #{subrangeStartNo}, #{subrangeEndNo},
+            #{senderParticipantCode}, #{receiverParticipantCode},
+            #{senderChannelCode}, #{receiverChannelCode},
+            #{businessResultStatus}, #{businessSubtype}, COALESCE(#{isBroadcast}, 0),
+            #{sendStatus}, #{deliveryMode}, #{deliveryEndpointUrl},
+            #{deliveryRouteMatchType}, #{deliveryRouteMatchLabel}, COALESCE(#{deliveryTargetCount}, 0),
+            #{packageNoRev}, #{messageIdRev}, #{originalMessageIdRev},
+            #{businessInitiatorCode}, #{counterpartyCode}, #{messageOrigin},
+            #{processingStatus}, #{processingResultCode}, #{externalResultCode},
+            #{scenarioId}, COALESCE(#{eventTime}, #{receivedAt}, #{createdAt}, CURRENT_TIMESTAMP),
+            #{receivedAt}, #{processedAt}, #{completedAt},
+            #{versionNo}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <insert id="insertPayload" parameterType="com.finance.billsim.domain.MessagePayloadRecord">
+        INSERT INTO sim_message_payload (
+            message_instance_id, raw_transport_bytes, raw_header, raw_xml,
+            normalized_xml, body_length, body_sha256, signature_result,
+            encryption_result, created_at
+        ) VALUES (
+            #{messageInstanceId}, #{rawTransportBytes,jdbcType=VARBINARY},
+            #{rawHeader}, #{rawXml}, #{normalizedXml}, #{bodyLength},
+            #{bodySha256}, #{signatureResult}, #{encryptionResult},
+            CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updatePayloadSignatureResult">
+        UPDATE sim_message_payload
+        SET signature_result = #{signatureResult}
+        WHERE message_instance_id = #{messageInstanceId}
+    </update>
+
+    <insert id="insertRelation">
+        INSERT INTO sim_message_relation (
+            parent_message_instance_id, child_message_instance_id,
+            relation_type, created_at
+        ) VALUES (
+            #{parentMessageInstanceId}, #{childMessageInstanceId},
+            #{relationType}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <!-- 零子查询、零 CLOB 回表的纯单表投影；收发方展示名称由 MessageQuerySyncInterceptor 内存 O(1) 组装。 -->
+    <sql id="messageColumns">
+        m.id,
+        m.message_code,
+        m.message_version,
+        m.direction,
+        m.logical_direction,
+        m.transport_message_id,
+        m.transport_reference_id,
+        m.message_id,
+        m.message_created_at,
+        m.original_message_id,
+        m.original_message_code,
+        m.original_created_at,
+        m.correlation_id,
+        m.root_message_id,
+        m.parent_message_id,
+        m.business_case_id,
+        m.business_key,
+        m.business_package_no,
+        m.business_subrange,
+        m.bill_type,
+        m.subrange_start_no,
+        m.subrange_end_no,
+        m.sender_participant_code,
+        m.receiver_participant_code,
+        m.sender_channel_code,
+        m.receiver_channel_code,
+        m.business_result_status,
+        m.business_subtype,
+        m.is_broadcast,
+        m.package_no_rev,
+        m.message_id_rev,
+        m.original_message_id_rev,
+        m.business_initiator_code,
+        m.counterparty_code,
+        m.message_origin,
+        m.processing_status,
+        m.processing_result_code,
+        m.external_result_code,
+        m.delivery_status AS send_status,
+        m.delivery_endpoint_url,
+        m.delivery_route_match_type,
+        m.delivery_route_match_label,
+        m.delivery_target_count,
+        m.delivery_mode,
+        m.scenario_id,
+        m.event_time,
+        m.received_at,
+        m.processed_at,
+        m.completed_at,
+        m.version_no,
+        m.created_at,
+        m.updated_at
+    </sql>
+
+    <sql id="messageSelect">
+        SELECT <include refid="com.finance.billsim.persistence.mapper.MessageMapper.messageColumns"/>
+        FROM sim_message m
+    </sql>
+
+    <select id="findById" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        WHERE m.id = #{id}
+    </select>
+
+    <select id="findPayload" resultMap="payloadMap">
+        SELECT * FROM sim_message_payload WHERE message_instance_id = #{messageInstanceId}
+    </select>
+
+    <resultMap id="rawXmlEntryMap" type="java.util.HashMap">
+        <result property="message_instance_id" column="message_instance_id" javaType="java.lang.Long"/>
+        <result property="raw_xml" column="raw_xml" javaType="java.lang.String"/>
+    </resultMap>
+
+    <select id="findRawXmlByMessageIds" resultMap="rawXmlEntryMap">
+        SELECT message_instance_id AS message_instance_id,
+               raw_xml AS raw_xml
+        FROM sim_message_payload
+        WHERE message_instance_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="findLatestRepliesByOriginalMessageIds" resultType="map">
+        SELECT original_message_id AS original_message_id,
+               MAX(id) AS reply_id
+        FROM sim_message
+        WHERE message_code = #{messageCode}
+          AND direction = #{direction}
+          AND processing_status = #{processingStatus}
+          AND original_message_id IN
+        <foreach collection="originalMessageIds" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+        GROUP BY original_message_id
+    </select>
+
+    <select id="findByMessageId" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        WHERE m.message_id = #{messageId}
+        ORDER BY m.id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="countByMessageId" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_message m
+        WHERE m.message_id = #{messageId}
+    </select>
+
+    <select id="findRecent" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        ORDER BY m.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <!-- 兼容旧签名 Mapper 的单表物化筛选条件（供测试与历史调用方复用）。 -->
+    <sql id="messageSearchFilter">
+        <if test="messageCode != null and messageCode != ''">
+            AND m.message_code LIKE CONCAT(UPPER(#{messageCode}), '%')
+        </if>
+        <if test="originalMessageCode != null and originalMessageCode != ''">
+            AND m.original_message_code LIKE CONCAT(UPPER(#{originalMessageCode}), '%')
+        </if>
+        <if test="packageNo != null and packageNo != ''">
+            AND m.business_package_no LIKE CONCAT('%', #{packageNo}, '%')
+        </if>
+        <if test="subrangeStart != null">
+            AND m.subrange_start_no &gt;= #{subrangeStart}
+        </if>
+        <if test="subrangeEnd != null">
+            AND m.subrange_end_no &lt;= #{subrangeEnd}
+        </if>
+        <if test="billType != null and billType != ''">
+            AND m.bill_type = #{billType}
+        </if>
+        <if test="messageId != null and messageId != ''">
+            AND m.message_id LIKE CONCAT('%', #{messageId}, '%')
+        </if>
+        <if test="originalMessageId != null and originalMessageId != ''">
+            AND m.original_message_id LIKE CONCAT('%', #{originalMessageId}, '%')
+        </if>
+        <if test="channelCode != null and channelCode != ''">
+            AND (
+                m.sender_channel_code = #{channelCode}
+                OR m.receiver_channel_code = #{channelCode}
+            )
+        </if>
+        <if test="direction != null and direction != ''">
+            <choose>
+                <when test='direction == "B"'>
+                    AND m.is_broadcast = 1
+                </when>
+                <otherwise>
+                    AND m.direction = #{direction}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="processingStatus != null and processingStatus != ''">
+            AND m.processing_status = #{processingStatus}
+        </if>
+        <if test="timeFrom != null">
+            AND m.event_time &gt;= #{timeFrom}
+        </if>
+        <if test="timeToExclusive != null">
+            AND m.event_time &lt; #{timeToExclusive}
+        </if>
+    </sql>
+
+    <sql id="messageSendStatusFilter">
+        <if test="sendStatus != null and sendStatus != ''">
+            AND m.delivery_status = #{sendStatus}
+        </if>
+        <if test="deliveryEndpoint != null and deliveryEndpoint != ''">
+            AND (
+                LOWER(COALESCE(m.delivery_endpoint_url, ''))
+                    LIKE CONCAT('%', LOWER(#{deliveryEndpoint}), '%')
+                OR LOWER(COALESCE(m.delivery_route_match_label, ''))
+                    LIKE CONCAT('%', LOWER(#{deliveryEndpoint}), '%')
+                OR m.id IN (
+                    SELECT o.message_instance_id
+                    FROM sim_outbox o
+                    WHERE LOWER(COALESCE(o.endpoint_url, ''))
+                              LIKE CONCAT('%', LOWER(#{deliveryEndpoint}), '%')
+                       OR LOWER(COALESCE(o.route_match_label, ''))
+                              LIKE CONCAT('%', LOWER(#{deliveryEndpoint}), '%')
+                    UNION
+                    SELECT o.message_instance_id
+                    FROM sim_delivery_attempt a
+                    JOIN sim_outbox o ON o.id = a.outbox_id
+                    WHERE LOWER(COALESCE(a.endpoint_url, ''))
+                              LIKE CONCAT('%', LOWER(#{deliveryEndpoint}), '%')
+                       OR LOWER(COALESCE(a.route_match_label, ''))
+                              LIKE CONCAT('%', LOWER(#{deliveryEndpoint}), '%')
+                )
+            )
+        </if>
+        <if test="routeMatchType != null and routeMatchType != ''">
+            <choose>
+                <when test='routeMatchType == "NONE"'>
+                    AND (
+                        m.delivery_route_match_type = 'NONE'
+                        OR (
+                            m.delivery_target_count &gt; 0
+                            AND m.delivery_route_match_type IS NULL
+                            AND (m.delivery_endpoint_url IS NULL OR m.delivery_endpoint_url = '')
+                        )
+                    )
+                </when>
+                <otherwise>
+                    AND m.delivery_route_match_type = #{routeMatchType}
+                </otherwise>
+            </choose>
+        </if>
+    </sql>
+
+    <!-- 新一代全 SARGable 筛选片段（不含 channelCode，供单路和双路 UNION 共用）。 -->
+    <sql id="criteriaNonChannelFilters">
+        <if test="c.messageCode != null and c.messageCode != ''">
+            <choose>
+                <when test='c.messageCodeMode == "EXACT"'>
+                    AND m.message_code = #{c.messageCode}
+                </when>
+                <when test='c.messageCodeMode == "PREFIX"'>
+                    AND m.message_code LIKE CONCAT(#{c.messageCode}, '%')
+                </when>
+                <otherwise>
+                    AND m.message_code LIKE CONCAT('%', #{c.messageCode}, '%')
+                </otherwise>
+            </choose>
+        </if>
+        <if test="c.originalMessageCode != null and c.originalMessageCode != ''">
+            <choose>
+                <when test='c.originalMessageCodeMode == "EXACT"'>
+                    AND m.original_message_code = #{c.originalMessageCode}
+                </when>
+                <when test='c.originalMessageCodeMode == "PREFIX"'>
+                    AND m.original_message_code LIKE CONCAT(#{c.originalMessageCode}, '%')
+                </when>
+                <otherwise>
+                    AND m.original_message_code LIKE CONCAT('%', #{c.originalMessageCode}, '%')
+                </otherwise>
+            </choose>
+        </if>
+        <if test="c.packageNo != null and c.packageNo != ''">
+            <choose>
+                <when test='c.packageNoMode == "EXACT"'>
+                    AND m.business_package_no = #{c.packageNo}
+                </when>
+                <when test='c.packageNoMode == "PREFIX_OR_SUFFIX"'>
+                    AND (
+                        m.business_package_no LIKE CONCAT(#{c.packageNo}, '%')
+                        OR m.package_no_rev LIKE CONCAT(#{c.packageNoRev}, '%')
+                    )
+                </when>
+                <otherwise>
+                    AND m.business_package_no LIKE CONCAT('%', #{c.packageNo}, '%')
+                </otherwise>
+            </choose>
+        </if>
+        <if test="c.subrangeStart != null">
+            AND m.subrange_start_no &gt;= #{c.subrangeStart}
+        </if>
+        <if test="c.subrangeEnd != null">
+            AND m.subrange_end_no &lt;= #{c.subrangeEnd}
+        </if>
+        <if test="c.billType != null and c.billType != ''">
+            AND m.bill_type = #{c.billType}
+        </if>
+        <if test="c.messageId != null and c.messageId != ''">
+            <choose>
+                <when test='c.messageIdMode == "EXACT"'>
+                    AND m.message_id = #{c.messageId}
+                </when>
+                <when test='c.messageIdMode == "PREFIX_OR_SUFFIX"'>
+                    AND (
+                        m.message_id LIKE CONCAT(#{c.messageId}, '%')
+                        OR m.message_id_rev LIKE CONCAT(#{c.messageIdRev}, '%')
+                    )
+                </when>
+                <otherwise>
+                    AND m.message_id LIKE CONCAT('%', #{c.messageId}, '%')
+                </otherwise>
+            </choose>
+        </if>
+        <if test="c.originalMessageId != null and c.originalMessageId != ''">
+            <choose>
+                <when test='c.originalMessageIdMode == "EXACT"'>
+                    AND m.original_message_id = #{c.originalMessageId}
+                </when>
+                <when test='c.originalMessageIdMode == "PREFIX_OR_SUFFIX"'>
+                    AND (
+                        m.original_message_id LIKE CONCAT(#{c.originalMessageId}, '%')
+                        OR m.original_message_id_rev LIKE CONCAT(#{c.originalMessageIdRev}, '%')
+                    )
+                </when>
+                <otherwise>
+                    AND m.original_message_id LIKE CONCAT('%', #{c.originalMessageId}, '%')
+                </otherwise>
+            </choose>
+        </if>
+        <if test="c.direction != null and c.direction != ''">
+            <choose>
+                <when test='c.direction == "B"'>
+                    AND m.is_broadcast = 1
+                </when>
+                <otherwise>
+                    AND m.direction = #{c.direction}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="c.processingStatus != null and c.processingStatus != ''">
+            AND m.processing_status = #{c.processingStatus}
+        </if>
+        <if test="c.timeFrom != null">
+            AND m.event_time &gt;= #{c.timeFrom}
+        </if>
+        <if test="c.timeToExclusive != null">
+            AND m.event_time &lt; #{c.timeToExclusive}
+        </if>
+        <if test="c.sendStatus != null and c.sendStatus != ''">
+            AND m.delivery_status = #{c.sendStatus}
+        </if>
+        <if test="c.routeMatchType != null and c.routeMatchType != ''">
+            <choose>
+                <when test='c.routeMatchType == "NONE"'>
+                    AND (
+                        m.delivery_route_match_type = 'NONE'
+                        OR (
+                            m.delivery_target_count &gt; 0
+                            AND m.delivery_route_match_type IS NULL
+                            AND (m.delivery_endpoint_url IS NULL OR m.delivery_endpoint_url = '')
+                        )
+                    )
+                </when>
+                <otherwise>
+                    AND m.delivery_route_match_type = #{c.routeMatchType}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="c.deliveryEndpoint != null and c.deliveryEndpoint != ''">
+            AND (
+                LOWER(COALESCE(m.delivery_endpoint_url, ''))
+                    LIKE CONCAT('%', LOWER(#{c.deliveryEndpoint}), '%')
+                OR LOWER(COALESCE(m.delivery_route_match_label, ''))
+                    LIKE CONCAT('%', LOWER(#{c.deliveryEndpoint}), '%')
+                OR m.id IN (
+                    SELECT o.message_instance_id
+                    FROM sim_outbox o
+                    WHERE LOWER(COALESCE(o.endpoint_url, ''))
+                              LIKE CONCAT('%', LOWER(#{c.deliveryEndpoint}), '%')
+                       OR LOWER(COALESCE(o.route_match_label, ''))
+                              LIKE CONCAT('%', LOWER(#{c.deliveryEndpoint}), '%')
+                    UNION
+                    SELECT o.message_instance_id
+                    FROM sim_delivery_attempt a
+                    JOIN sim_outbox o ON o.id = a.outbox_id
+                    WHERE LOWER(COALESCE(a.endpoint_url, ''))
+                              LIKE CONCAT('%', LOWER(#{c.deliveryEndpoint}), '%')
+                       OR LOWER(COALESCE(a.route_match_label, ''))
+                              LIKE CONCAT('%', LOWER(#{c.deliveryEndpoint}), '%')
+                )
+            )
+        </if>
+    </sql>
+
+    <sql id="criteriaAllFilters">
+        <include refid="criteriaNonChannelFilters"/>
+        <if test="c.channelCode != null and c.channelCode != ''">
+            AND (
+                m.sender_channel_code = #{c.channelCode}
+                OR m.receiver_channel_code = #{c.channelCode}
+            )
+        </if>
+    </sql>
+
+    <sql id="criteriaCursorPredicate">
+        <if test='c.cursorDirection == "NEXT" and c.cursorId != null'>
+            AND m.id &lt; #{c.cursorId}
+        </if>
+        <if test='c.cursorDirection == "PREV" and c.cursorId != null'>
+            AND m.id &gt; #{c.cursorId}
+        </if>
+        <if test='c.cursorDirection == "ANCHOR" and c.cursorId != null'>
+            AND m.id &lt;= #{c.cursorId}
+        </if>
+    </sql>
+
+    <!-- 高性能报文分页查询：支持渠道双路 B-Tree UNION 归并、Keyset 游标、末页反序、锚点定位与延迟关联偏移分页。 -->
+    <select id="searchPage" resultMap="messageMap" timeout="5">
+        <choose>
+            <when test="c.channelCode != null and c.channelCode != ''">
+                SELECT <include refid="messageColumns"/>
+                FROM sim_message m
+                JOIN (
+                    SELECT u.id
+                    FROM (
+                        SELECT s1.id
+                        FROM (
+                            SELECT m.id
+                            FROM sim_message m
+                            WHERE m.sender_channel_code = #{c.channelCode}
+                              <include refid="criteriaNonChannelFilters"/>
+                              <include refid="criteriaCursorPredicate"/>
+                            <choose>
+                                <when test='c.cursorDirection == "PREV" or c.cursorDirection == "LAST"'>
+                                    ORDER BY m.id ASC
+                                </when>
+                                <otherwise>
+                                    ORDER BY m.id DESC
+                                </otherwise>
+                            </choose>
+                            FETCH FIRST #{c.channelMergeLimit} ROWS ONLY
+                        ) s1
+                        UNION
+                        SELECT s2.id
+                        FROM (
+                            SELECT m.id
+                            FROM sim_message m
+                            WHERE m.receiver_channel_code = #{c.channelCode}
+                              <include refid="criteriaNonChannelFilters"/>
+                              <include refid="criteriaCursorPredicate"/>
+                            <choose>
+                                <when test='c.cursorDirection == "PREV" or c.cursorDirection == "LAST"'>
+                                    ORDER BY m.id ASC
+                                </when>
+                                <otherwise>
+                                    ORDER BY m.id DESC
+                                </otherwise>
+                            </choose>
+                            FETCH FIRST #{c.channelMergeLimit} ROWS ONLY
+                        ) s2
+                    ) u
+                    <choose>
+                        <when test='c.cursorDirection == "PREV" or c.cursorDirection == "LAST"'>
+                            ORDER BY u.id ASC
+                            FETCH FIRST #{c.limit} ROWS ONLY
+                        </when>
+                        <when test='c.cursorDirection == "NEXT" or c.cursorDirection == "ANCHOR" or c.offset == 0'>
+                            ORDER BY u.id DESC
+                            FETCH FIRST #{c.limit} ROWS ONLY
+                        </when>
+                        <otherwise>
+                            ORDER BY u.id DESC
+                            OFFSET #{c.offset} ROWS FETCH NEXT #{c.limit} ROWS ONLY
+                        </otherwise>
+                    </choose>
+                ) p ON p.id = m.id
+                <choose>
+                    <when test='c.cursorDirection == "PREV" or c.cursorDirection == "LAST"'>
+                        ORDER BY m.id ASC
+                    </when>
+                    <otherwise>
+                        ORDER BY m.id DESC
+                    </otherwise>
+                </choose>
+            </when>
+            <when test='c.cursorDirection == "PREV" or c.cursorDirection == "LAST"'>
+                <include refid="messageSelect"/>
+                <where>
+                    <include refid="criteriaNonChannelFilters"/>
+                    <include refid="criteriaCursorPredicate"/>
+                </where>
+                ORDER BY m.id ASC
+                FETCH FIRST #{c.limit} ROWS ONLY
+            </when>
+            <when test='c.cursorDirection == "NEXT" or c.cursorDirection == "ANCHOR" or c.offset == 0'>
+                <include refid="messageSelect"/>
+                <where>
+                    <include refid="criteriaNonChannelFilters"/>
+                    <include refid="criteriaCursorPredicate"/>
+                </where>
+                ORDER BY m.id DESC
+                FETCH FIRST #{c.limit} ROWS ONLY
+            </when>
+            <otherwise>
+                <!-- 延迟关联（Deferred Join）：子查询仅走索引定位主键，外层回表仅取当前页行数。 -->
+                SELECT <include refid="messageColumns"/>
+                FROM sim_message m
+                JOIN (
+                    SELECT m.id
+                    FROM sim_message m
+                    <where>
+                        <include refid="criteriaNonChannelFilters"/>
+                    </where>
+                    ORDER BY m.id DESC
+                    OFFSET #{c.offset} ROWS FETCH NEXT #{c.limit} ROWS ONLY
+                ) p ON p.id = m.id
+                ORDER BY m.id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 高性能封顶/精确计数：当设置 countCap（如 10001）时最多扫描上限行数，避免百万级全索引 COUNT。 -->
+    <select id="countSearch" resultType="long" timeout="5">
+        <choose>
+            <when test="c.countCap != null">
+                <choose>
+                    <when test="c.channelCode != null and c.channelCode != ''">
+                        SELECT COUNT(*)
+                        FROM (
+                            SELECT u.id
+                            FROM (
+                                SELECT s1.id
+                                FROM (
+                                    SELECT m.id
+                                    FROM sim_message m
+                                    WHERE m.sender_channel_code = #{c.channelCode}
+                                      <include refid="criteriaNonChannelFilters"/>
+                                    FETCH FIRST #{c.countCap} ROWS ONLY
+                                ) s1
+                                UNION
+                                SELECT s2.id
+                                FROM (
+                                    SELECT m.id
+                                    FROM sim_message m
+                                    WHERE m.receiver_channel_code = #{c.channelCode}
+                                      <include refid="criteriaNonChannelFilters"/>
+                                    FETCH FIRST #{c.countCap} ROWS ONLY
+                                ) s2
+                            ) u
+                            FETCH FIRST #{c.countCap} ROWS ONLY
+                        ) capped
+                    </when>
+                    <otherwise>
+                        SELECT COUNT(*)
+                        FROM (
+                            SELECT 1 AS hit
+                            FROM sim_message m
+                            <where>
+                                <include refid="criteriaNonChannelFilters"/>
+                            </where>
+                            FETCH FIRST #{c.countCap} ROWS ONLY
+                        ) capped
+                    </otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM sim_message m
+                <where>
+                    <include refid="criteriaAllFilters"/>
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="countSearchById" resultType="long" timeout="5">
+        SELECT COUNT(*)
+        FROM sim_message m
+        <where>
+            AND m.id = #{c.focusMessageId}
+            <include refid="criteriaAllFilters"/>
+        </where>
+    </select>
+
+    <select id="countSearchBefore" resultType="long" timeout="5">
+        <choose>
+            <when test="c.countCap != null">
+                SELECT COUNT(*)
+                FROM (
+                    SELECT 1 AS hit
+                    FROM sim_message m
+                    <where>
+                        AND m.id &gt; #{c.focusMessageId}
+                        <include refid="criteriaAllFilters"/>
+                    </where>
+                    FETCH FIRST #{c.countCap} ROWS ONLY
+                ) capped
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM sim_message m
+                <where>
+                    AND m.id &gt; #{c.focusMessageId}
+                    <include refid="criteriaAllFilters"/>
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="findPage" resultMap="messageMap" timeout="5">
+        <choose>
+            <when test="offset == 0">
+                <include refid="messageSelect"/>
+                <where>
+                    <include refid="messageSearchFilter"/>
+                </where>
+                ORDER BY m.id DESC
+                FETCH FIRST #{limit} ROWS ONLY
+            </when>
+            <otherwise>
+                SELECT <include refid="messageColumns"/>
+                FROM sim_message m
+                JOIN (
+                    SELECT m.id
+                    FROM sim_message m
+                    <where>
+                        <include refid="messageSearchFilter"/>
+                    </where>
+                    ORDER BY m.id DESC
+                    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+                ) p ON p.id = m.id
+                ORDER BY m.id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="findPageWithSendStatus" resultMap="messageMap" timeout="5">
+        <choose>
+            <when test="offset == 0">
+                <include refid="messageSelect"/>
+                <where>
+                    <include refid="messageSearchFilter"/>
+                    <include refid="messageSendStatusFilter"/>
+                </where>
+                ORDER BY m.id DESC
+                FETCH FIRST #{limit} ROWS ONLY
+            </when>
+            <otherwise>
+                SELECT <include refid="messageColumns"/>
+                FROM sim_message m
+                JOIN (
+                    SELECT m.id
+                    FROM sim_message m
+                    <where>
+                        <include refid="messageSearchFilter"/>
+                        <include refid="messageSendStatusFilter"/>
+                    </where>
+                    ORDER BY m.id DESC
+                    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+                ) p ON p.id = m.id
+                ORDER BY m.id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="countMatching" resultType="long" timeout="5">
+        SELECT COUNT(*)
+        FROM sim_message m
+        <where>
+            <include refid="messageSearchFilter"/>
+        </where>
+    </select>
+
+    <select id="countMatchingWithSendStatus" resultType="long" timeout="5">
+        SELECT COUNT(*)
+        FROM sim_message m
+        <where>
+            <include refid="messageSearchFilter"/>
+            <include refid="messageSendStatusFilter"/>
+        </where>
+    </select>
+
+    <select id="countMatchingById" resultType="long" timeout="5">
+        SELECT COUNT(*)
+        FROM sim_message m
+        <where>
+            AND m.id = #{focusMessageId}
+            <include refid="messageSearchFilter"/>
+        </where>
+    </select>
+
+    <select id="countMatchingByIdWithSendStatus" resultType="long" timeout="5">
+        SELECT COUNT(*)
+        FROM sim_message m
+        <where>
+            AND m.id = #{focusMessageId}
+            <include refid="messageSearchFilter"/>
+            <include refid="messageSendStatusFilter"/>
+        </where>
+    </select>
+
+    <select id="countMatchingBefore" resultType="long" timeout="5">
+        SELECT COUNT(*)
+        FROM sim_message m
+        <where>
+            AND m.id &gt; #{focusMessageId}
+            <include refid="messageSearchFilter"/>
+        </where>
+    </select>
+
+    <select id="countMatchingBeforeWithSendStatus" resultType="long" timeout="5">
+        SELECT COUNT(*)
+        FROM sim_message m
+        <where>
+            AND m.id &gt; #{focusMessageId}
+            <include refid="messageSearchFilter"/>
+            <include refid="messageSendStatusFilter"/>
+        </where>
+    </select>
+
+    <select id="findDistinctMessageCodes" resultType="string">
+        SELECT DISTINCT message_code
+        FROM sim_message
+        ORDER BY message_code
+    </select>
+
+    <select id="findRecentByCodes" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        WHERE m.message_code IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        ORDER BY m.event_time DESC, m.id DESC
+        FETCH FIRST 50 ROWS ONLY
+    </select>
+
+    <select id="findPageByCodes" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        WHERE m.message_code IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        ORDER BY m.event_time DESC, m.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countByCodes" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_message m
+        WHERE m.message_code IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+
+    <sql id="publicControlFilterWhere">
+        WHERE m.message_code IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        <if test="direction != null and direction != ''">
+            <choose>
+                <when test='direction == "B"'>
+                    AND m.direction = 'D'
+                    AND (
+                        m.receiver_participant_code = '999999'
+                        OR (m.message_code = 'CCM.014.002' AND m.receiver_participant_code IS NULL)
+                    )
+                </when>
+                <when test='direction == "D"'>
+                    AND m.direction = 'D'
+                    AND (m.receiver_participant_code IS NULL OR m.receiver_participant_code &lt;&gt; '999999')
+                    AND m.message_code &lt;&gt; 'CCM.014.002'
+                </when>
+                <otherwise>
+                    AND m.direction = #{direction}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="keywordPattern != null and keywordPattern != ''">
+            AND (
+                LOWER(m.message_code) LIKE #{keywordPattern}
+                OR LOWER(COALESCE(m.message_id, '')) LIKE #{keywordPattern}
+                OR LOWER(COALESCE(m.sender_participant_code, '')) LIKE #{keywordPattern}
+                OR LOWER(COALESCE(m.receiver_participant_code, '')) LIKE #{keywordPattern}
+                OR EXISTS (
+                    SELECT 1
+                    FROM sim_business_channel bc_kw
+                    WHERE (bc_kw.channel_code = m.receiver_participant_code
+                           OR bc_kw.channel_code = m.sender_participant_code)
+                      AND LOWER(COALESCE(bc_kw.channel_name, '')) LIKE #{keywordPattern}
+                )
+                OR EXISTS (
+                    SELECT 1
+                    FROM sim_branch_participant bp_kw
+                    JOIN sim_business_channel bc_bp
+                      ON bc_bp.channel_code = bp_kw.business_channel_code
+                    WHERE (bp_kw.participant_code = m.receiver_participant_code
+                           OR bp_kw.participant_code = m.sender_participant_code)
+                      AND (LOWER(COALESCE(bp_kw.business_channel_code, '')) LIKE #{keywordPattern}
+                           OR LOWER(COALESCE(bc_bp.channel_name, '')) LIKE #{keywordPattern})
+                )
+            )
+        </if>
+    </sql>
+
+    <select id="findPageByCodesFiltered" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        <include refid="publicControlFilterWhere"/>
+        ORDER BY m.event_time DESC, m.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="countByCodesFiltered" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_message m
+        <include refid="publicControlFilterWhere"/>
+    </select>
+
+    <select id="findByCorrelationId" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        WHERE m.correlation_id = #{correlationId}
+        ORDER BY m.id
+    </select>
+
+    <select id="findByBusinessPackageNo" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        WHERE m.business_package_no = #{packageNo}
+        ORDER BY m.event_time, m.id
+    </select>
+
+    <select id="findByPackageAndSubrangeCoverage" resultMap="messageMap">
+        <include refid="messageSelect"/>
+        WHERE m.business_package_no = #{packageNo}
+        <if test="rangeStartNo != null and rangeEndNo != null">
+            AND (
+                m.business_subrange IS NULL
+                OR m.business_subrange = '0'
+                OR (
+                    m.subrange_start_no IS NOT NULL
+                    AND m.subrange_end_no IS NOT NULL
+                    AND m.subrange_start_no &lt;= #{rangeStartNo}
+                    AND m.subrange_end_no &gt;= #{rangeEndNo}
+                )
+                OR (
+                    m.message_code LIKE 'NES.%'
+                    AND m.business_case_id IN (
+                        SELECT child_bill.split_business_case_id
+                        FROM sim_bill child_bill
+                        WHERE child_bill.parent_bill_id = #{billId}
+                          AND child_bill.split_business_case_id IS NOT NULL
+                    )
+                )
+            )
+        </if>
+        ORDER BY m.event_time, m.id
+    </select>
+
+    <update id="updateStatus">
+        UPDATE sim_message
+        SET processing_status = #{status},
+            processing_result_code = #{processingResultCode},
+            external_result_code = #{externalResultCode},
+            <if test="processingResultCode != null">
+            business_result_status = CASE
+                WHEN #{processingResultCode} LIKE '_0I0%'
+                  OR #{processingResultCode} LIKE '_1I0%'
+                  OR #{processingResultCode} LIKE '_2I0%'
+                THEN 'SUCCESS'
+                WHEN #{processingResultCode} LIKE '_0O%'
+                  OR #{processingResultCode} LIKE '_1O%'
+                  OR #{processingResultCode} LIKE '_2O%'
+                  OR #{processingResultCode} LIKE '_0S%'
+                  OR #{processingResultCode} LIKE '_1S%'
+                  OR #{processingResultCode} LIKE '_2S%'
+                  OR ((#{processingResultCode} LIKE '_0I%' OR #{processingResultCode} LIKE '_1I%' OR #{processingResultCode} LIKE '_2I%')
+                      AND #{processingResultCode} NOT LIKE '__I0%')
+                  OR ((#{processingResultCode} LIKE '_0W%' OR #{processingResultCode} LIKE '_1W%' OR #{processingResultCode} LIKE '_2W%')
+                      AND #{processingResultCode} NOT LIKE '__W0%')
+                THEN 'FAILURE'
+                ELSE business_result_status
+            END,
+            </if>
+            processed_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="markProcessed">
+        UPDATE sim_message
+        SET processing_status = #{status},
+            processing_result_code = #{processingResultCode},
+            external_result_code = #{externalResultCode},
+            <if test="processingResultCode != null">
+            business_result_status = CASE
+                WHEN #{processingResultCode} LIKE '_0I0%'
+                  OR #{processingResultCode} LIKE '_1I0%'
+                  OR #{processingResultCode} LIKE '_2I0%'
+                THEN 'SUCCESS'
+                WHEN #{processingResultCode} LIKE '_0O%'
+                  OR #{processingResultCode} LIKE '_1O%'
+                  OR #{processingResultCode} LIKE '_2O%'
+                  OR #{processingResultCode} LIKE '_0S%'
+                  OR #{processingResultCode} LIKE '_1S%'
+                  OR #{processingResultCode} LIKE '_2S%'
+                  OR ((#{processingResultCode} LIKE '_0I%' OR #{processingResultCode} LIKE '_1I%' OR #{processingResultCode} LIKE '_2I%')
+                      AND #{processingResultCode} NOT LIKE '__I0%')
+                  OR ((#{processingResultCode} LIKE '_0W%' OR #{processingResultCode} LIKE '_1W%' OR #{processingResultCode} LIKE '_2W%')
+                      AND #{processingResultCode} NOT LIKE '__W0%')
+                THEN 'FAILURE'
+                ELSE business_result_status
+            END,
+            </if>
+            business_case_id = COALESCE(#{businessCaseId}, business_case_id),
+            processed_at = CURRENT_TIMESTAMP,
+            completed_at = CASE WHEN #{status} IN ('COMPLETED', 'REJECTED', 'CANCELED', 'FAILED')
+                                THEN CURRENT_TIMESTAMP ELSE completed_at END,
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="attachBusinessReference">
+        UPDATE sim_message
+        SET business_package_no = #{businessPackageNo},
+            business_subrange = #{businessSubrange},
+            business_case_id = COALESCE(#{businessCaseId}, business_case_id),
+            updated_at = CURRENT_TIMESTAMP,
+            version_no = version_no + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="associateConversation">
+        UPDATE sim_message
+        SET correlation_id = #{correlationId},
+            root_message_id = #{rootMessageId},
+            business_case_id = #{businessCaseId},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM sim_message
+    </select>
+
+    <select id="countByStatus" resultType="map">
+        SELECT processing_status AS status_name, COUNT(*) AS status_count
+        FROM sim_message
+        GROUP BY processing_status
+        ORDER BY processing_status
+    </select>
+
+</mapper>

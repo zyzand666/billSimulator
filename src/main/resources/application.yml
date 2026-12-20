@@ -1,0 +1,184 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres?currentSchema=bill_simulator,public}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:993600}
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:30000}
+      validation-timeout: ${DB_VALIDATION_TIMEOUT_MS:5000}
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+    schemas: bill_simulator
+  jackson:
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  task:
+    scheduling:
+      # 下行投递、审批超时、日终和到期提醒不得互相阻塞；每个长任务至少保留独立线程。
+      pool:
+        size: ${SCHEDULER_POOL_SIZE:4}
+      thread-name-prefix: scheduling-
+
+mybatis:
+  mapper-locations: classpath:/mappers/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    jdbc-type-for-null: 'NULL'
+
+simulator:
+  # 部署环境名称，默认 DEV；可用环境变量 ENVIRONMENT_NAME 或 --simulator.environment-name=UAT 覆盖。
+  environment-name: ${ENVIRONMENT_NAME:DEV}
+  inbound-validation:
+    validate-message-length: ${VALIDATE_MESSAGE_LENGTH:true}
+    validate-reported-enterprise: ${VALIDATE_REPORTED_ENTERPRISE:true}
+    verify-inbound-signature: ${VERIFY_INBOUND_SIGNATURE:true}
+    require-certificate-binding: ${REQUIRE_CERTIFICATE_BINDING:true}
+    require-login: ${REQUIRE_LOGIN:true}
+    require-pkm-registration: ${REQUIRE_PKM_REGISTRATION:true}
+  # 报文发起时间窗口：页面保存的值写入 sim_runtime_parameter 后优先生效，这里只是缺省值。
+  business:
+    window:
+      daytime-start: ${BUSINESS_WINDOW_DAYTIME_START:08:00}
+      daytime-end: ${BUSINESS_WINDOW_DAYTIME_END:23:00}
+      settlement-cutoff: ${BUSINESS_WINDOW_SETTLEMENT_CUTOFF:23:00}
+  security:
+    pkm-signature-policy: ${PKM_SIGNATURE_POLICY:ENFORCE}
+  display:
+    table-font-size: ${TABLE_FONT_SIZE:15}
+    font-offset-px: ${FONT_OFFSET_PX:0}
+  database:
+    vendor: ${DB_VENDOR:postgresql}
+    schema: ${DB_SCHEMA:bill_simulator}
+  exchange-channel-code: '000000'
+  exchange-participant-code: '000000000'
+  internal-channel-codes:
+    - '200000'
+    - '100596'
+    - '100597'
+    - '100598'
+    - '900001'
+  pboc-channel-code: '900001'
+  pboc-participant-code: '900000001'
+  pboc-system-bank-code: '001100000001'
+  pboc-short-name: 中国人民银行
+  pboc-full-name: 中国人民银行再贴现中心
+  downlink-endpoint-url: ${TICKET_SYSTEM_DOWNLINK_URL:}
+  endorsement-auto-accept: true
+  default-response-auto-accept: ${DEFAULT_RESPONSE_AUTO_ACCEPT:true}
+  success-code: R0I000000
+  failure-code: R0O100001
+  reject-code: R0O100002
+  outbox-enabled: true
+  outbox-poll-interval-ms: 1000
+  outbox-batch-size: 20
+  outbox-connect-timeout-ms: ${OUTBOX_CONNECT_TIMEOUT_MS:3000}
+  outbox-read-timeout-ms: ${OUTBOX_READ_TIMEOUT_MS:10000}
+  outbox-max-retry-count: ${OUTBOX_MAX_RETRY_COUNT:5}
+  outbox-max-retry-delay-seconds: ${OUTBOX_MAX_RETRY_DELAY_SECONDS:300}
+  approval-scheduler-enabled: true
+  approval-scheduler-interval-ms: 1000
+  day-end:
+    enabled: ${DAY_END_ENABLED:true}
+    cron: ${DAY_END_CRON:0 58 23 * * *}
+    zone: ${DAY_END_ZONE:Asia/Shanghai}
+    max-items-per-run: ${DAY_END_MAX_ITEMS:1000}
+  business-date:
+    # 切日统一作为日终任务执行，不再提供独立自动切日调度。
+    max-switch-days: ${BUSINESS_DATE_MAX_SWITCH_DAYS:366}
+  maturity-prompt:
+    enabled: ${MATURITY_PROMPT_ENABLED:true}
+    cron: ${MATURITY_PROMPT_CRON:0 0 10 * * *}
+    zone: ${MATURITY_PROMPT_ZONE:Asia/Shanghai}
+    accept-risk-bills: ${MATURITY_PROMPT_ACCEPT_RISK_BILLS:false}
+  participant-a:
+    channel-code: '100000'
+    participant-code: '100000001'
+    system-bank-code: '100000000001'
+    type-code: '0'
+    name: 机构A
+  participant-b:
+    channel-code: '200000'
+    participant-code: '200000001'
+    system-bank-code: '200000000001'
+    type-code: '0'
+    name: 虚拟机构B
+  counterparties:
+    '000023129':
+      channel-code: '100596'
+      participant-code: '000023129'
+      system-bank-code: '000000023129'
+      type-code: '0'
+      name: 虚拟机构100596
+    '000023130':
+      channel-code: '100596'
+      participant-code: '000023130'
+      system-bank-code: '000000023130'
+      type-code: '0'
+      name: 虚拟机构100596-2
+    '000023131':
+      channel-code: '100596'
+      participant-code: '000023131'
+      system-bank-code: '000000023131'
+      type-code: '0'
+      name: 虚拟机构100596-3
+    '000023132':
+      channel-code: '100596'
+      participant-code: '000023132'
+      system-bank-code: '000000023132'
+      type-code: '0'
+      name: 虚拟机构100596-4
+    '000023133':
+      channel-code: '100596'
+      participant-code: '000023133'
+      system-bank-code: '000000023133'
+      type-code: '0'
+      name: 虚拟机构100596-5
+    '000023229':
+      channel-code: '100597'
+      participant-code: '000023229'
+      system-bank-code: '000000023229'
+      type-code: '0'
+      name: 跨渠道机构100597-1
+    '000023230':
+      channel-code: '100597'
+      participant-code: '000023230'
+      system-bank-code: '000000023230'
+      type-code: '0'
+      name: 跨渠道机构100597-2
+    '000023231':
+      channel-code: '100597'
+      participant-code: '000023231'
+      system-bank-code: '000000023231'
+      type-code: '0'
+      name: 跨渠道机构100597-3
+    '000023232':
+      channel-code: '100597'
+      participant-code: '000023232'
+      system-bank-code: '000000023232'
+      type-code: '0'
+      name: 跨渠道机构100597-4
+    '000023233':
+      channel-code: '100597'
+      participant-code: '000023233'
+      system-bank-code: '000000023233'
+      type-code: '0'
+      name: 跨渠道机构100597-5
+    '000023329':
+      channel-code: '100598'
+      participant-code: '000023329'
+      system-bank-code: '000000023329'
+      type-code: '0'
+      name: 初始测试虚拟银行
+
+logging:
+  level:
+    com.finance.billsim: INFO

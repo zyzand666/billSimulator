@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.CancellationMapper">
+
+    <resultMap id="cancellationMap"
+               type="com.finance.billsim.domain.CancellationRecord">
+        <id property="id" column="id"/>
+        <result property="cancelType" column="cancel_type"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="targetMessageInstanceId" column="target_message_instance_id"/>
+        <result property="cancelMessageInstanceId" column="cancel_message_instance_id"/>
+        <result property="billId" column="bill_id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="status" column="status"/>
+        <result property="reasonCode" column="reason_code"/>
+        <result property="reasonText" column="reason_text"/>
+        <result property="oldBillStatus" column="old_bill_status"/>
+        <result property="newBillStatus" column="new_bill_status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="messageCode" column="cancel_message_code"/>
+        <result property="messageId" column="cancel_message_id"/>
+        <result property="businessSubrange" column="cancel_business_subrange"/>
+        <result property="messageReceivedAt" column="cancel_message_received_at"/>
+        <result property="direction" column="cancel_direction"/>
+        <result property="senderChannelCode" column="cancel_sender_channel_code"/>
+        <result property="receiverChannelCode" column="cancel_receiver_channel_code"/>
+        <result property="senderDisplayName" column="cancel_sender_display_name"/>
+        <result property="receiverDisplayName" column="cancel_receiver_display_name"/>
+        <result property="senderShortName" column="cancel_sender_short_name"/>
+        <result property="receiverShortName" column="cancel_receiver_short_name"/>
+        <result property="targetMessageCode" column="target_message_code"/>
+    </resultMap>
+
+    <insert id="insert"
+            parameterType="com.finance.billsim.domain.CancellationRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_cancellation (
+            cancel_type, business_case_id, target_message_instance_id,
+            cancel_message_instance_id, bill_id, package_no, business_date,
+            status, reason_code, reason_text, old_bill_status, new_bill_status,
+            created_at, completed_at
+        ) VALUES (
+            #{cancelType}, #{businessCaseId}, #{targetMessageInstanceId},
+            #{cancelMessageInstanceId}, #{billId}, #{packageNo}, #{businessDate},
+            #{status}, #{reasonCode}, #{reasonText}, #{oldBillStatus}, #{newBillStatus},
+            CURRENT_TIMESTAMP, #{completedAt}
+        )
+    </insert>
+
+    <!--
+        列表和详情共用只读联表：撤销记录本身只保存报文实例主键，列表展示所需的
+        报文号、消息 ID、子票区间、接收时间、发送/接收渠道以及被撤销原报文号
+        从 sim_message 与 sim_business_channel 带出，不改变写入字段。
+    -->
+    <sql id="cancellationSelect">
+        SELECT c.*,
+               m.message_code AS cancel_message_code,
+               m.message_id AS cancel_message_id,
+               COALESCE(m.business_subrange, tm.business_subrange) AS cancel_business_subrange,
+               COALESCE(m.received_at, m.created_at) AS cancel_message_received_at,
+               m.direction AS cancel_direction,
+               COALESCE(
+                   NULLIF(m.sender_channel_code, ''),
+                   (
+                       SELECT bp.business_channel_code
+                       FROM sim_branch_participant bp
+                       WHERE bp.participant_code = m.sender_participant_code
+                       ORDER BY bp.id
+                       FETCH FIRST 1 ROWS ONLY
+                   ),
+                   CASE WHEN LENGTH(m.sender_participant_code) = 6 THEN m.sender_participant_code ELSE NULL END
+               ) AS cancel_sender_channel_code,
+               COALESCE(
+                   NULLIF(m.receiver_channel_code, ''),
+                   (
+                       SELECT bp.business_channel_code
+                       FROM sim_branch_participant bp
+                       WHERE bp.participant_code = m.receiver_participant_code
+                       ORDER BY bp.id
+                       FETCH FIRST 1 ROWS ONLY
+                   ),
+                   CASE WHEN LENGTH(m.receiver_participant_code) = 6 THEN m.receiver_participant_code ELSE NULL END
+               ) AS cancel_receiver_channel_code,
+               COALESCE((
+                   SELECT COALESCE(
+                       NULLIF(bp.full_name_zh, ''),
+                       NULLIF(bp.short_name_zh, ''),
+                       bp.participant_code
+                   )
+                   FROM sim_branch_participant bp
+                   WHERE bp.participant_code = m.sender_participant_code
+                   ORDER BY bp.id
+                   FETCH FIRST 1 ROWS ONLY
+               ), (
+                   SELECT NULLIF(bc.channel_name, '')
+                   FROM sim_business_channel bc
+                   WHERE bc.channel_code = m.sender_participant_code
+                   FETCH FIRST 1 ROWS ONLY
+               ), m.sender_participant_code) AS cancel_sender_display_name,
+               COALESCE((
+                   SELECT COALESCE(
+                       NULLIF(bp.full_name_zh, ''),
+                       NULLIF(bp.short_name_zh, ''),
+                       bp.participant_code
+                   )
+                   FROM sim_branch_participant bp
+                   WHERE bp.participant_code = m.receiver_participant_code
+                   ORDER BY bp.id
+                   FETCH FIRST 1 ROWS ONLY
+               ), (
+                   SELECT NULLIF(bc.channel_name, '')
+                   FROM sim_business_channel bc
+                   WHERE bc.channel_code = m.receiver_participant_code
+                   FETCH FIRST 1 ROWS ONLY
+               ), m.receiver_participant_code) AS cancel_receiver_display_name,
+               COALESCE((
+                   SELECT COALESCE(
+                       NULLIF(bp.short_name_zh, ''),
+                       NULLIF(bp.full_name_zh, ''),
+                       bp.participant_code
+                   )
+                   FROM sim_branch_participant bp
+                   WHERE bp.participant_code = m.sender_participant_code
+                   ORDER BY bp.id
+                   FETCH FIRST 1 ROWS ONLY
+               ), (
+                   SELECT NULLIF(bc.channel_name, '')
+                   FROM sim_business_channel bc
+                   WHERE bc.channel_code = m.sender_participant_code
+                   FETCH FIRST 1 ROWS ONLY
+               ), m.sender_participant_code) AS cancel_sender_short_name,
+               COALESCE((
+                   SELECT COALESCE(
+                       NULLIF(bp.short_name_zh, ''),
+                       NULLIF(bp.full_name_zh, ''),
+                       bp.participant_code
+                   )
+                   FROM sim_branch_participant bp
+                   WHERE bp.participant_code = m.receiver_participant_code
+                   ORDER BY bp.id
+                   FETCH FIRST 1 ROWS ONLY
+               ), (
+                   SELECT NULLIF(bc.channel_name, '')
+                   FROM sim_business_channel bc
+                   WHERE bc.channel_code = m.receiver_participant_code
+                   FETCH FIRST 1 ROWS ONLY
+               ), m.receiver_participant_code) AS cancel_receiver_short_name,
+               tm.message_code AS target_message_code
+        FROM sim_cancellation c
+        LEFT JOIN sim_message m ON m.id = c.cancel_message_instance_id
+        LEFT JOIN sim_message tm ON tm.id = c.target_message_instance_id
+    </sql>
+
+    <sql id="baseFilter">
+        <if test="businessDate != null">
+            AND c.business_date = #{businessDate}
+        </if>
+        <if test="cancelType != null and cancelType != ''">
+            AND c.cancel_type = #{cancelType}
+        </if>
+        <if test="packageNo != null and packageNo != ''">
+            AND LOWER(COALESCE(c.package_no, ''))
+                LIKE CONCAT('%', LOWER(#{packageNo}), '%')
+        </if>
+        <if test="subrangeStart != null">
+            AND (
+                (c.bill_id IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM sim_bill b
+                    WHERE b.id = c.bill_id
+                      AND (
+                          b.range_start_no &gt;= #{subrangeStart}
+                          OR (b.range_start_no IS NULL AND #{subrangeStart} = 0)
+                      )
+                ))
+                OR (c.bill_id IS NULL AND CASE WHEN COALESCE(m.business_subrange, tm.business_subrange) LIKE '%,%'
+                    THEN CAST(SUBSTRING(COALESCE(m.business_subrange, tm.business_subrange), 1,
+                         POSITION(',' IN COALESCE(m.business_subrange, tm.business_subrange)) - 1) AS BIGINT)
+                    END &gt;= #{subrangeStart})
+            )
+        </if>
+        <if test="subrangeEnd != null">
+            AND (
+                (c.bill_id IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM sim_bill b
+                    WHERE b.id = c.bill_id
+                      AND (
+                          b.range_end_no &lt;= #{subrangeEnd}
+                          OR (b.range_end_no IS NULL AND #{subrangeEnd} = 0)
+                      )
+                ))
+                OR (c.bill_id IS NULL AND CASE WHEN COALESCE(m.business_subrange, tm.business_subrange) LIKE '%,%'
+                    THEN CAST(SUBSTRING(COALESCE(m.business_subrange, tm.business_subrange),
+                         POSITION(',' IN COALESCE(m.business_subrange, tm.business_subrange)) + 1) AS BIGINT)
+                    END &lt;= #{subrangeEnd})
+            )
+        </if>
+        <if test="messageId != null and messageId != ''">
+            AND LOWER(COALESCE(m.message_id, ''))
+                LIKE CONCAT('%', LOWER(#{messageId}), '%')
+        </if>
+        <if test="reasonKeyword != null and reasonKeyword != ''">
+            AND (
+                LOWER(COALESCE(c.reason_code, ''))
+                    LIKE CONCAT('%', LOWER(#{reasonKeyword}), '%')
+                OR LOWER(COALESCE(c.reason_text, ''))
+                    LIKE CONCAT('%', LOWER(#{reasonKeyword}), '%')
+            )
+        </if>
+    </sql>
+
+    <sql id="filter">
+        <include refid="baseFilter"/>
+        <if test="status != null and status != ''">
+            AND c.status = #{status}
+        </if>
+    </sql>
+
+    <select id="findPage" resultMap="cancellationMap">
+        <include refid="cancellationSelect"/>
+        <where>
+            <include refid="filter"/>
+        </where>
+        ORDER BY c.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_cancellation c
+        <if test="(messageId != null and messageId != '') or subrangeStart != null or subrangeEnd != null">
+            LEFT JOIN sim_message m ON m.id = c.cancel_message_instance_id
+        </if>
+        <if test="subrangeStart != null or subrangeEnd != null">
+            LEFT JOIN sim_message tm ON tm.id = c.target_message_instance_id
+        </if>
+        <where>
+            <include refid="filter"/>
+        </where>
+    </select>
+
+    <select id="countStatusSummary" resultType="map">
+        SELECT COALESCE(c.status, 'UNKNOWN') AS status_name,
+               COUNT(*) AS status_count
+        FROM sim_cancellation c
+        <if test="(messageId != null and messageId != '') or subrangeStart != null or subrangeEnd != null">
+            LEFT JOIN sim_message m ON m.id = c.cancel_message_instance_id
+        </if>
+        <if test="subrangeStart != null or subrangeEnd != null">
+            LEFT JOIN sim_message tm ON tm.id = c.target_message_instance_id
+        </if>
+        <where>
+            <include refid="baseFilter"/>
+        </where>
+        GROUP BY c.status
+        ORDER BY status_name
+    </select>
+
+    <select id="findById" resultMap="cancellationMap">
+        <include refid="cancellationSelect"/>
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="findByBusinessCaseId" resultMap="cancellationMap">
+        SELECT * FROM sim_cancellation
+        WHERE business_case_id = #{businessCaseId}
+          AND cancel_type != 'CIM002'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="updateResult">
+        UPDATE sim_cancellation
+        SET status = #{status},
+            reason_code = #{reasonCode},
+            reason_text = #{reasonText},
+            new_bill_status = #{newBillStatus},
+            completed_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

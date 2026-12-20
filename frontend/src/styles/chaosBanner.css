@@ -1,0 +1,105 @@
+/* 全局顶栏下方活跃混沌告警条（AppLayout 共享，独立拆包避免全站加载 31KB chaosStudio.css） */
+.chaos-global-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 9px 16px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #991b1b 0%, #c2410c 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(153, 27, 27, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.chaos-global-banner.is-paused {
+  background: linear-gradient(90deg, #92400e 0%, #b45309 100%);
+  box-shadow: 0 4px 14px rgba(146, 64, 14, 0.18);
+}
+
+.chaos-global-banner-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: calc(13px + var(--font-size-offset, 0px));
+}
+
+.chaos-global-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.75);
+  animation: chaosPulseDot 1.6s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes chaosPulseDot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.75);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(253, 224, 71, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(253, 224, 71, 0);
+  }
+}
+
+.chaos-global-banner-sub {
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.chaos-global-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chaos-global-link-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chaos-global-link-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.chaos-emergency-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 13px;
+  border-radius: 7px;
+  border: 1px solid #fecaca;
+  background: #ffffff;
+  color: #991b1b;
+  font-size: calc(12px + var(--font-size-offset, 0px));
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.chaos-emergency-btn:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.chaos-emergency-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

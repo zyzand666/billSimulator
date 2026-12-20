@@ -1,0 +1,1473 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.BusinessMapper">
+
+    <resultMap id="billMap" type="com.finance.billsim.domain.BillRecord">
+        <id property="id" column="id"/>
+        <result property="packageNo" column="package_no"/>
+        <result property="packageNoRev" column="package_no_rev"/>
+        <result property="rangeStartNo" column="range_start_no"/>
+        <result property="rangeEndNo" column="range_end_no"/>
+        <result property="originalPackageNo" column="original_package_no"/>
+        <result property="parentBillId" column="parent_bill_id"/>
+        <result property="splitBusinessCaseId" column="split_business_case_id"/>
+        <result property="parentRangeStartNo" column="parent_range_start_no"/>
+        <result property="parentRangeEndNo" column="parent_range_end_no"/>
+        <result property="mediaCode" column="media_code"/>
+        <result property="billType" column="bill_type"/>
+        <result property="billSource" column="bill_source"/>
+        <result property="faceAmount" column="face_amount"/>
+        <result property="standardAmount" column="standard_amount"/>
+        <result property="issueDate" column="issue_date"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="billStatus" column="bill_status"/>
+        <result property="circulationFlag" column="circulation_flag"/>
+        <result property="riskStatus" column="risk_status"/>
+        <result property="transferabilityMark" column="transferability_mark"/>
+        <result property="recourseScope" column="recourse_scope"/>
+        <result property="currentHolderParticipantCode" column="current_holder_participant_code"/>
+        <result property="currentHolderParticipantIdentifier" column="current_holder_participant_identifier"/>
+        <result property="currentHolderChannelCode" column="current_holder_channel_code"/>
+        <result property="drawerParticipantCode" column="drawer_participant_code"/>
+        <result property="drawerParticipantIdentifier" column="drawer_participant_identifier"/>
+        <result property="drawerChannelCode" column="drawer_channel_code"/>
+        <result property="acceptorParticipantCode" column="acceptor_participant_code"/>
+        <result property="acceptorParticipantIdentifier" column="acceptor_participant_identifier"/>
+        <result property="acceptorChannelCode" column="acceptor_channel_code"/>
+        <result property="payeeParticipantCode" column="payee_participant_code"/>
+        <result property="payeeParticipantIdentifier" column="payee_participant_identifier"/>
+        <result property="payeeChannelCode" column="payee_channel_code"/>
+        <result property="splitFlag" column="split_flag"/>
+        <result property="frozenFlag" column="frozen_flag"/>
+        <result property="stopPaymentFlag" column="stop_payment_flag"/>
+        <result property="settledFlag" column="settled_flag"/>
+        <result property="overdueFlag" column="overdue_flag"/>
+        <result property="overdueDate" column="overdue_date"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="drawerName" column="drawer_name"/>
+        <result property="acceptorName" column="acceptor_name"/>
+        <result property="payeeName" column="payee_name"/>
+        <result property="currentHolderName" column="current_holder_name"/>
+        <result property="backEndorsedFlag" column="back_endorsed_flag"/>
+        <result property="currentlyBackEndorsedFlag" column="currently_back_endorsed_flag"/>
+        <result property="backEndorseType" column="back_endorse_type"/>
+        <result property="backEndorseLabel" column="back_endorse_label"/>
+        <result property="backEndorseCount" column="back_endorse_count"/>
+        <result property="backEndorseLoopSummary" column="back_endorse_loop_summary"/>
+        <result property="backEndorseLegalNotice" column="back_endorse_legal_notice"/>
+    </resultMap>
+
+    <resultMap id="businessCaseMap" type="com.finance.billsim.domain.BusinessCaseRecord">
+        <id property="id" column="id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="businessStatus" column="business_status"/>
+        <result property="rootMessageInstanceId" column="root_message_instance_id"/>
+        <result property="businessKey" column="business_key"/>
+        <result property="initiatorParticipantCode" column="initiator_participant_code"/>
+        <result property="counterpartyParticipantCode" column="counterparty_participant_code"/>
+        <result property="sameParticipantFlag" column="same_participant_flag"/>
+        <result property="currentStep" column="current_step"/>
+        <result property="versionNo" column="version_no"/>
+    </resultMap>
+
+    <insert id="insertBusinessCase"
+            parameterType="com.finance.billsim.domain.BusinessCaseRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_business_case (
+            business_type, business_status, root_message_instance_id,
+            business_key, initiator_participant_code,
+            counterparty_participant_code, same_participant_flag,
+            current_step, version_no, created_at, updated_at
+        ) VALUES (
+            #{businessType}, #{businessStatus}, #{rootMessageInstanceId},
+            #{businessKey}, #{initiatorParticipantCode},
+            #{counterpartyParticipantCode}, #{sameParticipantFlag},
+            #{currentStep}, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findBusinessCaseById" resultMap="businessCaseMap">
+        SELECT * FROM sim_business_case WHERE id = #{id}
+    </select>
+
+    <select id="findBusinessCaseByIdForUpdate" resultMap="businessCaseMap">
+        SELECT * FROM sim_business_case WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <update id="markBillSettled">
+        UPDATE sim_bill
+        SET settled_flag = 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{billId}
+    </update>
+
+    <select id="findBusinessCaseByKey" resultMap="businessCaseMap">
+        SELECT * FROM sim_business_case
+        WHERE business_key = #{businessKey}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <insert id="insertBill"
+            parameterType="com.finance.billsim.domain.BillRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_bill (
+            package_no, package_no_rev, range_start_no, range_end_no, original_package_no,
+            parent_bill_id, split_business_case_id,
+            media_code, bill_type, bill_source, face_amount, standard_amount,
+            issue_date, due_date, bill_status, circulation_flag, risk_status,
+            transferability_mark, recourse_scope, current_holder_participant_code,
+            current_holder_participant_identifier, current_holder_channel_code,
+            drawer_participant_code, drawer_participant_identifier,
+            drawer_channel_code, acceptor_participant_code,
+            acceptor_participant_identifier, acceptor_channel_code,
+            payee_participant_code, payee_participant_identifier,
+            payee_channel_code, split_flag, frozen_flag, stop_payment_flag,
+            settled_flag, overdue_flag, overdue_date,
+            back_endorsed_flag, currently_back_endorsed_flag, back_endorse_type,
+            back_endorse_count, version_no, created_at, updated_at
+        ) VALUES (
+            #{packageNo}, #{packageNoRev}, #{rangeStartNo}, #{rangeEndNo}, #{originalPackageNo},
+            #{parentBillId}, #{splitBusinessCaseId},
+            #{mediaCode}, #{billType}, #{billSource}, #{faceAmount},
+            #{standardAmount}, #{issueDate}, #{dueDate}, #{billStatus},
+            #{circulationFlag}, #{riskStatus}, #{transferabilityMark},
+            #{recourseScope},
+            #{currentHolderParticipantCode}, #{currentHolderParticipantIdentifier},
+            #{currentHolderChannelCode}, #{drawerParticipantCode},
+            #{drawerParticipantIdentifier}, #{drawerChannelCode},
+            #{acceptorParticipantCode}, #{acceptorParticipantIdentifier},
+            #{acceptorChannelCode}, #{payeeParticipantCode},
+            #{payeeParticipantIdentifier}, #{payeeChannelCode}, #{splitFlag},
+            #{frozenFlag}, #{stopPaymentFlag}, #{settledFlag},
+            COALESCE(#{overdueFlag}, 0), #{overdueDate},
+            COALESCE(#{backEndorsedFlag}, 0), COALESCE(#{currentlyBackEndorsedFlag}, 0),
+            COALESCE(#{backEndorseType}, 'NONE'), COALESCE(#{backEndorseCount}, 0),
+            0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <insert id="insertBillPartyRole">
+        INSERT INTO sim_bill_party_role (
+            bill_id, party_role, participant_code, business_channel_code,
+            subject_identifier, effective_from, created_at
+        ) VALUES (
+            #{billId}, #{partyRole}, #{participantCode}, #{businessChannelCode},
+            #{subjectIdentifier}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="updateBusinessCaseStatus">
+        UPDATE sim_business_case
+        SET business_status = #{businessStatus},
+            current_step = #{currentStep},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateBusinessCaseRootMessage">
+        UPDATE sim_business_case
+        SET root_message_instance_id = #{rootMessageInstanceId},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateBusinessCaseResponseRouting">
+        UPDATE sim_business_case
+        SET counterparty_participant_code = #{counterpartyParticipantCode},
+            same_participant_flag = #{sameParticipantFlag},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertEndorsement"
+            parameterType="com.finance.billsim.domain.EndorsementRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_endorsement (
+            business_case_id, application_message_instance_id, bill_id,
+            package_no, subrange, subrange_end_no, endorsement_amount,
+            standard_amount, transferability_mark,
+            endorser_participant_code, endorser_participant_identifier,
+            endorsee_participant_code, endorsee_participant_identifier,
+            endorsee_channel_code, application_status, version_no,
+            created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{applicationMessageInstanceId}, #{billId},
+            #{packageNo}, #{subrange}, #{subrangeEndNo}, #{endorsementAmount},
+            #{standardAmount}, #{transferabilityMark},
+            #{endorserParticipantCode}, #{endorserParticipantIdentifier},
+            #{endorseeParticipantCode}, #{endorseeParticipantIdentifier},
+            #{endorseeChannelCode}, #{applicationStatus}, 0,
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findEndorsementByBusinessCaseId"
+            resultType="com.finance.billsim.domain.EndorsementRecord">
+        SELECT * FROM sim_endorsement
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findAcceptedEndorsementByPackageAndSubrange"
+            resultType="com.finance.billsim.domain.EndorsementRecord">
+        SELECT * FROM sim_endorsement
+        WHERE package_no = #{packageNo}
+          AND subrange = #{subrange}
+          AND application_status = 'ACCEPTED'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findAcceptedEndorsementBySequence"
+            resultType="com.finance.billsim.domain.EndorsementRecord">
+        SELECT * FROM sim_endorsement
+        WHERE package_no = #{packageNo}
+          AND behavior_seq = #{behaviorSeq}
+          AND application_status = 'ACCEPTED'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findAcceptedEndorsements"
+            resultType="com.finance.billsim.domain.EndorsementRecord">
+        SELECT * FROM sim_endorsement
+        WHERE package_no = #{packageNo}
+          AND application_status = 'ACCEPTED'
+        ORDER BY id
+    </select>
+
+    <select id="countAcceptedEndorsements" resultType="int">
+        SELECT COUNT(*) FROM sim_endorsement
+        WHERE package_no = #{packageNo}
+          AND application_status = 'ACCEPTED'
+    </select>
+
+    <update id="updateEndorsementBehaviorSeq">
+        UPDATE sim_endorsement
+        SET behavior_seq = #{behaviorSeq}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findBillByPackageNoAndRange" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE package_no = #{packageNo}
+          AND range_start_no = #{rangeStartNo}
+          AND range_end_no = #{rangeEndNo}
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findLatestMarkedEndorsement"
+            resultType="com.finance.billsim.domain.EndorsementRecord">
+        SELECT * FROM sim_endorsement
+        WHERE package_no = #{packageNo}
+          AND transferability_mark = #{transferabilityMark}
+          AND application_status = 'ACCEPTED'
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findBillForUpdateById" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE id = #{id}
+        FOR UPDATE
+    </select>
+
+    <select id="findBillForUpdateByPackageAndRange" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE package_no = #{packageNo}
+          AND range_start_no = #{rangeStartNo}
+          AND range_end_no = #{rangeEndNo}
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+        FOR UPDATE
+    </select>
+
+    <select id="findBillForUpdate" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE package_no = #{packageNo}
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+        FOR UPDATE
+    </select>
+
+    <select id="findBillForUpdateByHolder" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE package_no = #{packageNo}
+          AND current_holder_channel_code = #{holderChannelCode}
+          AND current_holder_participant_identifier = #{holderIdentifier}
+        <if test="rangeStartNo != null">
+          AND range_start_no = #{rangeStartNo}
+        </if>
+        ORDER BY range_start_no, id
+        FETCH FIRST 1 ROWS ONLY
+        FOR UPDATE
+    </select>
+
+    <delete id="deleteBillById">
+        DELETE FROM sim_bill WHERE id = #{id}
+    </delete>
+
+    <select id="findBillForUpdateByHolderAndTail" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE package_no = #{packageNo}
+          AND current_holder_channel_code = #{holderChannelCode}
+          AND current_holder_participant_identifier = #{holderIdentifier}
+          AND range_end_no = #{rangeEndNo}
+        ORDER BY range_start_no, id
+        FETCH FIRST 1 ROWS ONLY
+        FOR UPDATE
+    </select>
+
+    <select id="findBillByPackageNo" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE package_no = #{packageNo}
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findBillById" resultMap="billMap">
+        SELECT * FROM sim_bill WHERE id = #{id}
+    </select>
+
+    <select id="findBillDetailById" resultMap="billMap">
+        <include refid="subjectNameCte"/>
+        SELECT
+            bill.*,
+            parent.range_start_no AS parent_range_start_no,
+            parent.range_end_no AS parent_range_end_no,
+            drawer.display_name AS drawer_name,
+            acceptor.display_name AS acceptor_name,
+            payee.display_name AS payee_name,
+            COALESCE(
+                holder.display_name,
+                holder_code.display_name
+            ) AS current_holder_name
+        FROM sim_bill bill
+        LEFT JOIN sim_bill parent
+          ON parent.id = bill.parent_bill_id
+        LEFT JOIN subject_names drawer
+          ON drawer.business_channel_code = bill.drawer_channel_code
+         AND drawer.lookup_code = bill.drawer_participant_identifier
+        LEFT JOIN subject_names acceptor
+          ON acceptor.business_channel_code = bill.acceptor_channel_code
+         AND acceptor.lookup_code = bill.acceptor_participant_identifier
+        LEFT JOIN subject_names payee
+          ON payee.business_channel_code = bill.payee_channel_code
+         AND payee.lookup_code = bill.payee_participant_identifier
+        LEFT JOIN subject_names holder
+          ON holder.business_channel_code = bill.current_holder_channel_code
+         AND holder.lookup_code = bill.current_holder_participant_identifier
+        LEFT JOIN subject_names holder_code
+          ON holder_code.business_channel_code = bill.current_holder_channel_code
+         AND holder_code.lookup_code = bill.current_holder_participant_code
+        WHERE bill.id = #{id}
+    </select>
+
+    <select id="findBillsByPackageNo" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE package_no = #{packageNo}
+        ORDER BY range_start_no, id
+    </select>
+
+    <select id="findBillsByHolder" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE current_holder_channel_code = #{channelCode}
+          AND (
+              current_holder_participant_code = #{participantCode}
+              OR current_holder_participant_identifier = #{participantCode}
+          )
+        ORDER BY id DESC
+    </select>
+
+    <select id="findBillsByAcceptor" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE acceptor_channel_code = #{channelCode}
+          AND (
+              acceptor_participant_code = #{participantCode}
+              OR acceptor_participant_identifier = #{participantCode}
+          )
+        ORDER BY id DESC
+    </select>
+
+    <select id="findCancellableBusinessCases" resultMap="businessCaseMap">
+        SELECT * FROM sim_business_case
+        WHERE business_status IN (
+            'ACCEPTANCE_PENDING',
+            'WAIT_EXTERNAL_RESPONSE',
+            'RECOURSE_NOTIFIED'
+        )
+        ORDER BY id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findActivePledgeBillsByPledgee" resultMap="billMap">
+        SELECT b.*
+        FROM sim_bill b
+        JOIN sim_pledge p ON p.bill_id = b.id
+        WHERE p.pledgee_channel_code = #{channelCode}
+          AND (
+              p.pledgee_participant_code = #{participantCode}
+              OR p.pledgee_participant_identifier = #{participantCode}
+          )
+          AND p.application_status = 'ACTIVE'
+        ORDER BY b.id DESC
+    </select>
+
+    <sql id="billBaseSearchConditions">
+        <if test="packageNo != null and packageNo != ''">
+            AND bill.package_no LIKE CONCAT('%', #{packageNo}, '%')
+        </if>
+        <if test="billType != null and billType != ''">
+            AND bill.bill_type = #{billType}
+        </if>
+        <if test="billStatus != null and billStatus != ''">
+            AND bill.bill_status = #{billStatus}
+        </if>
+        <if test="circulationFlag != null and circulationFlag != ''">
+            AND bill.circulation_flag = #{circulationFlag}
+        </if>
+        <if test="subrangeStart != null">
+            AND (
+                bill.range_start_no &gt;= #{subrangeStart}
+                OR (bill.range_start_no IS NULL AND #{subrangeStart} = 0)
+            )
+        </if>
+        <if test="subrangeEnd != null">
+            AND (
+                bill.range_end_no &lt;= #{subrangeEnd}
+                OR (bill.range_end_no IS NULL AND #{subrangeEnd} = 0)
+            )
+        </if>
+        <if test="restriction != null and restriction != ''">
+            <choose>
+                <when test="restriction == 'FROZEN'">
+                    AND bill.frozen_flag = 1
+                </when>
+                <when test="restriction == 'STOP_PAYMENT'">
+                    AND bill.stop_payment_flag = 1
+                </when>
+                <when test="restriction == 'OVERDUE'">
+                    AND bill.overdue_flag = 1
+                </when>
+                <when test="restriction == 'SETTLED'">
+                    AND bill.settled_flag = 1
+                </when>
+                <when test="restriction == 'NON_TRANSFERABLE'">
+                    AND bill.transferability_mark = 'EM01'
+                </when>
+                <when test="restriction == 'NON_SPLITTABLE'">
+                    AND bill.split_flag = 0
+                </when>
+                <when test="restriction == 'HAS_RISK'">
+                    AND bill.risk_status IS NOT NULL
+                    AND bill.risk_status &lt;&gt; 'RS00'
+                </when>
+                <when test="restriction == 'BACK_ENDORSED'">
+                    AND <include refid="billBackEndorsedExists"/>
+                </when>
+            </choose>
+        </if>
+        <if test="dueDateFrom != null">
+            AND bill.due_date &gt;= #{dueDateFrom}
+        </if>
+        <if test="dueDateTo != null">
+            AND bill.due_date &lt;= #{dueDateTo}
+        </if>
+    </sql>
+
+    <sql id="billPartyNameConditions">
+        <if test="drawerName != null and drawerName != ''">
+            AND LOWER(COALESCE(drawer.display_name, ''))
+                LIKE CONCAT('%', LOWER(#{drawerName}), '%')
+        </if>
+        <if test="acceptorName != null and acceptorName != ''">
+            AND LOWER(COALESCE(acceptor.display_name, ''))
+                LIKE CONCAT('%', LOWER(#{acceptorName}), '%')
+        </if>
+        <if test="currentHolderName != null and currentHolderName != ''">
+            AND LOWER(COALESCE(holder.display_name, holder_code.display_name, ''))
+                LIKE CONCAT('%', LOWER(#{currentHolderName}), '%')
+        </if>
+    </sql>
+
+    <sql id="billPagePartyNameJoins">
+        LEFT JOIN subject_names drawer
+          ON drawer.business_channel_code = bill.drawer_channel_code
+         AND drawer.lookup_code = bill.drawer_participant_identifier
+        LEFT JOIN subject_names acceptor
+          ON acceptor.business_channel_code = bill.acceptor_channel_code
+         AND acceptor.lookup_code = bill.acceptor_participant_identifier
+        LEFT JOIN subject_names holder
+          ON holder.business_channel_code = bill.current_holder_channel_code
+         AND holder.lookup_code = bill.current_holder_participant_identifier
+        LEFT JOIN subject_names holder_code
+          ON holder_code.business_channel_code = bill.current_holder_channel_code
+         AND holder_code.lookup_code = bill.current_holder_participant_code
+    </sql>
+
+    <sql id="subjectNameCte">
+        WITH subject_name_source AS (
+            SELECT
+                business_channel_code,
+                subject_identifier AS lookup_code,
+                customer_name AS display_name
+            FROM sim_enterprise_customer
+            UNION ALL
+            SELECT
+                account.business_channel_code,
+                account.account_no AS lookup_code,
+                enterprise.customer_name AS display_name
+            FROM sim_enterprise_ticket_account account
+            JOIN sim_enterprise_customer enterprise
+              ON enterprise.id = account.enterprise_id
+            UNION ALL
+            SELECT
+                account.business_channel_code,
+                account.account_no AS lookup_code,
+                enterprise.customer_name AS display_name
+            FROM sim_enterprise_settlement_account account
+            JOIN sim_enterprise_customer enterprise
+              ON enterprise.id = account.enterprise_id
+            UNION ALL
+            SELECT
+                business_channel_code,
+                participant_code AS lookup_code,
+                full_name_zh AS display_name
+            FROM sim_branch_participant
+        ),
+        subject_names AS (
+            SELECT
+                business_channel_code,
+                lookup_code,
+                MAX(display_name) AS display_name
+            FROM subject_name_source
+            WHERE lookup_code IS NOT NULL
+              AND display_name IS NOT NULL
+            GROUP BY business_channel_code, lookup_code
+        )
+    </sql>
+
+    <!--
+        跨列表跳转定位：先按包号和子票区间精确定位票据，命中后再用列表同一筛选条件和
+        排序键计算目标行所在页码；定位查询只读，不改变票据状态。
+    -->
+    <select id="findFocusBillId" resultType="long">
+        SELECT id
+        FROM sim_bill
+        <where>
+            package_no = #{packageNo}
+            <if test="subrangeStart != null and subrangeEnd != null">
+                AND range_start_no = #{subrangeStart}
+                AND range_end_no = #{subrangeEnd}
+            </if>
+        </where>
+        ORDER BY created_at DESC, id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <!-- V71: 解析跨列表跳转目标票据主键与入库时间（单次查询替代关联 focus_bill）。 -->
+    <select id="findFocusBillAnchor" resultMap="billMap">
+        SELECT id, created_at
+        FROM sim_bill
+        <where>
+            package_no = #{packageNo}
+            <if test="subrangeStart != null and subrangeEnd != null">
+                AND range_start_no = #{subrangeStart}
+                AND range_end_no = #{subrangeEnd}
+            </if>
+        </where>
+        ORDER BY created_at DESC, id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <!-- V71: 全 SARGable 票据基础筛选片段（回头票直读物化列，包号支持精确/前缀/尾号反转 B-Tree）。 -->
+    <sql id="billCriteriaBaseFilters">
+        <if test="c.packageNo != null and c.packageNo != ''">
+            <choose>
+                <when test='c.packageNoMode == "EXACT"'>
+                    AND bill.package_no = #{c.packageNo}
+                </when>
+                <when test='c.packageNoMode == "PREFIX_OR_SUFFIX"'>
+                    AND (
+                        bill.package_no LIKE CONCAT(#{c.packageNo}, '%')
+                        OR bill.package_no_rev LIKE CONCAT(#{c.packageNoRev}, '%')
+                    )
+                </when>
+                <otherwise>
+                    AND bill.package_no LIKE CONCAT('%', #{c.packageNo}, '%')
+                </otherwise>
+            </choose>
+        </if>
+        <if test="c.billType != null and c.billType != ''">
+            AND bill.bill_type = #{c.billType}
+        </if>
+        <if test="c.billStatus != null and c.billStatus != ''">
+            AND bill.bill_status = #{c.billStatus}
+        </if>
+        <if test="c.circulationFlag != null and c.circulationFlag != ''">
+            AND bill.circulation_flag = #{c.circulationFlag}
+        </if>
+        <if test="c.subrangeStart != null">
+            AND (
+                bill.range_start_no &gt;= #{c.subrangeStart}
+                OR (bill.range_start_no IS NULL AND #{c.subrangeStart} = 0)
+            )
+        </if>
+        <if test="c.subrangeEnd != null">
+            AND (
+                bill.range_end_no &lt;= #{c.subrangeEnd}
+                OR (bill.range_end_no IS NULL AND #{c.subrangeEnd} = 0)
+            )
+        </if>
+        <if test="c.restriction != null and c.restriction != ''">
+            <choose>
+                <when test='c.restriction == "FROZEN"'>
+                    AND bill.frozen_flag = 1
+                </when>
+                <when test='c.restriction == "STOP_PAYMENT"'>
+                    AND bill.stop_payment_flag = 1
+                </when>
+                <when test='c.restriction == "OVERDUE"'>
+                    AND bill.overdue_flag = 1
+                </when>
+                <when test='c.restriction == "SETTLED"'>
+                    AND bill.settled_flag = 1
+                </when>
+                <when test='c.restriction == "NON_TRANSFERABLE"'>
+                    AND bill.transferability_mark = 'EM01'
+                </when>
+                <when test='c.restriction == "NON_SPLITTABLE"'>
+                    AND bill.split_flag = 0
+                </when>
+                <when test='c.restriction == "HAS_RISK"'>
+                    AND bill.risk_status IS NOT NULL
+                    AND bill.risk_status &lt;&gt; 'RS00'
+                </when>
+                <when test='c.restriction == "BACK_ENDORSED"'>
+                    AND bill.back_endorsed_flag = 1
+                </when>
+            </choose>
+        </if>
+        <if test="c.dueDateFrom != null">
+            AND bill.due_date &gt;= #{c.dueDateFrom}
+        </if>
+        <if test="c.dueDateTo != null">
+            AND bill.due_date &lt;= #{c.dueDateTo}
+        </if>
+    </sql>
+
+    <!-- V71: 内存主体字典反查后的 SARGable 渠道+主体编码索引条件（无 CTE、无 LEFT JOIN）。 -->
+    <sql id="billCriteriaPartyKeyFilters">
+        <if test="c.drawerName != null and c.drawerName != '' and c.drawerKeyGroups != null and !c.drawerKeyGroups.isEmpty()">
+            AND (
+                <foreach collection="c.drawerKeyGroups" item="g" separator=" OR ">
+                    (bill.drawer_channel_code = #{g.channelCode}
+                     AND bill.drawer_participant_identifier IN
+                     <foreach collection="g.codes" item="code" open="(" separator="," close=")">
+                         #{code}
+                     </foreach>)
+                </foreach>
+            )
+        </if>
+        <if test="c.acceptorName != null and c.acceptorName != '' and c.acceptorKeyGroups != null and !c.acceptorKeyGroups.isEmpty()">
+            AND (
+                <foreach collection="c.acceptorKeyGroups" item="g" separator=" OR ">
+                    (bill.acceptor_channel_code = #{g.channelCode}
+                     AND bill.acceptor_participant_identifier IN
+                     <foreach collection="g.codes" item="code" open="(" separator="," close=")">
+                         #{code}
+                     </foreach>)
+                </foreach>
+            )
+        </if>
+        <if test="c.currentHolderName != null and c.currentHolderName != '' and ((c.holderKeyGroups != null and !c.holderKeyGroups.isEmpty()) or (c.holderCodeFallbackGroups != null and !c.holderCodeFallbackGroups.isEmpty()))">
+            AND (
+                <if test="c.holderKeyGroups != null and !c.holderKeyGroups.isEmpty()">
+                    (
+                        <foreach collection="c.holderKeyGroups" item="g" separator=" OR ">
+                            (bill.current_holder_channel_code = #{g.channelCode}
+                             AND bill.current_holder_participant_identifier IN
+                             <foreach collection="g.codes" item="code" open="(" separator="," close=")">
+                                 #{code}
+                             </foreach>)
+                        </foreach>
+                    )
+                </if>
+                <if test="c.holderKeyGroups != null and !c.holderKeyGroups.isEmpty() and c.holderCodeFallbackGroups != null and !c.holderCodeFallbackGroups.isEmpty()">
+                    OR
+                </if>
+                <if test="c.holderCodeFallbackGroups != null and !c.holderCodeFallbackGroups.isEmpty()">
+                    (
+                        <foreach collection="c.holderCodeFallbackGroups" item="fg" separator=" OR ">
+                            (bill.current_holder_channel_code = #{fg.channelCode}
+                             AND bill.current_holder_participant_code IN
+                             <foreach collection="fg.matchedBranchCodes" item="bcode" open="(" separator="," close=")">
+                                 #{bcode}
+                             </foreach>
+                             AND (
+                                 bill.current_holder_participant_identifier IS NULL
+                                 OR bill.current_holder_participant_identifier = ''
+                                 <if test="fg.excludedKnownIdentifiers != null and !fg.excludedKnownIdentifiers.isEmpty()">
+                                     OR bill.current_holder_participant_identifier NOT IN
+                                     <foreach collection="fg.excludedKnownIdentifiers" item="ex" open="(" separator="," close=")">
+                                         #{ex}
+                                     </foreach>
+                                 </if>
+                                 <if test="fg.excludedKnownIdentifiers == null or fg.excludedKnownIdentifiers.isEmpty()">
+                                     OR 1 = 1
+                                 </if>
+                             ))
+                        </foreach>
+                    )
+                </if>
+            )
+        </if>
+    </sql>
+
+    <!-- V71: 仅当主体名称命中数超过阈值时的兜底 CTE 过滤条件。 -->
+    <sql id="billCriteriaLegacyPartyConditions">
+        <if test="c.drawerName != null and c.drawerName != ''">
+            AND LOWER(COALESCE(drawer.display_name, ''))
+                LIKE CONCAT('%', LOWER(#{c.drawerName}), '%')
+        </if>
+        <if test="c.acceptorName != null and c.acceptorName != ''">
+            AND LOWER(COALESCE(acceptor.display_name, ''))
+                LIKE CONCAT('%', LOWER(#{c.acceptorName}), '%')
+        </if>
+        <if test="c.currentHolderName != null and c.currentHolderName != ''">
+            AND LOWER(COALESCE(holder.display_name, holder_code.display_name, ''))
+                LIKE CONCAT('%', LOWER(#{c.currentHolderName}), '%')
+        </if>
+    </sql>
+
+    <!-- V71: (created_at DESC, id DESC) 复合 Keyset 游标谓词（前置单调范围保证索引扫描）。 -->
+    <sql id="billCriteriaCursorPredicate">
+        <if test='c.cursorDirection == "NEXT" and c.cursorCreatedAt != null and c.cursorId != null'>
+            AND bill.created_at &lt;= #{c.cursorCreatedAt}
+            AND (
+                bill.created_at &lt; #{c.cursorCreatedAt}
+                OR (bill.created_at = #{c.cursorCreatedAt} AND bill.id &lt; #{c.cursorId})
+            )
+        </if>
+        <if test='c.cursorDirection == "PREV" and c.cursorCreatedAt != null and c.cursorId != null'>
+            AND bill.created_at &gt;= #{c.cursorCreatedAt}
+            AND (
+                bill.created_at &gt; #{c.cursorCreatedAt}
+                OR (bill.created_at = #{c.cursorCreatedAt} AND bill.id &gt; #{c.cursorId})
+            )
+        </if>
+        <if test='c.cursorDirection == "ANCHOR" and c.cursorCreatedAt != null and c.cursorId != null'>
+            AND bill.created_at &lt;= #{c.cursorCreatedAt}
+            AND (
+                bill.created_at &lt; #{c.cursorCreatedAt}
+                OR (bill.created_at = #{c.cursorCreatedAt} AND bill.id &lt;= #{c.cursorId})
+            )
+        </if>
+    </sql>
+
+    <!-- V71: 高性能票据分页查询（零 subjectNameCte、零回头票 N+1、Keyset/末页反序/锚点/延迟关联）。 -->
+    <select id="searchBillPage" resultMap="billMap" timeout="5">
+        <choose>
+            <when test="c.useLegacyPartyNameCte">
+                <include refid="subjectNameCte"/>
+                SELECT
+                    bill.*,
+                    parent.range_start_no AS parent_range_start_no,
+                    parent.range_end_no AS parent_range_end_no
+                FROM sim_bill bill
+                LEFT JOIN sim_bill parent ON parent.id = bill.parent_bill_id
+                <include refid="billPagePartyNameJoins"/>
+                <where>
+                    <include refid="billCriteriaBaseFilters"/>
+                    <include refid="billCriteriaLegacyPartyConditions"/>
+                    <include refid="billCriteriaCursorPredicate"/>
+                </where>
+                <choose>
+                    <when test='c.cursorDirection == "PREV" or c.cursorDirection == "LAST"'>
+                        ORDER BY bill.created_at ASC, bill.id ASC
+                        FETCH FIRST #{c.limit} ROWS ONLY
+                    </when>
+                    <when test='c.cursorDirection == "NEXT" or c.cursorDirection == "ANCHOR" or c.offset == 0'>
+                        ORDER BY bill.created_at DESC, bill.id DESC
+                        FETCH FIRST #{c.limit} ROWS ONLY
+                    </when>
+                    <otherwise>
+                        ORDER BY bill.created_at DESC, bill.id DESC
+                        OFFSET #{c.offset} ROWS FETCH NEXT #{c.limit} ROWS ONLY
+                    </otherwise>
+                </choose>
+            </when>
+            <when test='c.cursorDirection == "PREV" or c.cursorDirection == "LAST"'>
+                SELECT
+                    bill.*,
+                    parent.range_start_no AS parent_range_start_no,
+                    parent.range_end_no AS parent_range_end_no
+                FROM (
+                    SELECT bill.*
+                    FROM sim_bill bill
+                    <where>
+                        <include refid="billCriteriaBaseFilters"/>
+                        <include refid="billCriteriaPartyKeyFilters"/>
+                        <include refid="billCriteriaCursorPredicate"/>
+                    </where>
+                    ORDER BY bill.created_at ASC, bill.id ASC
+                    FETCH FIRST #{c.limit} ROWS ONLY
+                ) bill
+                LEFT JOIN sim_bill parent ON parent.id = bill.parent_bill_id
+                ORDER BY bill.created_at ASC, bill.id ASC
+            </when>
+            <when test='c.cursorDirection == "NEXT" or c.cursorDirection == "ANCHOR" or c.offset == 0'>
+                SELECT
+                    bill.*,
+                    parent.range_start_no AS parent_range_start_no,
+                    parent.range_end_no AS parent_range_end_no
+                FROM (
+                    SELECT bill.*
+                    FROM sim_bill bill
+                    <where>
+                        <include refid="billCriteriaBaseFilters"/>
+                        <include refid="billCriteriaPartyKeyFilters"/>
+                        <include refid="billCriteriaCursorPredicate"/>
+                    </where>
+                    ORDER BY bill.created_at DESC, bill.id DESC
+                    FETCH FIRST #{c.limit} ROWS ONLY
+                ) bill
+                LEFT JOIN sim_bill parent ON parent.id = bill.parent_bill_id
+                ORDER BY bill.created_at DESC, bill.id DESC
+            </when>
+            <otherwise>
+                <!-- 延迟关联（Deferred Join）：子查询仅走索引定位主键，外层回表仅取当前页行数。 -->
+                SELECT
+                    bill.*,
+                    parent.range_start_no AS parent_range_start_no,
+                    parent.range_end_no AS parent_range_end_no
+                FROM sim_bill bill
+                JOIN (
+                    SELECT bill.id
+                    FROM sim_bill bill
+                    <where>
+                        <include refid="billCriteriaBaseFilters"/>
+                        <include refid="billCriteriaPartyKeyFilters"/>
+                    </where>
+                    ORDER BY bill.created_at DESC, bill.id DESC
+                    OFFSET #{c.offset} ROWS FETCH NEXT #{c.limit} ROWS ONLY
+                ) p ON p.id = bill.id
+                LEFT JOIN sim_bill parent ON parent.id = bill.parent_bill_id
+                ORDER BY bill.created_at DESC, bill.id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- V71: 高性能封顶/精确计数（设置 countCap 时最多扫描上限行数）。 -->
+    <select id="countBillSearch" resultType="long" timeout="5">
+        <choose>
+            <when test="c.useLegacyPartyNameCte">
+                <include refid="subjectNameCte"/>
+                <choose>
+                    <when test="c.countCap != null">
+                        SELECT COUNT(*)
+                        FROM (
+                            SELECT 1 AS hit
+                            FROM sim_bill bill
+                            <include refid="billPagePartyNameJoins"/>
+                            <where>
+                                <include refid="billCriteriaBaseFilters"/>
+                                <include refid="billCriteriaLegacyPartyConditions"/>
+                            </where>
+                            FETCH FIRST #{c.countCap} ROWS ONLY
+                        ) capped
+                    </when>
+                    <otherwise>
+                        SELECT COUNT(*)
+                        FROM sim_bill bill
+                        <include refid="billPagePartyNameJoins"/>
+                        <where>
+                            <include refid="billCriteriaBaseFilters"/>
+                            <include refid="billCriteriaLegacyPartyConditions"/>
+                        </where>
+                    </otherwise>
+                </choose>
+            </when>
+            <when test="c.countCap != null">
+                SELECT COUNT(*)
+                FROM (
+                    SELECT 1 AS hit
+                    FROM sim_bill bill
+                    <where>
+                        <include refid="billCriteriaBaseFilters"/>
+                        <include refid="billCriteriaPartyKeyFilters"/>
+                    </where>
+                    FETCH FIRST #{c.countCap} ROWS ONLY
+                ) capped
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                <where>
+                    <include refid="billCriteriaBaseFilters"/>
+                    <include refid="billCriteriaPartyKeyFilters"/>
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- V71: 校验聚焦票据主键是否命中当前筛选条件。 -->
+    <select id="countBillSearchById" resultType="long" timeout="5">
+        <choose>
+            <when test="c.useLegacyPartyNameCte">
+                <include refid="subjectNameCte"/>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                <include refid="billPagePartyNameJoins"/>
+                <where>
+                    bill.id = #{c.focusBillId}
+                    <include refid="billCriteriaBaseFilters"/>
+                    <include refid="billCriteriaLegacyPartyConditions"/>
+                </where>
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                <where>
+                    bill.id = #{c.focusBillId}
+                    <include refid="billCriteriaBaseFilters"/>
+                    <include refid="billCriteriaPartyKeyFilters"/>
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- V71: 封顶统计排在聚焦票据之前的行数，超出阈值自动切换 0 OFFSET 锚点视图。 -->
+    <select id="countBillSearchBefore" resultType="long" timeout="5">
+        <choose>
+            <when test="c.useLegacyPartyNameCte">
+                <include refid="subjectNameCte"/>
+                SELECT COUNT(*)
+                FROM (
+                    SELECT 1 AS hit
+                    FROM sim_bill bill
+                    <include refid="billPagePartyNameJoins"/>
+                    <where>
+                        <include refid="billCriteriaBaseFilters"/>
+                        <include refid="billCriteriaLegacyPartyConditions"/>
+                        AND bill.created_at &gt;= #{c.focusCreatedAt}
+                        AND (
+                            bill.created_at &gt; #{c.focusCreatedAt}
+                            OR (bill.created_at = #{c.focusCreatedAt} AND bill.id &gt; #{c.focusBillId})
+                        )
+                    </where>
+                    <if test="c.countCap != null">
+                        FETCH FIRST #{c.countCap} ROWS ONLY
+                    </if>
+                ) before_rows
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM (
+                    SELECT 1 AS hit
+                    FROM sim_bill bill
+                    <where>
+                        <include refid="billCriteriaBaseFilters"/>
+                        <include refid="billCriteriaPartyKeyFilters"/>
+                        AND bill.created_at &gt;= #{c.focusCreatedAt}
+                        AND (
+                            bill.created_at &gt; #{c.focusCreatedAt}
+                            OR (bill.created_at = #{c.focusCreatedAt} AND bill.id &gt; #{c.focusBillId})
+                        )
+                    </where>
+                    <if test="c.countCap != null">
+                        FETCH FIRST #{c.countCap} ROWS ONLY
+                    </if>
+                ) before_rows
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="countBillPageByIdFiltered" resultType="long">
+        <choose>
+            <when test="(drawerName != null and drawerName != '') or (acceptorName != null and acceptorName != '') or (currentHolderName != null and currentHolderName != '')">
+                <include refid="subjectNameCte"/>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                <include refid="billPagePartyNameJoins"/>
+                <where>
+                    <include refid="billBaseSearchConditions"/>
+                    <include refid="billPartyNameConditions"/>
+                    AND bill.id = #{focusBillId}
+                </where>
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                <where>
+                    <include refid="billBaseSearchConditions"/>
+                    AND bill.id = #{focusBillId}
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="countBillPageBeforeFiltered" resultType="long">
+        <choose>
+            <when test="(drawerName != null and drawerName != '') or (acceptorName != null and acceptorName != '') or (currentHolderName != null and currentHolderName != '')">
+                <include refid="subjectNameCte"/>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                JOIN sim_bill focus_bill
+                  ON focus_bill.id = #{focusBillId}
+                <include refid="billPagePartyNameJoins"/>
+                <where>
+                    <include refid="billBaseSearchConditions"/>
+                    <include refid="billPartyNameConditions"/>
+                    AND (
+                        bill.created_at &gt; focus_bill.created_at
+                        OR (
+                            bill.created_at = focus_bill.created_at
+                            AND bill.id &gt; #{focusBillId}
+                        )
+                    )
+                </where>
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                JOIN sim_bill focus_bill
+                  ON focus_bill.id = #{focusBillId}
+                <where>
+                    <include refid="billBaseSearchConditions"/>
+                    AND (
+                        bill.created_at &gt; focus_bill.created_at
+                        OR (
+                            bill.created_at = focus_bill.created_at
+                            AND bill.id &gt; #{focusBillId}
+                        )
+                    )
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="countBillPageFiltered" resultType="long">
+        <choose>
+            <when test="(drawerName != null and drawerName != '') or (acceptorName != null and acceptorName != '') or (currentHolderName != null and currentHolderName != '')">
+                <include refid="subjectNameCte"/>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                <include refid="billPagePartyNameJoins"/>
+                <where>
+                    <include refid="billBaseSearchConditions"/>
+                    <include refid="billPartyNameConditions"/>
+                </where>
+            </when>
+            <otherwise>
+                SELECT COUNT(*)
+                FROM sim_bill bill
+                <where>
+                    <include refid="billBaseSearchConditions"/>
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="findTradeEligibleBills" resultMap="billMap">
+        SELECT b.*
+        FROM sim_bill b
+        WHERE b.bill_status = '已收票'
+          AND b.circulation_flag = '可流通'
+          AND b.media_code = 'ME02'
+          AND b.frozen_flag = 0
+          AND b.stop_payment_flag = 0
+          AND b.settled_flag = 0
+          AND b.overdue_flag = 0
+          AND (b.transferability_mark IS NULL OR b.transferability_mark != 'EM01')
+          AND (b.risk_status IS NULL OR b.risk_status = 'RS00')
+          AND (b.due_date IS NULL OR b.due_date &gt; #{today})
+          AND b.current_holder_participant_code IS NOT NULL
+          AND LENGTH(b.current_holder_participant_code) = 9
+        ORDER BY b.created_at DESC, b.id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="findBillPageFiltered" resultMap="billMap">
+        <include refid="subjectNameCte"/>
+        <choose>
+            <when test="(drawerName != null and drawerName != '') or (acceptorName != null and acceptorName != '') or (currentHolderName != null and currentHolderName != '')">
+                SELECT
+                    bill.*,
+                    parent.range_start_no AS parent_range_start_no,
+                    parent.range_end_no AS parent_range_end_no,
+                    drawer.display_name AS drawer_name,
+                    acceptor.display_name AS acceptor_name,
+                    payee.display_name AS payee_name,
+                    COALESCE(
+                        holder.display_name,
+                        holder_code.display_name
+                    ) AS current_holder_name
+                FROM sim_bill bill
+                LEFT JOIN sim_bill parent
+                  ON parent.id = bill.parent_bill_id
+                LEFT JOIN subject_names drawer
+                  ON drawer.business_channel_code = bill.drawer_channel_code
+                 AND drawer.lookup_code = bill.drawer_participant_identifier
+                LEFT JOIN subject_names acceptor
+                  ON acceptor.business_channel_code = bill.acceptor_channel_code
+                 AND acceptor.lookup_code = bill.acceptor_participant_identifier
+                LEFT JOIN subject_names payee
+                  ON payee.business_channel_code = bill.payee_channel_code
+                 AND payee.lookup_code = bill.payee_participant_identifier
+                LEFT JOIN subject_names holder
+                  ON holder.business_channel_code = bill.current_holder_channel_code
+                 AND holder.lookup_code = bill.current_holder_participant_identifier
+                LEFT JOIN subject_names holder_code
+                  ON holder_code.business_channel_code = bill.current_holder_channel_code
+                 AND holder_code.lookup_code = bill.current_holder_participant_code
+                <where>
+                    <include refid="billBaseSearchConditions"/>
+                    <include refid="billPartyNameConditions"/>
+                </where>
+                ORDER BY bill.created_at DESC, bill.id DESC
+                OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+            </when>
+            <otherwise>
+                SELECT
+                    bill.*,
+                    parent.range_start_no AS parent_range_start_no,
+                    parent.range_end_no AS parent_range_end_no,
+                    drawer.display_name AS drawer_name,
+                    acceptor.display_name AS acceptor_name,
+                    payee.display_name AS payee_name,
+                    COALESCE(
+                        holder.display_name,
+                        holder_code.display_name
+                    ) AS current_holder_name
+                FROM (
+                    SELECT bill.*
+                    FROM sim_bill bill
+                    <where>
+                        <include refid="billBaseSearchConditions"/>
+                    </where>
+                    ORDER BY bill.created_at DESC, bill.id DESC
+                    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+                ) bill
+                LEFT JOIN sim_bill parent
+                  ON parent.id = bill.parent_bill_id
+                LEFT JOIN subject_names drawer
+                  ON drawer.business_channel_code = bill.drawer_channel_code
+                 AND drawer.lookup_code = bill.drawer_participant_identifier
+                LEFT JOIN subject_names acceptor
+                  ON acceptor.business_channel_code = bill.acceptor_channel_code
+                 AND acceptor.lookup_code = bill.acceptor_participant_identifier
+                LEFT JOIN subject_names payee
+                  ON payee.business_channel_code = bill.payee_channel_code
+                 AND payee.lookup_code = bill.payee_participant_identifier
+                LEFT JOIN subject_names holder
+                  ON holder.business_channel_code = bill.current_holder_channel_code
+                 AND holder.lookup_code = bill.current_holder_participant_identifier
+                LEFT JOIN subject_names holder_code
+                  ON holder_code.business_channel_code = bill.current_holder_channel_code
+                 AND holder_code.lookup_code = bill.current_holder_participant_code
+                ORDER BY bill.created_at DESC, bill.id DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="countBillStatuses" resultType="map">
+        SELECT bill_status, COUNT(*) AS status_count
+        FROM sim_bill
+        GROUP BY bill_status
+        ORDER BY status_count DESC, bill_status
+    </select>
+
+    <sql id="billBackEndorsedExists">
+        EXISTS (
+            SELECT 1
+            FROM sim_endorsement be
+            WHERE be.package_no = bill.package_no
+              AND be.application_status = 'ACCEPTED'
+              AND (
+                  be.bill_id = bill.id
+                  OR (bill.parent_bill_id IS NOT NULL AND be.bill_id = bill.parent_bill_id)
+              )
+              AND COALESCE(NULLIF(be.endorsee_participant_identifier, ''), be.endorsee_participant_code)
+                  &lt;&gt; COALESCE(NULLIF(be.endorser_participant_identifier, ''), be.endorser_participant_code)
+              AND (
+                  COALESCE(NULLIF(be.endorsee_participant_identifier, ''), be.endorsee_participant_code) IN (
+                      COALESCE(NULLIF(bill.drawer_participant_identifier, ''), bill.drawer_participant_code),
+                      COALESCE(NULLIF(bill.acceptor_participant_identifier, ''), bill.acceptor_participant_code),
+                      COALESCE(NULLIF(bill.payee_participant_identifier, ''), bill.payee_participant_code)
+                  )
+                  OR EXISTS (
+                      SELECT 1
+                      FROM sim_endorsement prev_e
+                      WHERE prev_e.package_no = be.package_no
+                        AND prev_e.application_status = 'ACCEPTED'
+                        AND prev_e.id &lt; be.id
+                        AND (
+                            prev_e.bill_id = be.bill_id
+                            OR (bill.parent_bill_id IS NOT NULL AND prev_e.bill_id = bill.parent_bill_id)
+                        )
+                        AND COALESCE(NULLIF(prev_e.endorser_participant_identifier, ''), prev_e.endorser_participant_code)
+                            = COALESCE(NULLIF(be.endorsee_participant_identifier, ''), be.endorsee_participant_code)
+                  )
+              )
+        )
+    </sql>
+
+    <select id="summarizeBills" resultType="map">
+        SELECT
+            COUNT(*) AS total,
+            COALESCE(SUM(CASE WHEN bill.circulation_flag = '可流通' THEN 1 ELSE 0 END), 0)
+                AS in_circulation_count,
+            COALESCE(SUM(CASE WHEN bill.frozen_flag = 1 THEN 1 ELSE 0 END), 0)
+                AS frozen_count,
+            COALESCE(SUM(CASE WHEN bill.stop_payment_flag = 1 THEN 1 ELSE 0 END), 0)
+                AS stop_payment_count,
+            COALESCE(SUM(CASE WHEN bill.overdue_flag = 1 THEN 1 ELSE 0 END), 0)
+                AS overdue_count,
+            COALESCE(SUM(CASE WHEN bill.settled_flag = 1 THEN 1 ELSE 0 END), 0)
+                AS settled_count,
+            COALESCE(SUM(CASE WHEN <include refid="billBackEndorsedExists"/> THEN 1 ELSE 0 END), 0)
+                AS back_endorsed_count
+        FROM sim_bill bill
+    </select>
+
+    <select id="findFirstTransferableBill" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE current_holder_participant_code = #{holderParticipantCode}
+          AND bill_status = '已收票'
+          AND circulation_flag = '可流通'
+          AND media_code = 'ME02'
+        ORDER BY id
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="findFirstBillByStatus" resultMap="billMap">
+        SELECT * FROM sim_bill
+        WHERE bill_status = #{billStatus}
+        ORDER BY id DESC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <update id="updateBillState">
+        UPDATE sim_bill
+        SET bill_status = #{billStatus},
+            circulation_flag = #{circulationFlag},
+            transferability_mark = #{transferabilityMark},
+            current_holder_participant_code = #{holderParticipantCode},
+            current_holder_participant_identifier = #{holderParticipantIdentifier},
+            current_holder_channel_code = #{holderChannelCode},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+    </update>
+
+    <update id="updateBillStatusAndRisk">
+        UPDATE sim_bill
+        SET bill_status = #{billStatus},
+            circulation_flag = #{circulationFlag},
+            risk_status = #{riskStatus},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+    </update>
+
+    <update id="updateBillRangeAndAmount"
+            parameterType="com.finance.billsim.domain.BillRecord">
+        UPDATE sim_bill
+        SET range_start_no = #{rangeStartNo},
+            range_end_no = #{rangeEndNo},
+            face_amount = #{faceAmount},
+            parent_bill_id = #{parentBillId},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+    </update>
+
+    <update id="updateBillRestriction">
+        UPDATE sim_bill
+        SET frozen_flag = #{frozenFlag},
+            stop_payment_flag = #{stopPaymentFlag},
+            risk_status = #{riskStatus},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version_no = #{versionNo}
+    </update>
+
+    <update id="updateEndorsementStatus">
+        UPDATE sim_endorsement
+        SET application_status = #{status},
+            acceptance_message_instance_id = #{acceptanceMessageInstanceId},
+            override_reason = #{reason},
+            version_no = version_no + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertBillStateEvent"
+            parameterType="com.finance.billsim.domain.BillStateEventRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_bill_state_event (
+            bill_id, business_case_id, trigger_message_instance_id,
+            event_type, old_bill_status, new_bill_status,
+            old_circulation_flag, new_circulation_flag,
+            old_holder_participant_code, new_holder_participant_code,
+            event_time, operator_type, operator_id, created_at
+        ) VALUES (
+            #{billId}, #{businessCaseId}, #{triggerMessageInstanceId},
+            #{eventType}, #{oldBillStatus}, #{newBillStatus},
+            #{oldCirculationFlag}, #{newCirculationFlag},
+            #{oldHolderParticipantCode}, #{newHolderParticipantCode},
+            #{eventTime}, #{operatorType}, #{operatorId}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findBillHistoryRows" resultType="map">
+        SELECT e.id AS event_id,
+               e.business_case_id,
+               e.trigger_message_instance_id,
+               tm.message_id AS trigger_message_id,
+               e.event_type,
+               e.event_time,
+               e.old_bill_status,
+               e.new_bill_status,
+               e.old_circulation_flag,
+               e.new_circulation_flag,
+               e.operator_type,
+               e.operator_id,
+               b.package_no,
+               b.range_start_no,
+               b.range_end_no,
+               b.face_amount,
+               b.standard_amount,
+               b.media_code,
+               b.bill_type,
+               b.bill_source,
+               b.issue_date,
+               b.due_date,
+               b.transferability_mark,
+               b.drawer_channel_code,
+               b.drawer_participant_code,
+               b.drawer_participant_identifier,
+               b.acceptor_channel_code,
+               b.acceptor_participant_code,
+               b.acceptor_participant_identifier,
+               b.payee_channel_code,
+               b.payee_participant_code,
+               b.payee_participant_identifier
+        FROM sim_bill_state_event e
+        JOIN sim_bill b ON b.id = e.bill_id
+        LEFT JOIN sim_message tm ON tm.id = e.trigger_message_instance_id
+        WHERE e.bill_id = #{billId}
+        ORDER BY e.event_time, e.id
+    </select>
+
+    <select id="findBillDetailsByPackageNo" resultMap="billMap">
+        <include refid="subjectNameCte"/>
+        SELECT
+            bill.*,
+            parent.range_start_no AS parent_range_start_no,
+            parent.range_end_no AS parent_range_end_no,
+            drawer.display_name AS drawer_name,
+            acceptor.display_name AS acceptor_name,
+            payee.display_name AS payee_name,
+            COALESCE(
+                holder.display_name,
+                holder_code.display_name
+            ) AS current_holder_name
+        FROM sim_bill bill
+        LEFT JOIN sim_bill parent
+          ON parent.id = bill.parent_bill_id
+        LEFT JOIN subject_names drawer
+          ON drawer.business_channel_code = bill.drawer_channel_code
+         AND drawer.lookup_code = bill.drawer_participant_identifier
+        LEFT JOIN subject_names acceptor
+          ON acceptor.business_channel_code = bill.acceptor_channel_code
+         AND acceptor.lookup_code = bill.acceptor_participant_identifier
+        LEFT JOIN subject_names payee
+          ON payee.business_channel_code = bill.payee_channel_code
+         AND payee.lookup_code = bill.payee_participant_identifier
+        LEFT JOIN subject_names holder
+          ON holder.business_channel_code = bill.current_holder_channel_code
+         AND holder.lookup_code = bill.current_holder_participant_identifier
+        LEFT JOIN subject_names holder_code
+          ON holder_code.business_channel_code = bill.current_holder_channel_code
+         AND holder_code.lookup_code = bill.current_holder_participant_code
+        WHERE bill.package_no = #{packageNo}
+        ORDER BY bill.range_start_no ASC, bill.id ASC
+    </select>
+
+    <select id="findSplitBusinessCasesByPackageNo" resultMap="businessCaseMap">
+        SELECT bc.*
+        FROM sim_business_case bc
+        WHERE bc.id IN (
+            SELECT DISTINCT b.split_business_case_id
+            FROM sim_bill b
+            WHERE b.package_no = #{packageNo}
+              AND b.split_business_case_id IS NOT NULL
+        )
+        ORDER BY bc.id ASC
+    </select>
+
+    <select id="findBillEventCountsByPackageNo" resultType="map">
+        SELECT e.bill_id AS bill_id, COUNT(*) AS event_count
+        FROM sim_bill_state_event e
+        JOIN sim_bill b ON b.id = e.bill_id
+        WHERE b.package_no = #{packageNo}
+        GROUP BY e.bill_id
+    </select>
+
+    <select id="findBillLifecycleEventsByPackageNo" resultType="map">
+        SELECT
+            e.id AS event_id,
+            e.bill_id AS bill_id,
+            b.range_start_no AS range_start_no,
+            b.range_end_no AS range_end_no,
+            b.face_amount AS face_amount,
+            e.business_case_id AS business_case_id,
+            e.trigger_message_instance_id AS trigger_message_instance_id,
+            tm.message_code AS trigger_message_code,
+            tm.message_id AS trigger_message_id,
+            e.event_type AS event_type,
+            e.old_bill_status AS old_bill_status,
+            e.new_bill_status AS new_bill_status,
+            e.old_circulation_flag AS old_circulation_flag,
+            e.new_circulation_flag AS new_circulation_flag,
+            e.old_holder_participant_code AS old_holder_participant_code,
+            e.new_holder_participant_code AS new_holder_participant_code,
+            e.event_time AS event_time
+        FROM sim_bill_state_event e
+        JOIN sim_bill b ON b.id = e.bill_id
+        LEFT JOIN sim_message tm ON tm.id = e.trigger_message_instance_id
+        WHERE b.package_no = #{packageNo}
+        ORDER BY e.event_time ASC, e.id ASC
+    </select>
+
+    <insert id="insertVirtualAction">
+        INSERT INTO sim_virtual_action (
+            business_case_id, action_type, actor_participant_code,
+            trigger_message_instance_id, generated_message_instance_id,
+            action_mode, action_status, idempotency_key, created_at,
+            completed_at
+        ) VALUES (
+            #{businessCaseId}, #{actionType}, #{actorParticipantCode},
+            #{triggerMessageInstanceId}, #{generatedMessageInstanceId},
+            #{actionMode}, #{actionStatus}, #{idempotencyKey},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+</mapper>

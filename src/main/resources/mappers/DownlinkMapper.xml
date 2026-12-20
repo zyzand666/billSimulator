@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.DownlinkMapper">
+
+    <resultMap id="planMap" type="com.finance.billsim.domain.DownlinkPlanRecord">
+        <id property="id" column="id"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="rootMessageInstanceId" column="root_message_instance_id"/>
+        <result property="targetParticipantCode" column="target_participant_code"/>
+        <result property="planType" column="plan_type"/>
+        <result property="planStatus" column="plan_status"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="plannedAt" column="planned_at"/>
+        <result property="completedAt" column="completed_at"/>
+        <result property="idempotencyKey" column="idempotency_key"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="taskMap" type="com.finance.billsim.domain.DownlinkTaskRecord">
+        <id property="id" column="id"/>
+        <result property="planId" column="plan_id"/>
+        <result property="planType" column="plan_type"/>
+        <result property="planStatus" column="plan_status"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="messageId" column="message_id"/>
+        <result property="originalMessageId" column="original_message_id"/>
+        <result property="originalMessageCode" column="original_message_code"/>
+        <result property="businessPackageNo" column="business_package_no"/>
+        <result property="businessSubrange" column="business_subrange"/>
+        <result property="targetParticipantCode" column="target_participant_code"/>
+        <result property="targetParticipantName" column="target_participant_name"/>
+        <result property="endpointUrl" column="endpoint_url"/>
+        <result property="routeMatchType" column="route_match_type"/>
+        <result property="routeMatchLabel" column="route_match_label"/>
+        <result property="routeOverrideUrl" column="route_override_url"/>
+        <result property="taskType" column="task_type"/>
+        <result property="priority" column="priority"/>
+        <result property="sequenceNo" column="sequence_no"/>
+        <result property="dependsOnOutboxId" column="depends_on_outbox_id"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="scheduledAt" column="scheduled_at"/>
+        <result property="nextRetryAt" column="next_retry_at"/>
+        <result property="retryCount" column="retry_count"/>
+        <result property="maxRetryCount" column="max_retry_count"/>
+        <result property="attemptCount" column="attempt_count"/>
+        <result property="lastErrorCode" column="last_error_code"/>
+        <result property="lastErrorMessage" column="last_error_message"/>
+        <result property="cancelReason" column="cancel_reason"/>
+        <result property="canceledAt" column="canceled_at"/>
+        <result property="lastRescheduleReason" column="last_reschedule_reason"/>
+        <result property="lastRescheduledAt" column="last_rescheduled_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <resultMap id="actionMap" type="com.finance.billsim.domain.DownlinkActionRecord">
+        <id property="id" column="id"/>
+        <result property="outboxId" column="outbox_id"/>
+        <result property="planId" column="plan_id"/>
+        <result property="actionType" column="action_type"/>
+        <result property="previousStatus" column="previous_status"/>
+        <result property="newStatus" column="new_status"/>
+        <result property="previousScheduledAt" column="previous_scheduled_at"/>
+        <result property="newScheduledAt" column="new_scheduled_at"/>
+        <result property="reason" column="reason"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <resultMap id="deliveryAttemptMap"
+               type="com.finance.billsim.domain.DeliveryAttemptRecord">
+        <id property="id" column="id"/>
+        <result property="outboxId" column="outbox_id"/>
+        <result property="attemptNo" column="attempt_no"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="finishedAt" column="finished_at"/>
+        <result property="resultStatus" column="result_status"/>
+        <result property="httpStatus" column="http_status"/>
+        <result property="responseSummary" column="response_summary"/>
+        <result property="errorCode" column="error_code"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="durationMs" column="duration_ms"/>
+        <result property="endpointUrl" column="endpoint_url"/>
+        <result property="routeMatchType" column="route_match_type"/>
+        <result property="routeMatchLabel" column="route_match_label"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insertPlan"
+            parameterType="com.finance.billsim.domain.DownlinkPlanRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_downlink_plan (
+            business_case_id, root_message_instance_id, target_participant_code,
+            plan_type, plan_status, business_date, planned_at, completed_at,
+            idempotency_key, created_at, updated_at
+        ) VALUES (
+            #{businessCaseId}, #{rootMessageInstanceId}, #{targetParticipantCode},
+            #{planType}, #{planStatus}, #{businessDate}, #{plannedAt}, #{completedAt},
+            #{idempotencyKey}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findPlanByIdempotencyKey" resultMap="planMap">
+        SELECT * FROM sim_downlink_plan
+        WHERE idempotency_key = #{idempotencyKey}
+    </select>
+
+    <select id="findPlanById" resultMap="planMap">
+        SELECT * FROM sim_downlink_plan WHERE id = #{id}
+    </select>
+
+    <select id="findPlansByBusinessCase" resultMap="planMap">
+        SELECT * FROM sim_downlink_plan
+        WHERE business_case_id = #{businessCaseId}
+        ORDER BY id
+    </select>
+
+    <select id="findPlansByRootMessage" resultMap="planMap">
+        SELECT * FROM sim_downlink_plan
+        WHERE root_message_instance_id = #{rootMessageInstanceId}
+        ORDER BY id
+    </select>
+
+    <sql id="taskSelect">
+        SELECT o.id, o.plan_id, p.plan_type, p.plan_status, p.business_date,
+               p.business_case_id, o.message_instance_id, m.message_code,
+               m.message_id, m.original_message_id, m.business_package_no,
+               m.business_subrange,
+               COALESCE(
+                   NULLIF(m.original_message_code, ''),
+                   CASE WHEN m.original_message_id IS NOT NULL AND m.original_message_id != '' THEN (
+                       SELECT om.message_code
+                         FROM sim_message om
+                        WHERE om.message_id = m.original_message_id
+                        ORDER BY om.id
+                        FETCH FIRST 1 ROWS ONLY
+                   ) END
+               ) AS original_message_code,
+               o.target_participant_code, o.endpoint_url,
+               o.route_match_type, o.route_match_label, o.route_override_url,
+               o.task_type, o.priority,
+               COALESCE(
+                   (SELECT COALESCE(bp.short_name_zh, bp.full_name_zh)
+                      FROM sim_branch_participant bp
+                     WHERE bp.participant_code = o.target_participant_code
+                        OR bp.business_channel_code = o.target_participant_code
+                     FETCH FIRST 1 ROWS ONLY),
+                   (SELECT bc.channel_name
+                      FROM sim_business_channel bc
+                     WHERE bc.channel_code = o.target_participant_code
+                     FETCH FIRST 1 ROWS ONLY),
+                   CASE WHEN o.target_participant_code = '999999'
+                        THEN '全市场广播'
+                        ELSE NULL
+                   END
+               ) AS target_participant_name,
+               o.sequence_no, o.depends_on_outbox_id, o.send_status,
+               o.scheduled_at, o.next_retry_at, o.retry_count,
+               o.max_retry_count, o.last_error_code, o.last_error_message,
+               (SELECT COUNT(*) FROM sim_delivery_attempt a
+                 WHERE a.outbox_id = o.id) AS attempt_count,
+               o.cancel_reason, o.canceled_at, o.last_reschedule_reason,
+               o.last_rescheduled_at, o.created_at, o.updated_at
+        FROM sim_outbox o
+        LEFT JOIN sim_downlink_plan p ON p.id = o.plan_id
+        LEFT JOIN sim_message m ON m.id = o.message_instance_id
+    </sql>
+
+    <sql id="taskBaseFilter">
+        <if test="taskType != null and taskType != ''">
+            AND o.task_type = #{taskType}
+        </if>
+        <if test="messageCode != null and messageCode != ''">
+            AND LOWER(COALESCE(m.message_code, ''))
+                LIKE CONCAT('%', LOWER(#{messageCode}), '%')
+        </if>
+        <if test="targetParticipantCode != null and targetParticipantCode != ''">
+            AND (
+                LOWER(COALESCE(o.target_participant_code, ''))
+                    LIKE CONCAT('%', LOWER(#{targetParticipantCode}), '%')
+                OR EXISTS (
+                    SELECT 1
+                    FROM sim_branch_participant bp
+                    WHERE (bp.participant_code = o.target_participant_code
+                           OR bp.business_channel_code = o.target_participant_code)
+                      AND (
+                          bp.business_channel_code = #{targetParticipantCode}
+                          OR LOWER(COALESCE(bp.short_name_zh, ''))
+                              LIKE CONCAT('%', LOWER(#{targetParticipantCode}), '%')
+                          OR LOWER(COALESCE(bp.full_name_zh, ''))
+                              LIKE CONCAT('%', LOWER(#{targetParticipantCode}), '%')
+                      )
+                )
+            )
+        </if>
+        <if test="businessDate != null">
+            AND p.business_date = #{businessDate}
+        </if>
+        <if test="packageNo != null and packageNo != ''">
+            AND LOWER(COALESCE(m.business_package_no, ''))
+                LIKE CONCAT('%', LOWER(#{packageNo}), '%')
+        </if>
+        <if test="subrangeStart != null">
+            AND m.subrange_start_no &gt;= #{subrangeStart}
+        </if>
+        <if test="subrangeEnd != null">
+            AND m.subrange_end_no &lt;= #{subrangeEnd}
+        </if>
+        <if test="errorKeyword != null and errorKeyword != ''">
+            AND (
+                LOWER(COALESCE(o.last_error_code, ''))
+                    LIKE CONCAT('%', LOWER(#{errorKeyword}), '%')
+                OR LOWER(COALESCE(o.last_error_message, ''))
+                    LIKE CONCAT('%', LOWER(#{errorKeyword}), '%')
+            )
+        </if>
+    </sql>
+
+    <sql id="taskMessageIdFilter">
+        <if test="messageId != null and messageId != ''">
+            AND (
+                LOWER(COALESCE(m.message_id, ''))
+                    LIKE CONCAT('%', LOWER(#{messageId}), '%')
+                OR LOWER(COALESCE(m.original_message_id, ''))
+                    LIKE CONCAT('%', LOWER(#{messageId}), '%')
+            )
+        </if>
+    </sql>
+
+    <sql id="taskFilter">
+        <include refid="taskBaseFilter"/>
+        <include refid="taskMessageIdFilter"/>
+        <if test="sendStatus != null and sendStatus != ''">
+            AND o.send_status = #{sendStatus}
+        </if>
+    </sql>
+
+    <select id="findTaskById" resultMap="taskMap">
+        <include refid="taskSelect"/>
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="findTasksByMessageInstanceId" resultMap="taskMap">
+        <include refid="taskSelect"/>
+        WHERE o.message_instance_id = #{messageInstanceId}
+        ORDER BY CASE o.send_status
+            WHEN 'FAILED' THEN 1
+            WHEN 'RETRY_WAIT' THEN 2
+            WHEN 'CLAIMED' THEN 3
+            WHEN 'PENDING' THEN 4
+            WHEN 'SENT' THEN 5
+            WHEN 'CANCELED' THEN 6
+            ELSE 7
+        END, o.sequence_no, o.id
+    </select>
+
+    <select id="findTaskPage" resultMap="taskMap">
+        <include refid="taskSelect"/>
+        <where>
+            <include refid="taskFilter"/>
+        </where>
+        ORDER BY o.scheduled_at DESC, o.id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    </select>
+
+    <select id="findPlanTasks" resultMap="taskMap">
+        <include refid="taskSelect"/>
+        WHERE o.plan_id = #{planId}
+        ORDER BY o.sequence_no, o.id
+    </select>
+
+    <select id="countTasks" resultType="long">
+        SELECT COUNT(*)
+        FROM sim_outbox o
+        LEFT JOIN sim_downlink_plan p ON p.id = o.plan_id
+        LEFT JOIN sim_message m ON m.id = o.message_instance_id
+        <where>
+            <include refid="taskFilter"/>
+        </where>
+    </select>
+
+    <select id="countTaskStatuses" resultType="map">
+        SELECT COALESCE(send_status, 'UNKNOWN') AS status_name,
+               COUNT(*) AS status_count
+        FROM sim_outbox
+        GROUP BY send_status
+        ORDER BY status_name
+    </select>
+
+    <select id="countFilteredTaskStatuses" resultType="map">
+        SELECT COALESCE(o.send_status, 'UNKNOWN') AS status_name,
+               COUNT(*) AS status_count
+        FROM sim_outbox o
+        LEFT JOIN sim_downlink_plan p ON p.id = o.plan_id
+        LEFT JOIN sim_message m ON m.id = o.message_instance_id
+        <where>
+            <include refid="taskBaseFilter"/>
+            <include refid="taskMessageIdFilter"/>
+        </where>
+        GROUP BY o.send_status
+        ORDER BY status_name
+    </select>
+
+    <select id="findDistinctTargets" resultType="map">
+        SELECT DISTINCT
+               o.target_participant_code AS target_code,
+               COALESCE(
+                   (SELECT COALESCE(bp.short_name_zh, bp.full_name_zh)
+                      FROM sim_branch_participant bp
+                     WHERE bp.participant_code = o.target_participant_code
+                        OR bp.business_channel_code = o.target_participant_code
+                     FETCH FIRST 1 ROWS ONLY),
+                   (SELECT bc.channel_name
+                      FROM sim_business_channel bc
+                     WHERE bc.channel_code = o.target_participant_code
+                     FETCH FIRST 1 ROWS ONLY),
+                   CASE WHEN o.target_participant_code = '999999'
+                        THEN '全市场广播'
+                        ELSE NULL
+                   END
+               ) AS target_name
+        FROM sim_outbox o
+        WHERE o.target_participant_code IS NOT NULL
+        ORDER BY o.target_participant_code
+    </select>
+
+    <select id="findDistinctMessageCodes" resultType="string">
+        SELECT DISTINCT m.message_code
+        FROM sim_outbox o
+        JOIN sim_message m ON m.id = o.message_instance_id
+        ORDER BY m.message_code
+    </select>
+
+    <select id="findOldestPendingScheduledAt" resultType="java.time.LocalDateTime">
+        SELECT MIN(o.scheduled_at)
+        FROM sim_outbox o
+        WHERE o.send_status IN ('PENDING', 'RETRY_WAIT')
+    </select>
+
+    <select id="findFailedTasks" resultMap="taskMap">
+        <include refid="taskSelect"/>
+        <where>
+            o.send_status = 'FAILED'
+            AND (
+                o.plan_id IS NULL OR EXISTS (
+                    SELECT 1
+                    FROM sim_downlink_plan p2
+                    WHERE p2.id = o.plan_id
+                      AND p2.plan_status != 'CANCELED'
+                )
+            )
+            <include refid="taskBaseFilter"/>
+        </where>
+        ORDER BY o.id DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <update id="reschedule">
+        UPDATE sim_outbox
+        SET scheduled_at = #{scheduledAt},
+            next_retry_at = NULL,
+            last_reschedule_reason = #{reason},
+            last_rescheduled_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status IN ('PENDING', 'RETRY_WAIT')
+          AND (
+              plan_id IS NULL OR EXISTS (
+                  SELECT 1
+                  FROM sim_downlink_plan p
+                  WHERE p.id = sim_outbox.plan_id
+                    AND p.plan_status != 'CANCELED'
+              )
+          )
+    </update>
+
+    <update id="requeueFailed">
+        UPDATE sim_outbox
+        SET send_status = 'PENDING',
+            scheduled_at = #{scheduledAt},
+            next_retry_at = NULL,
+            retry_count = 0,
+            last_reschedule_reason = #{reason},
+            last_rescheduled_at = #{now},
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status = 'FAILED'
+          AND (
+              plan_id IS NULL OR EXISTS (
+                  SELECT 1
+                  FROM sim_downlink_plan p
+                  WHERE p.id = sim_outbox.plan_id
+                    AND p.plan_status != 'CANCELED'
+              )
+          )
+    </update>
+
+    <update id="cancelTask">
+        UPDATE sim_outbox
+        SET send_status = 'CANCELED',
+            cancel_reason = #{reason},
+            canceled_at = #{now},
+            next_retry_at = NULL,
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status IN ('PENDING', 'RETRY_WAIT')
+          AND (
+              plan_id IS NULL OR EXISTS (
+                  SELECT 1
+                  FROM sim_downlink_plan p
+                  WHERE p.id = sim_outbox.plan_id
+                    AND p.plan_status != 'CANCELED'
+              )
+          )
+    </update>
+
+    <update id="cancelFailedTask">
+        UPDATE sim_outbox
+        SET send_status = 'CANCELED',
+            cancel_reason = #{reason},
+            canceled_at = #{now},
+            next_retry_at = NULL,
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status = 'FAILED'
+    </update>
+
+    <update id="cancelPlanTasks">
+        UPDATE sim_outbox
+        SET send_status = 'CANCELED',
+            cancel_reason = #{reason},
+            canceled_at = #{now},
+            next_retry_at = NULL,
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE plan_id = #{planId}
+          AND send_status IN ('PENDING', 'RETRY_WAIT')
+    </update>
+
+    <update id="updatePlanStatus">
+        UPDATE sim_downlink_plan
+        SET plan_status = #{planStatus},
+            completed_at = #{completedAt},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND plan_status &lt;&gt; #{planStatus}
+    </update>
+
+    <update id="refreshPlanStatus">
+        UPDATE sim_downlink_plan
+        SET plan_status = CASE
+                WHEN plan_status = 'CANCELED' THEN 'CANCELED'
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM sim_outbox o
+                    WHERE o.plan_id = sim_downlink_plan.id
+                      AND o.send_status NOT IN ('SENT', 'FAILED', 'CANCELED')
+                ) THEN 'ACTIVE'
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM sim_outbox o
+                    WHERE o.plan_id = sim_downlink_plan.id
+                      AND o.send_status = 'FAILED'
+                ) THEN 'PARTIAL_FAILED'
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM sim_outbox o
+                    WHERE o.plan_id = sim_downlink_plan.id
+                      AND o.send_status = 'SENT'
+                ) THEN 'COMPLETED'
+                ELSE 'CANCELED'
+            END,
+            completed_at = CASE
+                WHEN plan_status = 'CANCELED' THEN completed_at
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM sim_outbox o
+                    WHERE o.plan_id = sim_downlink_plan.id
+                      AND o.send_status NOT IN ('SENT', 'FAILED', 'CANCELED')
+                ) THEN NULL
+                ELSE #{now}
+            END,
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertAction"
+            parameterType="com.finance.billsim.domain.DownlinkActionRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_downlink_action (
+            outbox_id, plan_id, action_type, previous_status, new_status,
+            previous_scheduled_at, new_scheduled_at, reason, created_at
+        ) VALUES (
+            #{outboxId}, #{planId}, #{actionType}, #{previousStatus}, #{newStatus},
+            #{previousScheduledAt}, #{newScheduledAt}, #{reason}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findActions" resultMap="actionMap">
+        SELECT * FROM sim_downlink_action
+        WHERE outbox_id = #{outboxId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="findAttempts" resultMap="deliveryAttemptMap">
+        SELECT * FROM sim_delivery_attempt
+        WHERE outbox_id = #{outboxId}
+        ORDER BY id DESC
+    </select>
+
+</mapper>

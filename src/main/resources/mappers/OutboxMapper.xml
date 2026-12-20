@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.finance.billsim.persistence.mapper.OutboxMapper">
+
+    <resultMap id="outboxMap" type="com.finance.billsim.domain.OutboxRecord">
+        <id property="id" column="id"/>
+        <result property="messageInstanceId" column="message_instance_id"/>
+        <result property="planId" column="plan_id"/>
+        <result property="taskType" column="task_type"/>
+        <result property="priority" column="priority"/>
+        <result property="businessDate" column="business_date"/>
+        <result property="targetParticipantCode" column="target_participant_code"/>
+        <result property="receiverChannelCode" column="receiver_channel_code"/>
+        <result property="targetKind" column="target_kind"/>
+        <result property="endpointUrl" column="endpoint_url"/>
+        <result property="routeMatchType" column="route_match_type"/>
+        <result property="routeMatchLabel" column="route_match_label"/>
+        <result property="routeOverrideUrl" column="route_override_url"/>
+        <result property="messageCode" column="message_code"/>
+        <result property="originalMessageCode" column="original_message_code"/>
+        <result property="businessType" column="business_type"/>
+        <result property="businessPackageNo" column="business_package_no"/>
+        <result property="businessCaseId" column="business_case_id"/>
+        <result property="rootMessageInstanceId" column="root_message_instance_id"/>
+        <result property="parentMessageInstanceId" column="parent_message_instance_id"/>
+        <result property="sequenceNo" column="sequence_no"/>
+        <result property="dependsOnOutboxId" column="depends_on_outbox_id"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="scheduledAt" column="scheduled_at"/>
+        <result property="nextRetryAt" column="next_retry_at"/>
+        <result property="retryCount" column="retry_count"/>
+        <result property="maxRetryCount" column="max_retry_count"/>
+        <result property="lockOwner" column="lock_owner"/>
+        <result property="lockUntil" column="lock_until"/>
+        <result property="lastErrorCode" column="last_error_code"/>
+        <result property="lastErrorMessage" column="last_error_message"/>
+        <result property="cancelReason" column="cancel_reason"/>
+        <result property="canceledAt" column="canceled_at"/>
+        <result property="lastRescheduleReason" column="last_reschedule_reason"/>
+        <result property="lastRescheduledAt" column="last_rescheduled_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.finance.billsim.domain.OutboxRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_outbox (
+            message_instance_id, plan_id, task_type, priority, business_date,
+            target_participant_code, target_kind, endpoint_url,
+            route_match_type, route_match_label, route_override_url,
+            sequence_no,
+            depends_on_outbox_id, send_status,
+            scheduled_at, next_retry_at, retry_count, max_retry_count,
+            created_at, updated_at
+        ) VALUES (
+            #{messageInstanceId}, #{planId}, #{taskType}, #{priority}, #{businessDate},
+            #{targetParticipantCode}, #{targetKind}, #{endpointUrl},
+            #{routeMatchType}, #{routeMatchLabel}, #{routeOverrideUrl},
+            #{sequenceNo},
+            #{dependsOnOutboxId}, #{sendStatus},
+            #{scheduledAt}, #{nextRetryAt}, 0, #{maxRetryCount},
+            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <select id="findDue" resultMap="outboxMap">
+        SELECT o.*,
+               CASE WHEN mp.raw_header IS NOT NULL AND LENGTH(mp.raw_header) &gt;= 18
+                    THEN TRIM(SUBSTRING(mp.raw_header, 13, 6))
+                    ELSE NULL
+               END AS receiver_channel_code,
+               m.message_code AS message_code,
+               (SELECT om.message_code
+                  FROM sim_message om
+                 WHERE om.message_id = m.original_message_id
+                 ORDER BY om.id
+                 FETCH FIRST 1 ROWS ONLY) AS original_message_code,
+               bc.business_type AS business_type,
+               m.business_package_no AS business_package_no,
+               COALESCE(p.business_case_id, m.business_case_id) AS business_case_id,
+               COALESCE(p.root_message_instance_id, m.root_message_id, m.id) AS root_message_instance_id,
+               m.parent_message_id AS parent_message_instance_id
+        FROM sim_outbox o
+        LEFT JOIN sim_downlink_plan p ON p.id = o.plan_id
+        LEFT JOIN sim_message m ON m.id = o.message_instance_id
+        LEFT JOIN sim_business_case bc ON bc.id = COALESCE(p.business_case_id, m.business_case_id)
+        LEFT JOIN sim_message_payload mp ON mp.message_instance_id = o.message_instance_id
+        WHERE (
+            o.send_status IN ('PENDING', 'RETRY_WAIT')
+            OR (
+                o.send_status = 'CLAIMED'
+                AND o.lock_until IS NOT NULL
+                AND o.lock_until &lt;= #{now}
+            )
+        )
+          AND o.scheduled_at &lt;= #{now}
+          AND (o.next_retry_at IS NULL OR o.next_retry_at &lt;= #{now})
+          AND (
+              o.depends_on_outbox_id IS NULL
+              OR EXISTS (
+                  SELECT 1 FROM sim_outbox d
+                  WHERE d.id = o.depends_on_outbox_id
+                    AND d.send_status = 'SENT'
+              )
+          )
+          AND (o.plan_id IS NULL OR p.plan_status != 'CANCELED')
+        ORDER BY o.scheduled_at, o.priority, o.id
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <update id="claim">
+        UPDATE sim_outbox o
+        SET send_status = 'CLAIMED',
+            lock_owner = #{lockOwner},
+            lock_until = #{lockUntil},
+            updated_at = #{now}
+        WHERE o.id = #{id}
+          AND (
+              o.send_status IN ('PENDING', 'RETRY_WAIT')
+              OR (
+                  o.send_status = 'CLAIMED'
+                  AND o.lock_until IS NOT NULL
+                  AND o.lock_until &lt;= #{now}
+              )
+          )
+          AND (
+              o.depends_on_outbox_id IS NULL
+              OR EXISTS (
+                  SELECT 1 FROM sim_outbox d
+                  WHERE d.id = o.depends_on_outbox_id
+                    AND d.send_status = 'SENT'
+              )
+          )
+          AND (
+              o.plan_id IS NULL
+              OR EXISTS (
+                  SELECT 1 FROM sim_downlink_plan p
+                  WHERE p.id = o.plan_id
+                    AND p.plan_status != 'CANCELED'
+              )
+          )
+    </update>
+
+    <select id="countOwnedClaim" resultType="int">
+        SELECT COUNT(*)
+        FROM sim_outbox
+        WHERE id = #{id}
+          AND send_status = 'CLAIMED'
+          AND lock_owner = #{lockOwner}
+          AND lock_until IS NOT NULL
+          AND lock_until > #{now}
+    </select>
+
+    <update id="markSent">
+        UPDATE sim_outbox
+        SET send_status = 'SENT',
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markSentWithEndpoint">
+        UPDATE sim_outbox
+        SET endpoint_url = #{endpointUrl},
+            send_status = 'SENT',
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markSentOwned">
+        UPDATE sim_outbox
+        SET send_status = 'SENT',
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status = 'CLAIMED'
+          AND lock_owner = #{lockOwner}
+    </update>
+
+    <update id="markRetry">
+        UPDATE sim_outbox
+        SET send_status = 'RETRY_WAIT',
+            retry_count = #{retryCount},
+            next_retry_at = #{nextRetryAt},
+            last_error_code = #{errorCode},
+            last_error_message = #{errorMessage},
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markRetryOwned">
+        UPDATE sim_outbox
+        SET send_status = 'RETRY_WAIT',
+            retry_count = #{retryCount},
+            next_retry_at = #{nextRetryAt},
+            last_error_code = #{errorCode},
+            last_error_message = #{errorMessage},
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status = 'CLAIMED'
+          AND lock_owner = #{lockOwner}
+    </update>
+
+    <update id="deferOwned">
+        UPDATE sim_outbox
+        SET send_status = 'PENDING',
+            next_retry_at = #{nextRetryAt},
+            last_error_code = #{reasonCode},
+            last_error_message = #{reasonMessage},
+            last_reschedule_reason = #{reasonMessage},
+            last_rescheduled_at = #{now},
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status = 'CLAIMED'
+          AND lock_owner = #{lockOwner}
+    </update>
+
+    <update id="markFailed">
+        UPDATE sim_outbox
+        SET send_status = 'FAILED',
+            last_error_code = #{errorCode},
+            last_error_message = #{errorMessage},
+            next_retry_at = NULL,
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markFailedWithEndpoint">
+        UPDATE sim_outbox
+        SET endpoint_url = #{endpointUrl},
+            send_status = 'FAILED',
+            last_error_code = #{errorCode},
+            last_error_message = #{errorMessage},
+            next_retry_at = NULL,
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markFailedOwned">
+        UPDATE sim_outbox
+        SET send_status = 'FAILED',
+            last_error_code = #{errorCode},
+            last_error_message = #{errorMessage},
+            next_retry_at = NULL,
+            lock_owner = NULL,
+            lock_until = NULL,
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status = 'CLAIMED'
+          AND lock_owner = #{lockOwner}
+    </update>
+
+    <update id="updateEndpointUrl">
+        UPDATE sim_outbox
+        SET endpoint_url = #{endpointUrl},
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateRouteResolution">
+        UPDATE sim_outbox
+        SET endpoint_url = #{endpointUrl},
+            route_match_type = #{routeMatchType},
+            route_match_label = #{routeMatchLabel},
+            updated_at = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateRouteOverrideAndRequeue">
+        UPDATE sim_outbox
+        SET route_override_url = #{routeOverrideUrl},
+            endpoint_url = #{endpointUrl},
+            route_match_type = #{routeMatchType},
+            route_match_label = #{routeMatchLabel},
+            send_status = 'PENDING',
+            scheduled_at = #{scheduledAt},
+            next_retry_at = NULL,
+            retry_count = 0,
+            lock_owner = NULL,
+            lock_until = NULL,
+            last_error_code = NULL,
+            last_error_message = NULL,
+            last_reschedule_reason = #{reason},
+            last_rescheduled_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status IN ('FAILED', 'SENT', 'PENDING', 'RETRY_WAIT')
+    </update>
+
+    <insert id="insertDeliveryAttempt"
+            parameterType="com.finance.billsim.domain.DeliveryAttemptRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sim_delivery_attempt (
+            outbox_id, attempt_no, started_at, finished_at, result_status,
+            http_status, response_summary, error_code, error_message,
+            duration_ms, endpoint_url, route_match_type, route_match_label,
+            created_at
+        ) VALUES (
+            #{outboxId}, #{attemptNo}, #{startedAt}, #{finishedAt},
+            #{resultStatus}, #{httpStatus}, #{responseSummary}, #{errorCode},
+            #{errorMessage}, #{durationMs}, #{endpointUrl}, #{routeMatchType},
+            #{routeMatchLabel}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <update id="cancelStagedOutbox">
+        UPDATE sim_outbox
+        SET send_status = 'CANCELED',
+            cancel_reason = #{reason},
+            canceled_at = #{now},
+            updated_at = #{now}
+        WHERE id = #{id}
+          AND send_status = 'STAGED'
+    </update>
+
+</mapper>
